@@ -330,11 +330,11 @@ nav button.on{color:var(--acc);font-weight:700}
   <label for="apiKey">مفتاح Groq API</label>
   <input id="apiKey" type="password" placeholder="gsk_..." autocomplete="off">
   <label for="apiModel">موديل النصوص</label>
-  <input id="apiModel" type="text" list="mList" placeholder="llama-3.3-70b-versatile">
+  <input id="apiModel" type="text" list="mList" placeholder="تلقائي (اتركه فارغاً)">
   <label for="apiVModel">موديل الصور (لتصوير صفحة الكتاب)</label>
-  <input id="apiVModel" type="text" list="mList" placeholder="qwen/qwen3.8-27b">
+  <input id="apiVModel" type="text" list="mList" placeholder="تلقائي (اتركه فارغاً)">
   <datalist id="mList"></datalist>
-  <div class="note">المفتاح يُحفظ في متصفحك فقط ولا يُرسل إلا إلى api.groq.com. يُستخدم خارج Claude، وداخل Claude يعمل التطبيق تلقائياً بدونه. لو ظهر خطأ «model not found» اضغط «جلب الموديلات» واختر اسماً متاحاً.</div>
+  <div class="note">المفتاح يُحفظ في متصفحك فقط ولا يُرسل إلا إلى api.groq.com. يُستخدم خارج Claude، وداخل Claude يعمل التطبيق تلقائياً بدونه. الموديلات تُختار تلقائياً من المتاحة على حسابك، واتركها فارغة إلا لو أردت موديلاً معيّناً. الميكروفون خارج Claude يحتاج Chrome ويستخدم هذا المفتاح للتعرّف على الصوت.</div>
   <div id="setMsg"></div>
   <div class="acts">
     <button class="btn" id="setSave">حفظ</button>
@@ -681,7 +681,28 @@ async function saveProgress(){
   }
 })();
 async function toggleMic(){
-  if(!dict){addSys("الميكروفون غير متاح هنا. استخدم زر الميكروفون في لوحة مفاتيح هاتفك مع تفعيل الكيبورد الكوري، أو افتح الرابط في متصفح Chrome.");return;}
+  if(!dict){
+    if(chatSR){try{chatSR.stop();}catch(e){}return;}
+    if(_wr){try{_wr.stop();}catch(e){}return;}
+    const mb=$("mic"), setOn=on=>{mb.textContent=on?"⏹":"🎤";};
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    const useWhisper=()=>{ setOn(true); whisperStart(t=>{setOn(false);if(t)$("inp").value=($("inp").value+" "+t).trim();},e=>{setOn(false);addSys((e&&e.name==="NotAllowedError")?"لم يتم السماح بالميكروفون، اسمح به من إعدادات المتصفح.":MIC_FAIL);}); };
+    if(SR){
+      try{
+        const r=new SR(); r.lang=LG.tts; r.interimResults=false; r.continuous=false;
+        let got=false;
+        r.onresult=e=>{got=true;$("inp").value=($("inp").value+" "+e.results[0][0].transcript).trim();};
+        r.onerror=e=>{chatSR=null;setOn(false);
+          if((e.error==="service-not-allowed"||e.error==="not-allowed")&&canWhisper()){useWhisper();return;}
+          addSys((e.error==="not-allowed"||e.error==="service-not-allowed")?MIC_FAIL:"تعذّر التقاط الصوت ("+e.error+")، جرّب مرة أخرى.");};
+        r.onend=()=>{if(chatSR===r){chatSR=null;setOn(false);}};
+        chatSR=r; setOn(true); r.start();
+      }catch(e){chatSR=null;setOn(false);addSys(MIC_FAIL);}
+      return;
+    }
+    if(canWhisper()){useWhisper();return;}
+    addSys(MIC_FAIL); return;
+  }
   if(dictOn){ try{await dict.stop();}catch(e){} return; }
   try{ try{ await dict.start({language:LG.dict}); }catch(e1){ await dict.start(); } }catch(e){ addSys("لم يتم السماح بالميكروفون، يمكنك الكتابة مباشرة."); }
 }
@@ -1314,35 +1335,88 @@ const GROQ="https://api.groq.com/openai/v1";
 const lsGet=k=>{try{return localStorage.getItem(k)||"";}catch(e){return "";}};
 const lsSet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k);return true;}catch(e){return false;}};
 const blobURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=()=>rej(new Error("read failed"));r.readAsDataURL(b);});
+const AUTON="bunny_groq_auto",AUTOV="bunny_groq_autov";
+async function listModels(){
+  const r=await fetch(GROQ+"/models",{headers:{authorization:"Bearer "+lsGet(KEYN)}});
+  const d=await r.json(); if(!r.ok){const e=new Error((d.error&&d.error.message)||("HTTP "+r.status));e.code=(r.status===401||r.status===403)?"invalid_key":"api_error";throw e;}
+  return (d.data||[]).map(m=>m.id).filter(id=>!/whisper|tts|guard|orpheus|embed|safeguard/i.test(id));
+}
+function chooseModel(ids,vision){
+  const prefs=vision?[/llama-4-maverick/,/llama-4-scout/,/qwen.*(vl|27b)/i,/vision|vl/i]:[/llama-3\.3-70b/,/llama-4-maverick/,/gpt-oss-120b/,/qwen/i,/kimi/,/llama-3\.1-8b/,/gpt-oss-20b/];
+  for(const re of prefs){const m=ids.find(i=>re.test(i));if(m)return m;}
+  return vision?"":ids[0];
+}
+async function autoPick(vision){
+  const ids=await listModels();
+  const m=chooseModel(ids,vision)||(vision?DEF_VMODEL:DEF_MODEL);
+  lsSet(vision?AUTOV:AUTON,m);
+  return m;
+}
 function makeApiAsk(){
   const f=async(prompt,opts)=>{
     opts=opts||{};
-    const imgs=opts.images||[];
+    const imgs=opts.images||[], vis=imgs.length>0;
     let content=String(prompt);
-    if(imgs.length){
+    if(vis){
       content=[{type:"text",text:String(prompt)}];
       for(const b of imgs)content.push({type:"image_url",image_url:{url:await blobURL(b)}});
     }
-    const model=imgs.length?(lsGet(VMODELN)||DEF_VMODEL):(lsGet(MODELN)||DEF_MODEL);
-    let r;
-    try{
-      r=await fetch(GROQ+"/chat/completions",{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+lsGet(KEYN)},
-        body:JSON.stringify({model,max_tokens:8000,temperature:0.6,messages:[{role:"user",content}]})});
-    }catch(e){const er=new Error("تعذّر الاتصال بالإنترنت أو تم حظر الطلب.");er.code="network";throw er;}
-    let d=null; try{d=await r.json();}catch(e){}
-    if(!r.ok){
-      const er=new Error((d&&d.error&&d.error.message)||("HTTP "+r.status));
-      er.code=r.status===429?"rate_limited":(r.status===401||r.status===403)?"invalid_key":"api_error";
-      throw er;
+    const userModel=lsGet(vis?VMODELN:MODELN);
+    const call=async model=>{
+      let r;
+      try{
+        r=await fetch(GROQ+"/chat/completions",{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+lsGet(KEYN)},
+          body:JSON.stringify({model,max_tokens:8000,temperature:0.6,messages:[{role:"user",content}]})});
+      }catch(e){const er=new Error("تعذّر الاتصال بالإنترنت أو تم حظر الطلب.");er.code="network";throw er;}
+      let d=null; try{d=await r.json();}catch(e){}
+      if(!r.ok){
+        const msg=(d&&d.error&&d.error.message)||("HTTP "+r.status);
+        const er=new Error(msg);
+        er.code=r.status===429?"rate_limited":(r.status===401||r.status===403)?"invalid_key":(r.status===404||/does not exist|model_not_found|decommission/i.test(msg))?"model_missing":"api_error";
+        throw er;
+      }
+      const ch=d&&d.choices&&d.choices[0];
+      let text=(ch&&ch.message&&ch.message.content)||"";
+      text=text.replace(/<think>[\s\S]*?<\/think>/g,"").trim();
+      return {text,truncated:!!(ch&&ch.finish_reason==="length")};
+    };
+    let model=userModel||lsGet(vis?AUTOV:AUTON)||await autoPick(vis);
+    try{return await call(model);}
+    catch(e){
+      if(e.code==="model_missing"&&!userModel){
+        lsSet(vis?AUTOV:AUTON,"");
+        const m2=await autoPick(vis);
+        if(m2&&m2!==model)return await call(m2);
+      }
+      throw e;
     }
-    const ch=d&&d.choices&&d.choices[0];
-    let text=(ch&&ch.message&&ch.message.content)||"";
-    text=text.replace(/<think>[\s\S]*?<\/think>/g,"").trim();
-    return {text,truncated:!!(ch&&ch.finish_reason==="length")};
   };
   f.limits=async()=>({images:true});
   return f;
 }
+/* ===== تسجيل الصوت عبر Whisper (لما التعرف المدمج غير متاح) ===== */
+const canWhisper=()=>!!(lsGet(KEYN)&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+let _wr=null;
+async function whisperStart(onDone,onErr){
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true});
+    const chunks=[]; const mr=new MediaRecorder(st);
+    mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+    mr.onstop=async()=>{
+      st.getTracks().forEach(t=>t.stop()); _wr=null;
+      try{
+        const blob=new Blob(chunks,{type:mr.mimeType||"audio/webm"});
+        const fd=new FormData(); fd.append("file",blob,"a.webm"); fd.append("model","whisper-large-v3-turbo"); fd.append("language",LG.dict); fd.append("response_format","json");
+        const r=await fetch(GROQ+"/audio/transcriptions",{method:"POST",headers:{authorization:"Bearer "+lsGet(KEYN)},body:fd});
+        const d=await r.json(); if(!r.ok)throw new Error((d.error&&d.error.message)||r.status);
+        onDone((d.text||"").trim());
+      }catch(e){onErr(e);}
+    };
+    mr.start(); _wr=mr;
+  }catch(e){_wr=null;onErr(e);}
+}
+let chatSR=null;
+const MIC_FAIL="الميكروفون غير متاح في هذا المتصفح. افتح الملف في Chrome (مش من داخل واتساب)، أو استخدم ميكروفون الكيبورد.";
 async function loadModels(){
   const k=$("apiKey").value.trim()||lsGet(KEYN);
   if(!k){$("setMsg").textContent="⚠️ اكتب المفتاح أولاً.";return;}
@@ -1456,7 +1530,7 @@ function rpSpeakPanel(L){
     cleanup();
   };
   mic.onclick=()=>{
-    if(live){ if(dict){dict.stop().catch(()=>{});} else if(rec){try{rec.stop();}catch(e){}} return; }
+    if(live){ if(dict){dict.stop().catch(()=>{});} else if(rec){try{rec.stop();}catch(e){}} else if(_wr){try{_wr.stop();}catch(e){}} return; }
     inp.value=""; res.innerHTML="";
     if(dict){
       window.__rpLive=true; live=true; mic.textContent="⏳";
@@ -1480,6 +1554,7 @@ function rpSpeakPanel(L){
       }catch(e){cleanup();res.textContent=FALL;}
       return;
     }
+    if(canWhisper()){live=true;mic.textContent="⏹ إيقاف";whisperStart(t=>{cleanup();if(t){inp.value=t;check();}},e=>{cleanup();res.textContent=FALL;});return;}
     res.textContent=FALL; inp.focus();
   };
   return wrap;
