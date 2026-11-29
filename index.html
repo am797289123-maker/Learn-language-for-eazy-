@@ -161,6 +161,16 @@ nav button.on{color:var(--acc);font-weight:700}
 [dir=ltr] .opt,[dir=ltr] .gh,[dir=ltr] .gk{text-align:left}
 [dir=ltr] .row.me{justify-content:flex-end}[dir=ltr] .row.tutor{justify-content:flex-start}
 .ko{unicode-bidi:plaintext}
+
+#gear{border:0;cursor:pointer;font-size:18px;line-height:1;padding:6px 9px}
+#setBg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+#setBox{background:var(--card);color:inherit;border-radius:18px;padding:18px;width:100%;max-width:420px;max-height:90vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#setBox h3{margin:0 0 10px}
+#setBox label{display:block;font-size:14px;margin:12px 0 4px}
+#setBox input{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--line);font-size:15px;background:var(--card);color:inherit;direction:ltr;text-align:left}
+#setBox .note{font-size:12.5px;opacity:.75;line-height:1.7;margin-top:8px}
+#setBox .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#setMsg{font-size:13px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -170,8 +180,9 @@ nav button.on{color:var(--acc);font-weight:700}
     <div class="tt"><b>Bunny Learn Language</b><small>تعلّم الكوري بكل جوانبه</small></div>
     <span class="chip" id="xpc">⭐ 0</span>
     <span class="chip" id="stk">🔥 0</span>
+    <button class="chip" id="gear" aria-label="الإعدادات" title="الإعدادات">⚙️</button>
   </div>
-  <div id="warn" class="hidden">الذكاء الاصطناعي غير مفعّل لهذا الحساب، لن تعمل المحادثة والدروس حالياً.</div>
+  <div id="warn" class="hidden">الذكاء الاصطناعي غير مفعّل. اضغط ⚙️ وضع مفتاح API ليعمل التطبيق خارج Claude.</div>
 
   <main>
     <section class="screen" id="s-lang"></section>
@@ -314,6 +325,20 @@ nav button.on{color:var(--acc);font-weight:700}
   </nav>
 </div>
 
+<div id="setBg" class="hidden"><div id="setBox">
+  <h3>⚙️ الإعدادات</h3>
+  <label for="apiKey">مفتاح Anthropic API</label>
+  <input id="apiKey" type="password" placeholder="sk-ant-..." autocomplete="off">
+  <label for="apiModel">الموديل</label>
+  <input id="apiModel" type="text" placeholder="claude-sonnet-5-5">
+  <div class="note">المفتاح يُحفظ في متصفحك أنت فقط ولا يُرسل إلا إلى api.anthropic.com. يُستخدم هذا المفتاح عندما يعمل التطبيق خارج Claude. داخل Claude يعمل التطبيق تلقائياً بدونه. لا تشارك رابط موقعك مع مفتاحك مكتوباً داخل الملف.</div>
+  <div id="setMsg"></div>
+  <div class="acts">
+    <button class="btn" id="setSave">حفظ</button>
+    <button class="btn ghost" id="setDel">حذف المفتاح</button>
+    <button class="btn ghost" id="setClose">إغلاق</button>
+  </div>
+</div></div>
 <script>
 let LG={id:"ko",map:[]},RAW=false,NAT="ar",DICT={},DK=[],DL={};
 let SC=[
@@ -1277,8 +1302,53 @@ function renderLang(){
   });
   const so=el("div","card","➕ لغات أخرى قريباً"); so.style.opacity=".6"; b.appendChild(so);
 }
+
+/* ===== مفتاح API (للتشغيل خارج Claude) ===== */
+const KEYN="bunny_api_key",MODELN="bunny_api_model",DEF_MODEL="claude-sonnet-5-5";
+const lsGet=k=>{try{return localStorage.getItem(k)||"";}catch(e){return "";}};
+const lsSet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k);return true;}catch(e){return false;}};
+const blobB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=()=>rej(new Error("read failed"));r.readAsDataURL(b);});
+function makeApiAsk(){
+  const f=async(prompt,opts)=>{
+    opts=opts||{};
+    const content=[];
+    for(const b of (opts.images||[])){content.push({type:"image",source:{type:"base64",media_type:b.type||"image/jpeg",data:await blobB64(b)}});}
+    content.push({type:"text",text:String(prompt)});
+    let r;
+    try{
+      r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":lsGet(KEYN),"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+        body:JSON.stringify({model:lsGet(MODELN)||DEF_MODEL,max_tokens:8000,messages:[{role:"user",content}]})});
+    }catch(e){const er=new Error("تعذّر الاتصال بالإنترنت أو تم حظر الطلب.");er.code="network";throw er;}
+    let d=null; try{d=await r.json();}catch(e){}
+    if(!r.ok){
+      const er=new Error((d&&d.error&&d.error.message)||("HTTP "+r.status));
+      er.code=r.status===429?"rate_limited":(r.status===401||r.status===403)?"invalid_key":"api_error";
+      throw er;
+    }
+    const text=((d&&d.content)||[]).map(x=>x.type==="text"?x.text:"").join("");
+    return {text,truncated:d&&d.stop_reason==="max_tokens"};
+  };
+  f.limits=async()=>({images:true});
+  return f;
+}
+function openSettings(){
+  $("apiKey").value=lsGet(KEYN);$("apiModel").value=lsGet(MODELN);$("setMsg").textContent="";
+  $("setBg").classList.remove("hidden");
+}
+$("gear").onclick=openSettings;
+$("setClose").onclick=()=>$("setBg").classList.add("hidden");
+$("setBg").onclick=e=>{if(e.target===$("setBg"))$("setBg").classList.add("hidden");};
+$("setSave").onclick=()=>{
+  const k=$("apiKey").value.trim();
+  if(k&&!/^sk-ant-/.test(k)){$("setMsg").textContent="⚠️ المفتاح لازم يبدأ بـ sk-ant-";return;}
+  const ok=lsSet(KEYN,k)&&lsSet(MODELN,$("apiModel").value.trim());
+  $("setMsg").textContent=ok?"✅ تم الحفظ، جارٍ إعادة التحميل...":"⚠️ المتصفح لا يسمح بالحفظ هنا.";
+  if(ok)setTimeout(()=>location.reload(),500);
+};
+$("setDel").onclick=()=>{lsSet(KEYN,"");lsSet(MODELN,"");$("apiKey").value="";$("apiModel").value="";$("setMsg").textContent="تم حذف المفتاح.";setTimeout(()=>location.reload(),500);};
 async function init(){
   try{ ask=await window.claude.use("sample"); }catch(e){ ask=null; }
+  if(!ask && lsGet(KEYN)){ ask=makeApiAsk(); }
   if(ask){
     rawAsk=ask; askRaw=ask; STRICTS="\n\nJSON rules: output strictly valid JSON only. Never use the double-quote character inside text values (use « » instead). No raw line breaks inside strings (use \\n).";
     const fix=p=>{
@@ -1295,6 +1365,7 @@ async function init(){
         try{last=await rawAsk(fix(p)+STRICTS,o);}
         catch(err){
           if(isLimit(err)){limitUntil=Date.now()+120000;showWarn("⏳ وصل حساب Claude للحد المسموح من الاستخدام. انتظر حتى يتجدد الحد (غالباً خلال ساعات) ثم جرّب من جديد.");try{err.code="rate_limited";}catch(_){}}
+          else if(err&&err.code==="invalid_key")showWarn("🔑 مفتاح API غير صحيح أو منتهي. افتح ⚙️ وصحّحه.");
           else showWarn("⚠️ خطأ من الذكاء الاصطناعي: "+((err&&err.code)||"")+" "+((err&&err.message)||err||""));
           throw err;
         }
