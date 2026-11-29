@@ -1001,6 +1001,14 @@ function renderSpeak(){
   });
 }
 const RATES=[[0.6,"بطيء"],[0.85,"عادي"],[1.05,"سريع"]];
+const RATE_LV={ko:[0.5,0.75,0.95],ja:[0.5,0.75,0.95],zh:[0.5,0.75,1],ru:[0.55,0.8,1],es:[0.55,0.8,1],en:[0.55,0.8,1],ar:[0.5,0.75,0.95]};
+const rateLv=()=>RATE_LV[LG.id]||[0.55,0.8,1];
+function speedRow(text){
+  const row=el("div","chips");
+  [["🐢","بطيء"],["🚶","متوسط"],["🐇","طبيعي"]].forEach(([ic,t],i)=>{
+    const b=el("button","chip2",ic+" "+t); b.onclick=()=>speakAt(text,rateLv()[i]); row.appendChild(b); });
+  return row;
+}
 function syncTools(){
   $("tLis").classList.toggle("on",S.listen);
   $("tRate").textContent="🐢 "+(RATES.find(x=>x[0]===S.rate)||RATES[1])[1];
@@ -1025,12 +1033,11 @@ $("tHelp").onclick=async()=>{
   const h=$("hints"); h.classList.remove("hidden"); hintHead(h,"جاري اقتراح ردود...");
   try{
     const L=parseJSON((await ask(`Minji (Korean tutor) said: ${JSON.stringify(m.text)} in the scenario: ${S.scen.ctx}. The learner (level ${S.level}) struggles to reply. Give 3 short natural polite replies (해요체), easiest first. Return ONLY a JSON array: [{"ko":"","ar":"Arabic translation"}]`,{cache:false})).text);
-    hintHead(h,"اضغط الرد لوضعه في خانة الكتابة، ثم كرّره بصوتك 🔊");
+    hintHead(h,"اضغط الرد لوضعه في خانة الكتابة، واسمعه بالسرعة التي تناسبك ثم كرّره بصوتك 🔊");
     L.forEach(x=>{
       const d=el("div","ex"),r=el("div","word");
       const b=el("button","chip2",x.ko); b.onclick=()=>{$("inp").value=x.ko;h.classList.add("hidden");};
-      const s=el("button","spk","🔊"); s.onclick=()=>speak(x.ko);
-      r.appendChild(b); r.appendChild(s); d.appendChild(r); d.appendChild(el("div","ar",x.ar||"")); h.appendChild(d);
+      r.appendChild(b); d.appendChild(r); d.appendChild(speedRow(x.ko)); d.appendChild(el("div","ar",x.ar||"")); h.appendChild(d);
     });
   }catch(e){hintHead(h,"تعذّر الاقتراح.");}
 };
