@@ -171,6 +171,18 @@ nav button.on{color:var(--acc);font-weight:700}
 #setBox .note{font-size:12.5px;opacity:.75;line-height:1.7;margin-top:8px}
 #setBox .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 #setMsg{font-size:13px;margin-top:8px}
+
+#login{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;background:linear-gradient(135deg,#efe9ff,#ffe3f1)}
+#login .lbox{background:#fff;color:#222;border-radius:22px;padding:22px;width:100%;max-width:400px;box-shadow:0 12px 40px rgba(80,50,160,.25);text-align:center}
+#login .llogo{width:64px;height:64px;border-radius:18px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:34px;background:linear-gradient(135deg,#6c4cf0,#f472b6)}
+#login h2{margin:4px 0 2px;font-size:22px}
+#login .lsub{font-size:13.5px;opacity:.7;margin-bottom:12px}
+#login .lchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:12px}
+#login input{width:100%;box-sizing:border-box;padding:12px;margin:5px 0;border-radius:12px;border:1px solid #d9d3f0;font-size:16px;background:#faf9ff;color:#222}
+#login .lbtn{width:100%;margin-top:8px;padding:13px;border:0;border-radius:14px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,#6c4cf0,#8a5cf6);cursor:pointer}
+#login .llink{background:none;border:0;color:#6c4cf0;margin-top:10px;font-size:14px;cursor:pointer}
+#login .lerr{color:#c0392b;font-size:13.5px;min-height:18px;margin-top:4px}
+#login .lhint{font-size:12px;opacity:.6;margin-top:10px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -327,6 +339,7 @@ nav button.on{color:var(--acc);font-weight:700}
 
 <div id="setBg" class="hidden"><div id="setBox">
   <h3>⚙️ الإعدادات</h3>
+  <div id="who" class="note" style="margin:0 0 6px"></div>
   <label for="apiKey">مفتاح Groq API</label>
   <input id="apiKey" type="password" placeholder="gsk_..." autocomplete="off">
   <label for="apiModel">موديل النصوص</label>
@@ -340,6 +353,7 @@ nav button.on{color:var(--acc);font-weight:700}
     <button class="btn" id="setSave">حفظ</button>
     <button class="btn ghost" id="setModels">جلب الموديلات</button>
     <button class="btn ghost" id="setDel">حذف المفتاح</button>
+    <button class="btn ghost" id="setOut">🚪 تسجيل الخروج</button>
     <button class="btn ghost" id="setClose">إغلاق</button>
   </div>
 </div></div>
@@ -1169,7 +1183,7 @@ const LANGS={
   SEJ:{1:["Presente: ser y estar","Artículos y género","Presente regular -ar/-er/-ir","Tener y hay","Gustar","Ir a + infinitivo"],2:["Pretérito indefinido","Verbos reflexivos","Posesivos","Comparativos","Por y para","Pronombres de objeto directo"],3:["Pretérito imperfecto","Imperfecto vs indefinido","Pretérito perfecto compuesto","Futuro simple","Imperativo","Pronombres de objeto indirecto"],4:["Presente de subjuntivo","Condicional","Pronombres dobles","Se impersonal y pasiva refleja","Oraciones de relativo","Verbos con preposición"],5:["Imperfecto de subjuntivo","Oraciones condicionales con si","Estilo indirecto","Pluscuamperfecto","Futuro perfecto","Perífrasis verbales"],6:["Subjuntivo compuesto","Condicionales irreales","Concordancia de tiempos","Voz pasiva","Conectores avanzados","Matices de ser y estar"]},
   TOPICS:ES_TOP}
 };
-const NATEN={ar:"Arabic",es:"Spanish",en:"English",ko:"Korean"}, LV6=["A1","A2","B1","B2","C1","C2"];
+const NATEN=new Proxy({},{get:(_,k)=>LANGS[k]&&LANGS[k].en,has:(_,k)=>!!LANGS[k]}), RTLS=new Set(["ar","fa","he","ur"]), LV6=["A1","A2","B1","B2","C1","C2"];
 let rawAsk=null,STRICTS="";
 const NT=s=>NAT==="ar"?s:(DICT[s]||s);
 const PTOP=s=>s.split(";").map(x=>{const p=x.split("|");return{e:p[0],n:p[1],c:p[2]};});
@@ -1249,7 +1263,7 @@ async function loadDict(){
   setDict(cache);
 }
 async function setNative(n){
-  NAT=n; document.documentElement.dir=n==="ar"?"rtl":"ltr"; document.documentElement.lang=n; DICT={}; DK=[]; DL={}; TRIED=new Set(); PEND=new Set();
+  NAT=n; document.documentElement.dir=RTLS.has(n)?"rtl":"ltr"; try{localStorage.setItem("bunny_ui",n);}catch(e){} document.documentElement.lang=n; DICT={}; DK=[]; DL={}; TRIED=new Set(); PEND=new Set();
   if(n!=="ar") await loadDict();
   applyStatic();
 }
@@ -1310,7 +1324,7 @@ function renderLang(){
   const b=$("s-lang"); b.innerHTML="";
   b.appendChild(el("h3","","🌐 لغة الواجهة (لغتك)"));
   const nr=el("div","chips"); RAW=true;
-  [["ar","العربية"],["es","Español"],["en","English"],["ko","한국어"]].forEach(([id,t])=>{
+  Object.values(LANGS).map(L=>[L.id,L.name]).forEach(([id,t])=>{
     const c=el("button","chip2"+(id===NAT?" on":""),t);
     c.onclick=async()=>{if(LGID===id) LGID=Object.keys(LANGS).find(k=>k!==id); LG=LANGS[LGID]; await setNative(id); applyLang(); go("lang");};
     nr.appendChild(c);
@@ -1430,6 +1444,7 @@ async function loadModels(){
   }catch(e){$("setMsg").textContent="⚠️ "+(e&&e.message||e);}
 }
 function openSettings(){
+  $("who").textContent="👤 "+ACCT;
   $("apiKey").value=lsGet(KEYN);$("apiModel").value=lsGet(MODELN);$("apiVModel").value=lsGet(VMODELN);$("setMsg").textContent="";
   $("setBg").classList.remove("hidden");
 }
@@ -1437,6 +1452,7 @@ $("gear").onclick=openSettings;
 $("setClose").onclick=()=>$("setBg").classList.add("hidden");
 $("setBg").onclick=e=>{if(e.target===$("setBg"))$("setBg").classList.add("hidden");};
 $("setModels").onclick=loadModels;
+$("setOut").onclick=()=>{lsSet(SESS,"");location.reload();};
 $("setSave").onclick=()=>{
   const k=$("apiKey").value.trim();
   if(k&&!/^gsk_/.test(k)){$("setMsg").textContent="⚠️ مفتاح Groq لازم يبدأ بـ gsk_";return;}
@@ -1445,6 +1461,81 @@ $("setSave").onclick=()=>{
   if(ok)setTimeout(()=>location.reload(),500);
 };
 $("setDel").onclick=()=>{lsSet(KEYN,"");lsSet(MODELN,"");lsSet(VMODELN,"");$("apiKey").value="";$("apiModel").value="";$("apiVModel").value="";$("setMsg").textContent="تم حذف المفتاح.";setTimeout(()=>location.reload(),500);};
+/* ===== حسابات الدخول (تُحفظ على الجهاز، وتدخل تلقائياً) ===== */
+const SESS="bunny_session",ACCTS="bunny_accts",UIK="bunny_ui";
+let ACCT="";
+const LI=JSON.parse('{"en": {"sub": "Learn languages your way", "user": "Username", "pass": "Password", "pass2": "Confirm password", "login": "Log in", "signup": "Create account", "toSignup": "New here? Create an account", "toLogin": "Already have an account? Log in", "e_empty": "Enter a username and password.", "e_short": "Password must be at least 4 characters.", "e_match": "Passwords don\'t match.", "e_exists": "This username is already taken.", "e_nouser": "No account with this username.", "e_wrong": "Wrong password.", "hint": "Your account is saved on this device. You won\'t be asked to log in again."}, "ar": {"sub": "\\u062a\\u0639\\u0644\\u0651\\u0645 \\u0627\\u0644\\u0644\\u063a\\u0627\\u062a \\u0628\\u0637\\u0631\\u064a\\u0642\\u062a\\u0643", "user": "\\u0627\\u0633\\u0645 \\u0627\\u0644\\u0645\\u0633\\u062a\\u062e\\u062f\\u0645", "pass": "\\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0645\\u0631\\u0648\\u0631", "pass2": "\\u062a\\u0623\\u0643\\u064a\\u062f \\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0645\\u0631\\u0648\\u0631", "login": "\\u062a\\u0633\\u062c\\u064a\\u0644 \\u0627\\u0644\\u062f\\u062e\\u0648\\u0644", "signup": "\\u0625\\u0646\\u0634\\u0627\\u0621 \\u062d\\u0633\\u0627\\u0628", "toSignup": "\\u0645\\u0633\\u062a\\u062e\\u062f\\u0645 \\u062c\\u062f\\u064a\\u062f\\u061f \\u0623\\u0646\\u0634\\u0626 \\u062d\\u0633\\u0627\\u0628\\u0627\\u064b", "toLogin": "\\u0644\\u062f\\u064a\\u0643 \\u062d\\u0633\\u0627\\u0628\\u061f \\u0633\\u062c\\u0651\\u0644 \\u0627\\u0644\\u062f\\u062e\\u0648\\u0644", "e_empty": "\\u0627\\u0643\\u062a\\u0628 \\u0627\\u0633\\u0645 \\u0627\\u0644\\u0645\\u0633\\u062a\\u062e\\u062f\\u0645 \\u0648\\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0645\\u0631\\u0648\\u0631.", "e_short": "\\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0645\\u0631\\u0648\\u0631 4 \\u0623\\u062d\\u0631\\u0641 \\u0639\\u0644\\u0649 \\u0627\\u0644\\u0623\\u0642\\u0644.", "e_match": "\\u0643\\u0644\\u0645\\u062a\\u0627 \\u0627\\u0644\\u0645\\u0631\\u0648\\u0631 \\u063a\\u064a\\u0631 \\u0645\\u062a\\u0637\\u0627\\u0628\\u0642\\u062a\\u064a\\u0646.", "e_exists": "\\u0627\\u0633\\u0645 \\u0627\\u0644\\u0645\\u0633\\u062a\\u062e\\u062f\\u0645 \\u0645\\u0633\\u062a\\u062e\\u062f\\u0645 \\u0628\\u0627\\u0644\\u0641\\u0639\\u0644.", "e_nouser": "\\u0644\\u0627 \\u064a\\u0648\\u062c\\u062f \\u062d\\u0633\\u0627\\u0628 \\u0628\\u0647\\u0630\\u0627 \\u0627\\u0644\\u0627\\u0633\\u0645.", "e_wrong": "\\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0645\\u0631\\u0648\\u0631 \\u063a\\u064a\\u0631 \\u0635\\u062d\\u064a\\u062d\\u0629.", "hint": "\\u064a\\u064f\\u062d\\u0641\\u0638 \\u062d\\u0633\\u0627\\u0628\\u0643 \\u0639\\u0644\\u0649 \\u0647\\u0630\\u0627 \\u0627\\u0644\\u062c\\u0647\\u0627\\u0632 \\u0648\\u0644\\u0646 \\u064a\\u064f\\u0637\\u0644\\u0628 \\u0645\\u0646\\u0643 \\u062a\\u0633\\u062c\\u064a\\u0644 \\u0627\\u0644\\u062f\\u062e\\u0648\\u0644 \\u0645\\u0631\\u0629 \\u0623\\u062e\\u0631\\u0649."}, "es": {"sub": "Aprende idiomas a tu manera", "user": "Usuario", "pass": "Contrase\\u00f1a", "pass2": "Confirmar contrase\\u00f1a", "login": "Iniciar sesi\\u00f3n", "signup": "Crear cuenta", "toSignup": "\\u00bfEres nuevo? Crea una cuenta", "toLogin": "\\u00bfYa tienes cuenta? Inicia sesi\\u00f3n", "e_empty": "Escribe un usuario y una contrase\\u00f1a.", "e_short": "La contrase\\u00f1a debe tener al menos 4 caracteres.", "e_match": "Las contrase\\u00f1as no coinciden.", "e_exists": "Este nombre de usuario ya est\\u00e1 en uso.", "e_nouser": "No existe una cuenta con ese usuario.", "e_wrong": "Contrase\\u00f1a incorrecta.", "hint": "Tu cuenta se guarda en este dispositivo. No se te pedir\\u00e1 iniciar sesi\\u00f3n de nuevo."}, "ko": {"sub": "\\ub098\\ub9cc\\uc758 \\ubc29\\uc2dd\\uc73c\\ub85c \\uc5b8\\uc5b4 \\ubc30\\uc6b0\\uae30", "user": "\\uc0ac\\uc6a9\\uc790 \\uc774\\ub984", "pass": "\\ube44\\ubc00\\ubc88\\ud638", "pass2": "\\ube44\\ubc00\\ubc88\\ud638 \\ud655\\uc778", "login": "\\ub85c\\uadf8\\uc778", "signup": "\\uacc4\\uc815 \\ub9cc\\ub4e4\\uae30", "toSignup": "\\ucc98\\uc74c\\uc774\\uc138\\uc694? \\uacc4\\uc815 \\ub9cc\\ub4e4\\uae30", "toLogin": "\\uc774\\ubbf8 \\uacc4\\uc815\\uc774 \\uc788\\ub098\\uc694? \\ub85c\\uadf8\\uc778", "e_empty": "\\uc0ac\\uc6a9\\uc790 \\uc774\\ub984\\uacfc \\ube44\\ubc00\\ubc88\\ud638\\ub97c \\uc785\\ub825\\ud558\\uc138\\uc694.", "e_short": "\\ube44\\ubc00\\ubc88\\ud638\\ub294 4\\uc790 \\uc774\\uc0c1\\uc774\\uc5b4\\uc57c \\ud574\\uc694.", "e_match": "\\ube44\\ubc00\\ubc88\\ud638\\uac00 \\uc77c\\uce58\\ud558\\uc9c0 \\uc54a\\uc544\\uc694.", "e_exists": "\\uc774\\ubbf8 \\uc0ac\\uc6a9 \\uc911\\uc778 \\uc774\\ub984\\uc774\\uc5d0\\uc694.", "e_nouser": "\\ud574\\ub2f9 \\uc774\\ub984\\uc758 \\uacc4\\uc815\\uc774 \\uc5c6\\uc5b4\\uc694.", "e_wrong": "\\ube44\\ubc00\\ubc88\\ud638\\uac00 \\ud2c0\\ub838\\uc5b4\\uc694.", "hint": "\\uacc4\\uc815\\uc740 \\uc774 \\uae30\\uae30\\uc5d0 \\uc800\\uc7a5\\ub418\\uba70 \\ub2e4\\uc2dc \\ub85c\\uadf8\\uc778\\ud558\\uc9c0 \\uc54a\\uc544\\ub3c4 \\ub3fc\\uc694."}}');
+const readAccts=()=>{try{return JSON.parse(lsGet(ACCTS)||"{}")||{};}catch(e){return {};}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function sha(str){
+  try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(str));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+  catch(e){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))|0;return "d"+(h>>>0).toString(16);}
+}
+async function liStrings(id){
+  if(LI[id])return LI[id];
+  const ck="bunny_li_"+id;
+  try{const c=JSON.parse(lsGet(ck)||"null");if(c&&c.login)return c;}catch(e){}
+  const base=LI.en,keys=Object.keys(base);
+  if(typeof rawAsk!=="undefined"&&rawAsk){
+    try{
+      const r=await rawAsk("Translate these UI strings of a login screen into "+NATEN[id]+". Return ONLY a JSON array of strings, same order and same length: "+JSON.stringify(keys.map(k=>base[k])));
+      const a=parseJSON(r.text);
+      if(Array.isArray(a)&&a.length===keys.length){const o={};keys.forEach((k,i)=>{o[k]=String(a[i]||base[k]);});lsSet(ck,JSON.stringify(o));return o;}
+    }catch(e){}
+  }
+  return base;
+}
+function loginGate(){
+  const accts=readAccts(),s=lsGet(SESS);
+  if(s&&accts[s]){ACCT=accts[s].name;return Promise.resolve();}
+  return new Promise(resolve=>{
+    let ui=lsGet(UIK); if(!LANGS[ui]){const nl=(navigator.language||"").slice(0,2).toLowerCase();ui=LANGS[nl]?nl:"ar";}
+    let mode=Object.keys(accts).length?"login":"signup",err="",vals={u:"",p:"",p2:""};
+    const ov=document.createElement("div");ov.id="login";document.body.appendChild(ov);
+    const keep=()=>{const g=i=>{const e=ov.querySelector("#"+i);return e?e.value:"";};vals={u:g("lu"),p:g("lp"),p2:g("lp2")};};
+    const render=async()=>{
+      const T=await liStrings(ui);
+      ov.dir=RTLS.has(ui)?"rtl":"ltr";
+      const su=mode==="signup";
+      ov.innerHTML='<form class="lbox" id="lf" autocomplete="on"><div class="llogo">🐰</div><h2>Bunny Learn Language</h2><div class="lsub">'+esc(T.sub)+'</div>'
+        +'<div class="lchips">'+Object.values(LANGS).map(L=>'<button type="button" class="chip2'+(L.id===ui?" on":"")+'" data-l="'+L.id+'">'+L.flag+" "+esc(L.name)+'</button>').join("")+'</div>'
+        +'<input id="lu" name="username" autocomplete="username" autocapitalize="none" placeholder="'+esc(T.user)+'" value="'+esc(vals.u)+'">'
+        +'<input id="lp" name="password" type="password" autocomplete="'+(su?"new-password":"current-password")+'" placeholder="'+esc(T.pass)+'" value="'+esc(vals.p)+'">'
+        +(su?'<input id="lp2" type="password" autocomplete="new-password" placeholder="'+esc(T.pass2)+'" value="'+esc(vals.p2)+'">':"")
+        +'<div class="lerr" id="lerr">'+esc(err)+'</div>'
+        +'<button class="lbtn" type="submit">'+esc(su?T.signup:T.login)+'</button>'
+        +'<button class="llink" type="button" id="lsw">'+esc(su?T.toLogin:T.toSignup)+'</button>'
+        +'<div class="lhint">'+esc(T.hint)+'</div></form>';
+      ov.querySelectorAll("[data-l]").forEach(b=>{b.onclick=()=>{keep();ui=b.dataset.l;lsSet(UIK,ui);err="";render();};});
+      ov.querySelector("#lsw").onclick=()=>{keep();mode=su?"login":"signup";err="";render();};
+      ov.querySelector("#lf").onsubmit=async e=>{
+        e.preventDefault();keep();
+        const u=vals.u.trim(),p=vals.p,key=u.toLowerCase(),A=readAccts();
+        const fail=m=>{err=m;ov.querySelector("#lerr").textContent=m;};
+        if(!u||!p)return fail(T.e_empty);
+        if(su){
+          if(p.length<4)return fail(T.e_short);
+          if(p!==vals.p2)return fail(T.e_match);
+          if(A[key])return fail(T.e_exists);
+          const salt=Math.random().toString(36).slice(2);
+          A[key]={name:u,salt,hash:await sha(salt+p)};lsSet(ACCTS,JSON.stringify(A));
+        }else{
+          if(!A[key])return fail(T.e_nouser);
+          if(A[key].hash!==await sha(A[key].salt+p))return fail(T.e_wrong);
+        }
+        lsSet(SESS,key);lsSet(UIK,ui);ACCT=A[key].name;ov.remove();resolve();
+      };
+    };
+    render();
+  });
+}
+function localDb(){
+  const K=p=>"bunny_db:"+p;
+  return {doc:p=>({
+    get:async()=>{let v=null;try{v=localStorage.getItem(K(p));}catch(e){}return {exists:v!==null,data:()=>JSON.parse(v)};},
+    set:async d=>{try{localStorage.setItem(K(p),JSON.stringify(d));}catch(e){}}
+  })};
+}
 async function init(){
   try{ ask=await window.claude.use("sample"); }catch(e){ ask=null; }
   if(!ask && lsGet(KEYN)){ ask=makeApiAsk(); }
@@ -1474,10 +1565,13 @@ async function init(){
     };
   }
   if(!ask){ $("warn").classList.remove("hidden"); $("send").disabled=true; }
+  try{ const u=await window.claude.use("user"); UID=u?await u.id():null; db=await window.claude.use("db"); }catch(e){}
+  await loginGate();
+  if(!(db&&UID)){ UID="u_"+ACCT.toLowerCase().replace(/[^a-z0-9_]/g,c=>"x"+c.charCodeAt(0).toString(16)); db=localDb(); }
   try{
-    const u=await window.claude.use("user"); UID=u?await u.id():null; db=await window.claude.use("db");
-    if(db&&UID){const sn=await db.doc("data/users/"+UID+"/prefs").get(); if(sn.exists){const d=sn.data()||{}; if(LANGS[d.lang])LGID=d.lang; if(NATEN[d.nat])NAT=d.nat;}}
+    const sn=await db.doc("data/users/"+UID+"/prefs").get(); if(sn.exists){const d=sn.data()||{}; if(LANGS[d.lang])LGID=d.lang; if(NATEN[d.nat])NAT=d.nat;}
   }catch(e){}
+  { const ui=lsGet(UIK); if(ui&&NATEN[ui]) NAT=ui; }
   if(LGID===NAT) LGID=Object.keys(LANGS).find(k=>k!==NAT);
   LG=LANGS[LGID]; await setNative(NAT); await loadProg(); applyLang(); go("lang");
 }
