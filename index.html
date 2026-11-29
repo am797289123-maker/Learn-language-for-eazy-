@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>민지 · 한국어 스튜디오</title>
+<title>Bunny Learn Language</title>
 <style>
 :root{--bg:#f4f2fa;--card:#fff;--ink:#1d1b26;--mut:#6b6880;--acc:#6c4cf0;--acc2:#ff7ab6;--ok:#16a34a;--bad:#dc2626;--line:#e6e2f2;--ko:#eef0ff}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14121b;--card:#1f1c2a;--ink:#f1eefb;--mut:#a09cb8;--acc:#9b85ff;--acc2:#ff8fc4;--ok:#4ade80;--bad:#f87171;--line:#2e2a3d;--ko:#26223a}}
@@ -158,36 +158,34 @@ nav button.on{color:var(--acc);font-weight:700}
 #dcrs .sc:nth-child(6n+4){background:rgba(56,189,248,.15)}#dcrs .sc:nth-child(6n+5){background:rgba(251,191,36,.18)}#dcrs .sc:nth-child(6n+6){background:rgba(244,114,82,.15)}
 .sc.on{outline:2.5px solid var(--acc);outline-offset:-2px}
 .sc.lock{opacity:.55}
+[dir=ltr] .opt,[dir=ltr] .gh,[dir=ltr] .gk{text-align:left}
+[dir=ltr] .row.me{justify-content:flex-end}[dir=ltr] .row.tutor{justify-content:flex-start}
+.ko{unicode-bidi:plaintext}
 </style>
 </head>
 <body>
 <div id="app">
   <div class="top">
     <div class="logo">🐰</div>
-    <div class="tt"><b>민지 · 한국어 스튜디오</b><small>تعلّم الكوري بكل جوانبه</small></div>
+    <div class="tt"><b>Bunny Learn Language</b><small>تعلّم الكوري بكل جوانبه</small></div>
     <span class="chip" id="xpc">⭐ 0</span>
     <span class="chip" id="stk">🔥 0</span>
   </div>
   <div id="warn" class="hidden">الذكاء الاصطناعي غير مفعّل لهذا الحساب، لن تعمل المحادثة والدروس حالياً.</div>
 
   <main>
+    <section class="screen" id="s-lang"></section>
     <section class="screen on" id="s-home">
       <div class="card av-card">
         <svg id="av" class="ok" viewBox="0 0 200 240" aria-label="مينجي">
-          <defs>
-            <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#efe6ff"/></linearGradient>
-            <linearGradient id="hood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#b08cff"/></linearGradient>
-          </defs>
-          <g class="ear earL"><ellipse cx="72" cy="56" rx="18" ry="44" fill="url(#fur)" stroke="#e3d8f7" stroke-width="2" transform="rotate(-10 72 98)"/><ellipse cx="72" cy="60" rx="8" ry="30" fill="#ffb3d1" transform="rotate(-10 72 98)"/></g>
-          <g class="ear earR"><ellipse cx="128" cy="56" rx="18" ry="44" fill="url(#fur)" stroke="#e3d8f7" stroke-width="2" transform="rotate(10 128 98)"/><ellipse cx="128" cy="60" rx="8" ry="30" fill="#ffb3d1" transform="rotate(10 128 98)"/></g>
-          <path d="M52 240 Q58 192 100 186 Q142 192 148 240 Z" fill="url(#hood)"/>
-          <path d="M80 190 Q100 206 120 190" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
-          <path d="M91 200 L89 222 M109 200 L111 222" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/>
-          <ellipse cx="100" cy="130" rx="56" ry="50" fill="url(#fur)" stroke="#e3d8f7" stroke-width="2"/>
-          <g transform="translate(136 92) rotate(18)"><path d="M0 0 L-17 -11 L-17 11 Z" fill="#ff7ab6"/><path d="M0 0 L17 -11 L17 11 Z" fill="#ff7ab6"/><circle r="5.5" fill="#ff4f9f"/></g>
-          <ellipse cx="68" cy="150" rx="9" ry="6" fill="#ff8fb1" opacity=".45"/>
-          <ellipse cx="132" cy="150" rx="9" ry="6" fill="#ff8fb1" opacity=".45"/>
-          <g stroke="#d7c9ef" stroke-width="1.6" stroke-linecap="round" fill="none"><path d="M56 144 L38 140"/><path d="M56 150 L36 153"/><path d="M144 144 L162 140"/><path d="M144 150 L164 153"/></g>
+          <defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#d0a8ff"/></linearGradient></defs>
+          <path id="hback" d="M48 120 Q38 40 100 28 Q162 40 152 120 L162 192 Q120 206 100 197 Q80 206 38 192 Z" fill="url(#hg)"/>
+          <path d="M66 176 L134 176 L142 240 L58 240 Z" fill="#ffe3d3"/>
+          <path d="M56 240 Q62 196 100 190 Q138 196 144 240 Z" fill="#2d2550"/>
+          <ellipse cx="100" cy="122" rx="50" ry="56" fill="#ffe3d3"/>
+          <path d="M50 112 Q50 58 100 58 Q150 58 150 112 Q130 86 100 90 Q70 86 50 112 Z" fill="url(#hg)"/>
+          <ellipse cx="72" cy="146" rx="8" ry="5" fill="#ff8fb1" opacity=".5"/>
+          <ellipse cx="128" cy="146" rx="8" ry="5" fill="#ff8fb1" opacity=".5"/>
           <g class="eo">
             <ellipse cx="80" cy="128" rx="9" ry="12" fill="#2b1d55"/>
             <ellipse cx="120" cy="128" rx="9" ry="12" fill="#2b1d55"/>
@@ -221,6 +219,7 @@ nav button.on{color:var(--acc);font-weight:700}
         <select id="level"><option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option></select>
         <label style="font-size:14px"><input type="checkbox" id="auto" checked> نطق تلقائي</label>
       </div>
+      <button class="btn ghost sm" id="gotoLang">🌐 تغيير اللغة</button>
       <button class="btn block" id="gotoSpeak">🎧 أريد التحدث مع الكوريين الآن</button>
       <button class="btn block" id="gotoDlg" style="background:linear-gradient(135deg,#34d399,#38bdf8);box-shadow:0 8px 20px rgba(56,189,248,.3)">🎭 حوارات بالأدوار (A1 – C2)</button>
       <button class="btn ghost block" id="gotoPlace">🎯 حدّد مستواي (6 أسئلة)</button>
@@ -262,7 +261,7 @@ nav button.on{color:var(--acc);font-weight:700}
     </section>
     <section class="screen" id="s-gram">
       <h3 style="margin:0">📖 شرح القواعد</h3>
-      <div class="sub">للمذاكرة من كتب معهد سيجونغ (세종한국어): اكتب القاعدة كما في الكتاب أو الصق جملة منه، وسأشرحها لك خطوة بخطوة</div>
+      <div class="sub">للمذاكرة من كتب معهد سيجونغ: اكتب القاعدة كما في الكتاب أو الصق جملة منه، وسأشرحها لك خطوة بخطوة</div>
       <div class="seg" id="gseg">
         <button data-m="explain" class="on">شرح قاعدة</button>
         <button data-m="analyze">تحليل جملة</button>
@@ -272,6 +271,7 @@ nav button.on{color:var(--acc);font-weight:700}
         <div class="sub">رقم كتاب سيجونغ الذي تذاكر منه:</div>
         <div class="chips" id="glv"></div>
         <input id="ginp" dir="auto" placeholder="مثال: -(으)ㄹ 거예요  أو  -아/어서">
+        <label class="btn ghost block" style="text-align:center;cursor:pointer">📷 صوّر صفحة القواعد من الكتاب<input type="file" accept="image/*" capture="environment" id="gcam" hidden></label>
         <button class="btn block" id="gbtn">اشرح لي القاعدة</button>
         <div class="sub" style="margin-top:4px">أو صوّر القاعدة من الكتاب وأشرحها لك من الصورة 👇</div>
         <div style="display:flex;gap:8px">
@@ -293,23 +293,15 @@ nav button.on{color:var(--acc);font-weight:700}
     </section>
     <section class="screen" id="s-speak"></section>
     <section class="screen" id="s-dlg"></section>
-    <section class="screen" id="s-script">
-      <h3 style="margin:0">🎬 كاتب سكربتات اليوتيوب</h3>
-      <textarea id="stopic" rows="3" dir="auto" placeholder="فكرة الفيديو أو موضوعه..."></textarea>
-      <div class="grid"><select id="sty"></select><select id="sle"></select><select id="sla"></select><select id="sto"></select></div>
-      <button class="btn block" id="sgo">✨ اكتب السكربت</button>
-      <div class="sub">القناة موجّهة للمشاهد الكوري. الفيديوهات الطويلة تُكتب قسماً قسماً (كل قسم ≈ 5 دقائق) وقد تستغرق عدة دقائق.</div>
-      <div class="seg"><button id="sSaved">📂 سكربتاتي</button><button id="sIdeas">💡 أفكار فيديوهات</button></div>
-      <div id="sout"></div>
-    </section>
     <section class="screen" id="s-quiz"></section>
 
 
     <section class="screen" id="s-review"></section>
     <section class="screen" id="s-hist"></section>
   </main>
+  <div id="tr" class="hidden" style="position:fixed;inset:0;z-index:98;background:rgba(0,0,0,.75);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;text-align:center;padding:20px"></div>
 
-  <nav>
+  <nav id="nav">
     <button data-go="home">🏠<small>الرئيسية</small></button>
     <button data-go="speak">🗣️<small>تحدّث</small></button>
     <button data-go="dlg">🎭<small>حوارات</small></button>
@@ -319,12 +311,12 @@ nav button.on{color:var(--acc);font-weight:700}
     <button data-go="gram">📖<small>قواعد</small></button>
     <button data-go="ask">🤖<small>اسأل</small></button>
     <button data-go="hist">📜<small>سجلّي</small></button>
-    <button data-go="script">🎬<small>سكربت</small></button>
   </nav>
 </div>
 
 <script>
-const SC=[
+let LG={id:"ko",map:[]},RAW=false,NAT="ar",DICT={},DK=[],DL={};
+let SC=[
  {e:"👋",n:"تعارف",ctx:"introducing themselves",ko:"안녕하세요! 저는 민지예요. 이름이 뭐예요?",ar:"مرحباً! أنا مينجي. ما اسمك؟"},
  {e:"🍜",n:"مطعم",ctx:"ordering food at a Korean restaurant",ko:"어서 오세요! 몇 분이세요?",ar:"أهلاً بك! كم شخصاً؟"},
  {e:"✈️",n:"مطار",ctx:"passport control and customs at an airport",ko:"여권 좀 보여 주시겠어요?",ar:"هل يمكنك إظهار جواز سفرك من فضلك؟"},
@@ -349,16 +341,16 @@ const TOPICS_BASE=[
  {e:"🗣️",n:"الاحترام",c:"speech levels: 존댓말 (polite) and 반말 (casual)"}
 ];
 const TOPICS_EXTRA="📝|الجمل الأساسية|basic sentence structure SOV;📝|الأفعال الأساسية|basic verbs 하다 되다 있다 없다;📝|الصفات|adjectives and descriptions;📝|الأسماء والعدّ|nouns and counters;📝|الضمائر|pronouns 나 너 우리 그;📝|النفي|negation 안 and 지 않다;📝|الاستفهام|question words 누구 뭐 어디 언제;📝|الأمر والطلب|imperatives and requests;📝|الاقتراح|suggestions with 우리 and -ㅂ시다;📝|الرغبة والرجاء|want to and please with -고 싶다 and -아/어 주세요;🔤|الحروف الساكنة|consonants ㄱ-ㅎ pronunciation;🔤|الحروف المتحركة|vowels ㅏ ㅓ ㅗ ㅜ ㅡ ㅣ;🔤|الحروف المزدوجة|diphthongs ㅑ ㅕ ㅘ ㅙ ㅚ;🔤|الحروف المضاعفة|tense consonants ㄲ ㄸ ㅃ ㅆ ㅉ;🔤|المقاطع والبناء|syllable block structure;🔤|قواعد اللفظ|pronunciation rules and assimilation;🔤|الباتشيم|final consonants batchim;🔤|التنغيم|intonation and stress;🔤|الكتابة بالهانغول|writing Hangul neatly;🔤|الإملاء|spelling and spacing rules;🏠|الروتين اليومي|daily routine;🏠|المنزل والأثاث|home and furniture;🏠|أعمال المنزل|household chores;🏠|الاستيقاظ والنوم|waking up and sleeping;🏠|الصباح والمساء|times of day;🏠|الطقس اليومي|everyday weather talk;🏠|الجيران|neighbors and small talk;🏠|المكالمات الهاتفية|phone calls;🏠|الرسائل النصية|texting slang and abbreviations;🏠|المواعيد|making appointments;🏙️|الشارع والمدينة|city streets;🏙️|المتجر والبقالة|convenience store;🏙️|المكتبة|library;🏙️|البنك|bank;🏙️|مكتب البريد|post office;🏙️|الصيدلية|pharmacy;🏙️|المدرسة|school;🏙️|السوق التقليدي|traditional market;🏙️|الحديقة|park;🏙️|المطار والمحطة|station and airport signs;🍚|الخضروات|vegetables;🍚|اللحوم|meat;🍚|المأكولات الكورية|Korean dishes;🍚|الكيمتشي والتوابل|kimchi and seasonings;🍚|الحلويات|desserts;🍚|المشروبات|drinks;🍚|المقهى|cafe ordering;🍚|الذوق والطعم|taste descriptions;🍚|الطبخ|cooking verbs;🍚|المطعم الشعبي|street food and pojangmacha;🚇|المترو|subway;🚌|الحافلات|bus;🚕|التاكسي|taxi;🚆|القطارات|KTX train;🧭|الاتجاهات|asking directions;🏨|الفندق|hotel check-in;🎫|الحجز والتذاكر|booking tickets;🗺️|السياحة|sightseeing;🛂|الجمارك والجوازات|immigration;💳|النقود والصرف|currency and payment;💼|المقابلة الوظيفية|job interview;💼|السيرة الذاتية|resume vocabulary;💼|الاجتماعات|meetings;💼|البريد الإلكتروني الرسمي|formal email;📚|الجامعة|university life;📚|الامتحانات|exams and study;📚|المحاضرة|lectures;💼|المهن|jobs and professions;💼|الزملاء والمدير|boss and colleagues;💼|العرض التقديمي|presentations;🫀|أجزاء الجسم|body parts;🤒|الأمراض|illnesses;🏥|الطوارئ|emergency;💊|الأدوية|medicine;🩺|الطبيب|doctor visit;🧘|الصحة النفسية|mental health;🏋️|اللياقة|fitness;😴|النوم والراحة|sleep and rest;🥗|التغذية|nutrition;🦷|طب الأسنان|dentist;🎬|تعابير الدراما|K-drama phrases;🎵|الكيبوب|K-pop lyrics and fandom;🎭|المسرح|theater;🏯|التاريخ الكوري|Korean history vocabulary;🎉|الأعياد|holidays Chuseok and Seollal;🎎|العادات والتقاليد|traditions and customs;🎮|الألعاب|gaming vocabulary;🎨|الفن|art vocabulary;🎞️|السينما|cinema;📺|البرامج التلفزيونية|TV shows;❤️|المشاعر|emotions;💬|الاعتذار|apologizing;🙏|الشكر|thanking;💞|الحب والغزل|romantic expressions;😠|الغضب والخلاف|anger and conflict;😢|الحزن والمواساة|sadness and comfort;🤝|الصداقة|friendship;👨‍👩‍👧|العائلة|family;💍|الزواج والمناسبات|weddings and events;🗨️|الدعوات|invitations;💻|الحاسوب|computer;📱|الهاتف الذكي|smartphone;🌐|الإنترنت|internet;🤖|الذكاء الاصطناعي|AI vocabulary;📧|البريد|email;🔒|الأمان الرقمي|online security;🛒|التسوق الإلكتروني|online shopping;📷|التصوير|photography;🎧|السماعات والصوت|audio devices;📲|التطبيقات|apps and notifications;🌦️|الطقس|weather;🌸|الفصول|seasons;🌊|البحر|sea;⛰️|الجبال|mountains;🐶|الحيوانات|animals;🌳|النباتات|plants;🌧️|المطر والثلج|rain and snow;🌍|البيئة|environment;🌌|الفضاء|space;☀️|الشمس والقمر|sun and moon;⚽|كرة القدم|football;🏀|كرة السلة|basketball;🏊|السباحة|swimming;🚴|ركوب الدراجات|cycling;🎨|الرسم|drawing;📖|القراءة كهواية|reading as a hobby;🎸|الموسيقى|music instruments;🧗|التسلق والمشي|hiking;🎣|الصيد|fishing;♟️|الألعاب الذهنية|board games;👗|الملابس|clothes;👟|الأحذية|shoes;💰|الأسعار والمال|prices and money;🏷️|الخصومات|discounts;📦|الشحن والتوصيل|delivery;↩️|الإرجاع والاستبدال|returns and exchanges;🧾|الفواتير|receipts;💳|البطاقات والدفع|card payments;🛒|المتاجر الكبرى|department stores;📊|الاستثمار|investment basics;🎩|التحية الرسمية|formal greetings;🗣️|الكلام المهذب|polite speech;📞|اللغة الهاتفية الرسمية|formal phone language;🏛️|المؤسسات الحكومية|government offices;📋|الاستمارات|forms;⚖️|القانون|legal vocabulary;🎤|الخطابة|public speaking;🤵|المناسبات الرسمية|formal events;🙇|الانحناء والآداب|bowing and etiquette;🍻|الشرب والمجاملة|social etiquette;🧠|الأدوات المتقدمة|advanced particles 면서 려고 기 때문에;🧠|الربط بين الجمل|connectives 그래서 하지만 그런데;🧠|التعبيرات الشرطية|conditionals -면 -거든요 -다면;🧠|الأسلوب المبني للمجهول|passive voice;🧠|الأسلوب غير المباشر|reported speech;🧠|الأفعال المساعدة|auxiliaries -고 있다 and -아/어 보다;🧠|الفعل المتعدي واللازم|transitive and intransitive verbs;🧠|التعجب والمبالغة|exclamations and emphasis;🧠|الأسلوب الرسمي المتقدم|advanced formal endings -습니다 -ㅂ니다;🧠|الاستنتاج والتخمين|speculation -겠 -것 같다;🈶|الأرقام الصينية|Sino-Korean numbers;🈶|الألوان الصينية|Sino-Korean colors;🈶|الأيام والشهور|Sino-Korean dates;🈶|الأماكن الصينية|Sino-Korean place words;🈶|الأسرة الصينية|Sino-Korean family terms;🈶|الصفات الصينية|Sino-Korean adjectives;🈶|الصحة بالصينية|health Sino-Korean words;🈶|التعليم بالصينية|education Sino-Korean terms;🈶|الاقتصاد بالصينية|economy Sino-Korean terms;🈶|الكلمات الشائعة بالهانجا|common Hanja-based words;💬|أمثال كورية|Korean proverbs;💬|تعابير شائعة|common idioms;💬|العامية الكورية|colloquial Korean slang;💬|الكلمات الفاحشة وكيف تتجنبها|rude words to avoid;💬|تعابير الحماس|expressions of excitement;💬|تعابير الدهشة|expressions of surprise;💬|تعبيرات المجاملة|politeness phrases;💬|تعابير الاتفاق والرفض|agreement and refusal phrases;💬|الكلام غير الرسمي|casual speech 반말;💬|الكلام مع الكبار|speaking to elders;📖|القصص القصيرة|short stories;📖|الشعر الكوري|Korean poetry;📖|الكتابة الإبداعية|creative writing;📖|المقالات|essays;📖|الرسائل الشخصية|personal letters;📖|الأخبار|news vocabulary;📖|الإعلانات|advertisements;📖|الكتب والمكتبات|books and libraries;📖|الكتابة اليومية|diary writing;📖|التدقيق اللغوي|proofreading;🎯|اختبار TOPIK I|TOPIK I reading and listening;🎯|اختبار TOPIK II|TOPIK II writing;🎯|الاستماع|listening comprehension;🎯|القراءة|reading comprehension;🎯|الكتابة الرسمية|writing tasks;🎯|المحادثة|speaking practice;🎯|المفردات الأساسية|core 800 words;🎯|المفردات المتوسطة|intermediate 1500 words;🎯|المفردات المتقدمة|advanced vocabulary;🎯|استراتيجيات الامتحان|exam strategies".split(";").map(s=>s.trim()).filter(Boolean).map(s=>{const p=s.split("|");return{e:p[0],n:p[1],c:p[2]};});
-const TOPICS=[...TOPICS_BASE,...TOPICS_EXTRA];
+let TOPICS=[...TOPICS_BASE,...TOPICS_EXTRA];
 const SRS=[1,3,7,14,30,60], DAY=864e5;
 const LVS=["A1","A2","B1","B2","C1","C2"];
 const normLv=v=>LVS.includes(v)?v:({"مبتدئ":"A1","متوسط":"B1","متقدم":"C1"}[v]||"A1");
 const S={xp:0,streak:0,lastDay:"",todayKey:"",todayMsgs:0,userTurns:0,level:"A1",scen:SC[0],cur:{turns:0,fixes:0,quiz:null,d:""},
-  msgs:[],busy:false,mistakes:[],quizzes:[],sessions:[],lessons:[],notes:[],scripts:[],listen:false,rate:0.85,mood:"ok",auto:true};
+  msgs:[],busy:false,mistakes:[],quizzes:[],sessions:[],lessons:[],notes:[],listen:false,rate:0.85,mood:"ok",auto:true};
 const $=id=>document.getElementById(id);
 let askRaw=null, ask=null, db=null, docRef=null, dict=null, dictOn=false, talking=false;
 
-function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined){const o=RAW;if(/(^|\s)(ko|gk|gh|wrong|right)(\s|$)/.test(cls||""))RAW=true;e.textContent=T(text);RAW=o;}return e;}
 const dayKey=()=>new Date().toISOString().slice(0,10);
 function scroll(){const m=$("msgs");m.scrollTop=m.scrollHeight;}
 function parseJSON(t){
@@ -372,7 +364,7 @@ function parseJSON(t){
 
 function go(name,nav){
   document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+name));
-  const n=nav||name;
+  const n=nav||name; $("nav").classList.toggle("hidden",name==="lang");
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===n));
   if(name==="home") renderHome();
   if(name==="lessons") renderTopics();
@@ -382,6 +374,7 @@ function go(name,nav){
   if(name==="gram") renderGram();
   if(name==="speak") renderSpeak();
   if(name==="dlg"&&!$("s-dlg").childElementCount) dlgUI($("s-dlg"));
+  if(name==="lang") renderLang();
 }
 
 function touchDay(){
@@ -410,7 +403,7 @@ function setTalk(on){talking=on;applyAv();}
 function speak(t){
   if(!("speechSynthesis" in window)||!t) return;
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(t); u.lang="ko-KR"; u.rate=S.rate;
+  const u=new SpeechSynthesisUtterance(t); u.lang=LG.tts; u.rate=S.rate;
   u.onstart=()=>setTalk(true); u.onend=()=>setTalk(false); u.onerror=()=>setTalk(false);
   speechSynthesis.speak(u);
 }
@@ -472,7 +465,7 @@ function startScenario(sc){
 
 function tutorPrompt(userText){
   const hist=S.msgs.slice(-12).map(m=>(m.role==="user"?"Learner":"Minji")+": "+m.text).join("\n");
-  return `You are Minji, a warm, playful, patient native Korean tutor (a cute anime-style bunny character; you may very rarely add a 🐰) teaching an Arabic speaker. Learner level: ${S.level}. Scenario: ${S.scen.ctx}.
+  return `You are Minji, a warm, playful, patient native Korean tutor (anime-style personality) teaching an Arabic speaker. Learner level: ${S.level}. Scenario: ${S.scen.ctx}.
 Conversation so far:
 ${hist}
 Learner's latest message: "${userText}"
@@ -538,10 +531,10 @@ Include 6 words.`,{cache:false})).text);
       box.appendChild(c);
     });
     const go2=el("button","btn block","🗣️ تدرّب مع مينجي على هذا الدرس");
-    go2.onclick=()=>startScenario({e:t.e,n:L.title_ar||t.n,ctx:t.c,ko:"안녕하세요! 오늘은 '"+(L.title_ko||t.n)+"' 주제로 얘기해 볼까요? 준비됐어요?",ar:"مرحباً! هل نتحدث اليوم عن موضوع «"+(L.title_ar||t.n)+"»؟ هل أنت مستعد؟"});
+    go2.onclick=()=>startScenario({e:t.e,n:L.title_ar||t.n,ctx:t.c,...LG.prac(L.title_ko||t.n)});
     box.appendChild(go2);
     if(L.title_ar&&!S.lessons.includes(L.title_ar)){S.lessons.unshift(L.title_ar);S.lessons=S.lessons.slice(0,60);saveProgress();}
-  }catch(e){ box.appendChild(el("div","card","تعذّر تحضير الدرس، حاول مرة أخرى.")); }
+  }catch(e){ box.appendChild(el("div","card",(e&&e.code==="rate_limited")?"وصل الحد المسموح لاستخدام Claude حالياً. انتظر حتى يتجدد ثم أعد المحاولة.":"تعذّر تحضير الدرس، حاول مرة أخرى.")); }
 }
 
 async function endAndQuiz(){
@@ -648,33 +641,7 @@ function renderHist(){
 
 async function saveProgress(){
   if(!docRef) return;
-  try{ await docRef.set({xp:S.xp,streak:S.streak,lastDay:S.lastDay,todayKey:S.todayKey,todayMsgs:S.todayMsgs,userTurns:S.userTurns,level:S.level,auto:S.auto,mistakes:S.mistakes.slice(-300),quizzes:S.quizzes.slice(-30),sessions:S.sessions.slice(0,50),lessons:S.lessons.slice(0,60),notes:S.notes.slice(0,30),scripts:S.scripts.slice(0,6)}); }catch(e){}
-}
-
-async function init(){
-  try{ ask=await window.claude.use("sample"); }catch(e){ ask=null; }
-  if(ask){const raw=ask;askRaw=raw;const STRICT="\n\nJSON rules: output strictly valid JSON only. Never use the double-quote character inside text values (use « » instead). No raw line breaks inside strings (use \\n).";
-    const showErr=err=>{try{const w=$("warn");w.textContent="⚠️ خطأ من الذكاء الاصطناعي: "+((err&&err.code)||"")+" "+((err&&err.message)||err||"");w.classList.remove("hidden");}catch(_){}};
-    ask=async(p,o)=>{let last;for(let i=0;i<2;i++){try{last=await raw(p+STRICT,o);}catch(err){showErr(err);throw err;}try{parseJSON(last.text);return last;}catch(e){}}return last;};}
-  if(!ask){ $("warn").classList.remove("hidden"); $("send").disabled=true; }
-  try{
-    const u=await window.claude.use("user"); const id=u?await u.id():null;
-    db=await window.claude.use("db");
-    if(db&&id){
-      docRef=db.doc("data/users/"+id+"/progress");
-      const snap=await docRef.get();
-      if(snap.exists){
-        const d=snap.data()||{};
-        S.xp=d.xp||0; S.streak=d.streak||0; S.lastDay=d.lastDay||""; S.todayKey=d.todayKey||""; S.todayMsgs=d.todayMsgs||0;
-        S.userTurns=d.userTurns||0; S.mistakes=Array.isArray(d.mistakes)?d.mistakes:[];
-        S.quizzes=Array.isArray(d.quizzes)?d.quizzes:[]; S.sessions=Array.isArray(d.sessions)?d.sessions:[];
-        S.lessons=Array.isArray(d.lessons)?d.lessons:[]; S.notes=Array.isArray(d.notes)?d.notes:[]; S.scripts=Array.isArray(d.scripts)?d.scripts:[];
-        if(typeof d.auto==="boolean"){S.auto=d.auto;$("auto").checked=d.auto;}
-        if(d.level){S.level=normLv(d.level);$("level").value=S.level;}
-      }
-    }
-  }catch(e){ docRef=null; }
-  renderHome();
+  try{ await docRef.set({xp:S.xp,streak:S.streak,lastDay:S.lastDay,todayKey:S.todayKey,todayMsgs:S.todayMsgs,userTurns:S.userTurns,level:S.level,auto:S.auto,mistakes:S.mistakes.slice(-300),quizzes:S.quizzes.slice(-30),sessions:S.sessions.slice(0,50),lessons:S.lessons.slice(0,60),notes:S.notes.slice(0,30)}); }catch(e){}
 }
 
 (async()=>{
@@ -687,7 +654,7 @@ async function init(){
 async function toggleMic(){
   if(!dict){addSys("الميكروفون غير متاح هنا. استخدم زر الميكروفون في لوحة مفاتيح هاتفك مع تفعيل الكيبورد الكوري، أو افتح الرابط في متصفح Chrome.");return;}
   if(dictOn){ try{await dict.stop();}catch(e){} return; }
-  try{ try{ await dict.start({language:"ko"}); }catch(e1){ await dict.start(); } }catch(e){ addSys("لم يتم السماح بالميكروفون، يمكنك الكتابة مباشرة."); }
+  try{ try{ await dict.start({language:LG.dict}); }catch(e1){ await dict.start(); } }catch(e){ addSys("لم يتم السماح بالميكروفون، يمكنك الكتابة مباشرة."); }
 }
 
 let askBusy=false; const AH=[];
@@ -727,13 +694,13 @@ async function askSend(q){
   try{
     const d=parseJSON((await ask(askPrompt(q),{cache:false})).text);
     typing.remove(); askAnswer(d); AH.push({role:"assistant",text:d.answer_ar||""});
-  }catch(e){ typing.remove(); askSys("تعذّر الرد، حاول مرة أخرى."); }
+  }catch(e){ typing.remove(); askSys((e&&e.code==="rate_limited")?"وصل الحد المسموح لاستخدام Claude حالياً، انتظر حتى يتجدد ثم أعد المحاولة.":"تعذّر الرد، حاول مرة أخرى."); }
   finally{ askBusy=false; }
 }
 $("asend").onclick=()=>{const v=$("ainp").value.trim(); if(v){$("ainp").value=""; askSend(v);}};
 $("ainp").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("asend").click();}});
 /* ===== أداة شرح القواعد (سيجونغ) ===== */
-const SEJ={
+let SEJ={
  1:["이에요/예요","은/는","이/가","을/를","에","에서","-아/어요","-(으)ㅂ니다","안 + 동사","-고 싶다","-(으)세요","-았/었-","-(으)ㄹ 거예요","-(으)ㄹ까요?","-(으)ㅂ시다"],
  2:["-고","-아/어서","-(으)니까","-(으)면","-(으)려고","-지만","-(으)ㄹ 수 있다/없다","-아/어 보다","-아/어도 되다","-지 마세요","-(으)ㄴ 적이 있다","-(으)ㄹ게요","-는 것"],
  3:["-는데/-(으)ㄴ데","-기 때문에","-게 되다","-(으)ㄹ 것 같다","-(으)ㄴ 후에","-도록","-거든요","-(으)ㄴ/는 편이다","-아/어 있다","-(으)ㄹ 때","-아/어야 하다"],
@@ -747,7 +714,7 @@ function shuf(a){return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x
 
 function gLevels(){
   const c=$("glv"); c.innerHTML="";
-  for(let i=1;i<=6;i++){const b=el("button","chip2"+(i===gLv?" on":""),String(i));b.onclick=()=>{gLv=i;gLevels();gSug();renderGDay();};c.appendChild(b);}
+  for(let i=1;i<=6;i++){const b=el("button","chip2"+(i===gLv?" on":""),LV6[i-1]);b.onclick=()=>{gLv=i;gLevels();gSug();renderGDay();};c.appendChild(b);}
 }
 function gSug(){
   const c=$("gsug"); c.innerHTML="";
@@ -831,7 +798,7 @@ function renderGramCard(g,saved){
   const q=el("button","btn ghost sm","💬 اسأل عنها");
   q.onclick=()=>{go("ask");askSend("اشرح لي أكثر قاعدة "+(g.name||"")+" مع الحالات الخاصة وأمثلة بمستوى سيجونغ "+(g.lv||gLv));};
   const p=el("button","btn ghost sm","🗣️ تدرّب عليها");
-  p.onclick=()=>startScenario({e:"📖",n:g.name||"قاعدة",ctx:"practice using the Korean grammar pattern "+(g.name||"")+" naturally in conversation",ko:"오늘은 '"+(g.name||"")+"' 문법을 연습해 볼까요? 준비됐어요?",ar:"هل نتدرّب اليوم على القاعدة «"+(g.name||"")+"»؟ هل أنت مستعد؟"});
+  p.onclick=()=>startScenario({e:"📖",n:g.name||"قاعدة",ctx:"practice using the Korean grammar pattern "+(g.name||"")+" naturally in conversation",...LG.prac(g.name||"")});
   row.appendChild(q); row.appendChild(p); c.appendChild(row);
   out.appendChild(c);
 
@@ -942,7 +909,7 @@ $("gabtn").onclick=analyzeText;
 document.querySelectorAll("#gseg button").forEach(b=>b.onclick=()=>setGMode(b.dataset.m));
 $("gotoGram").onclick=()=>go("gram");
 /* ===== تحدّث + سكربتات ===== */
-const PH=[["🆘 عندما لا تفهم",[["잠시만요.","لحظة من فضلك."],["다시 한 번 말씀해 주세요.","قلها مرة أخرى من فضلك."],["천천히 말씀해 주세요.","تكلّم ببطء من فضلك."],["잘 못 알아들었어요.","لم أفهم جيداً."],["무슨 뜻이에요?","ماذا يعني هذا؟"],["이해가 안 돼요.","لا أفهم."],["이해했어요.","فهمت."],["쉬운 말로 설명해 주세요.","اشرح بكلمات أسهل."],["이거 한국어로 뭐예요?","ما هذا بالكورية؟"],["써 주실 수 있어요?","هل يمكنك كتابتها؟"],["제 발음이 맞아요?","هل نطقي صحيح؟"],["제가 틀리면 고쳐 주세요.","صحّح لي إذا أخطأت."]]],
+let PH=[["🆘 عندما لا تفهم",[["잠시만요.","لحظة من فضلك."],["다시 한 번 말씀해 주세요.","قلها مرة أخرى من فضلك."],["천천히 말씀해 주세요.","تكلّم ببطء من فضلك."],["잘 못 알아들었어요.","لم أفهم جيداً."],["무슨 뜻이에요?","ماذا يعني هذا؟"],["이해가 안 돼요.","لا أفهم."],["이해했어요.","فهمت."],["쉬운 말로 설명해 주세요.","اشرح بكلمات أسهل."],["이거 한국어로 뭐예요?","ما هذا بالكورية؟"],["써 주실 수 있어요?","هل يمكنك كتابتها؟"],["제 발음이 맞아요?","هل نطقي صحيح؟"],["제가 틀리면 고쳐 주세요.","صحّح لي إذا أخطأت."]]],
 ["👋 عرّف بنفسك",[["안녕하세요. 만나서 반가워요.","مرحباً، سررت بلقائك."],["저는 ○○예요.","أنا ○○ (اسمك)."],["저는 이집트 사람이에요.","أنا من مصر (غيّر البلد)."],["한국어를 배우고 있어요.","أنا أتعلم الكورية."],["한국어를 잘 못해요.","لا أجيد الكورية جيداً."],["한국 문화를 좋아해요.","أحب الثقافة الكورية."],["같이 한국어를 연습해도 돼요?","هل نتمرّن على الكورية معاً؟"]]],
 ["💬 ردود سريعة",[["네, 맞아요.","نعم، صحيح."],["아니요, 괜찮아요.","لا، لا بأس."],["정말요?","حقاً؟"],["그렇군요.","آها، هكذا إذن."],["저도요.","وأنا أيضاً."],["잘 모르겠어요.","لا أعرف جيداً."],["감사합니다.","شكراً."],["죄송합니다.","آسف."],["도와주세요.","ساعدني من فضلك."]]]];
 function renderSpeak(){
@@ -973,7 +940,7 @@ function syncTools(){
 }
 const lastTutor=()=>[...S.msgs].reverse().find(x=>x.role==="tutor");
 $("tLis").onclick=()=>{S.listen=!S.listen;syncTools();addSys(S.listen?"وضع الاستماع: النص مخفي، اضغط على الرسالة لإظهاره.":"تم إظهار النصوص.");};
-$("tRate").onclick=()=>{const i=RATES.findIndex(x=>x[0]===S.rate);S.rate=RATES[(i+1)%3][0];syncTools();speak("안녕하세요");};
+$("tRate").onclick=()=>{const i=RATES.findIndex(x=>x[0]===S.rate);S.rate=RATES[(i+1)%3][0];syncTools();speak(LG.hello);};
 $("tRep").onclick=()=>{const m=lastTutor();if(m)speak(m.text);};
 $("tHuh").onclick=async()=>{
   const m=lastTutor(); if(!m||!ask||S.busy) return;
@@ -1000,89 +967,9 @@ $("tHelp").onclick=async()=>{
     });
   }catch(e){hintHead(h,"تعذّر الاقتراح.");}
 };
-const SO={sty:["فلوج يومي","قصة","مراجعة/ريفيو","وثائقي","بودكاست/حوار","شورتس سريع"],sle:["10 دقائق","15 دقيقة","30 دقيقة","60 دقيقة","90 دقيقة","120 دقيقة"],sla:["كوري مع ترجمة عربية","كوري فقط","عربي"],sto:["مرح","هادئ","حماسي","جاد"]};
-Object.keys(SO).forEach(k=>SO[k].forEach(v=>$(k).appendChild(el("option","",v))));
-function scrText(o){
-  return [(o.titles||[])[0]||"","","🎣 "+(o.hook||""),...(o.sections||[]).map(s=>"["+(s.time||"")+"] "+(s.name||"")+"\n"+(s.say||"")+(s.screen?"\n(على الشاشة: "+s.screen+")":"")),"","📣 "+(o.cta||""),"",o.description||"",(o.tags||[]).map(t=>"#"+t).join(" ")].join("\n");
-}
-async function copyTxt(t,btn){
-  try{await navigator.clipboard.writeText(t);}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");}catch(_){}a.remove();}
-  const old=btn.textContent; btn.textContent="✅ تم النسخ"; setTimeout(()=>btn.textContent=old,1800);
-}
-let scrObj=null;
-function showScript(o){
-  scrObj=o; const out=$("sout"); out.innerHTML="";
-  const t=el("div","card"); t.appendChild(el("h4","","🏷️ عناوين مقترحة"));
-  (o.titles||[]).forEach(x=>t.appendChild(el("div","exp","• "+x)));
-  t.appendChild(el("h4","","🎣 البداية (أول 5 ثوانٍ)")); t.appendChild(el("div","gk",o.hook||"")); out.appendChild(t);
-  (o.sections||[]).forEach(s=>{
-    const c=el("div","card"); c.appendChild(el("b","",(s.time||"")+"  ·  "+(s.name||"")));
-    const r=el("div","word"); r.appendChild(el("div","gk",s.say||""));
-    if(/[가-힣]/.test(s.say||"")){const sp=el("button","spk","🔊");sp.onclick=()=>speak(s.say);r.appendChild(sp);}
-    c.appendChild(r);
-    if(s.say_ar) c.appendChild(el("div","ar",s.say_ar));
-    if(s.screen) c.appendChild(el("div","exp","📺 "+s.screen));
-    if(s.visual) c.appendChild(el("div","exp","🎥 "+s.visual));
-    out.appendChild(c);
-  });
-  const f=el("div","card");
-  f.appendChild(el("div","exp","📣 "+(o.cta||""))); f.appendChild(el("div","exp","📝 "+(o.description||""))); f.appendChild(el("div","exp",(o.tags||[]).map(x=>"#"+x).join(" ")));
-  const cp=el("button","btn block","📋 نسخ السكربت كاملاً"); cp.style.marginTop="8px"; cp.onclick=()=>copyTxt(scrText(o),cp); f.appendChild(cp);
-  const tp=el("button","btn ghost block","🎙️ وضع المُلقِّن (للتسجيل)"); tp.style.marginTop="8px"; tp.onclick=()=>tele((o.sections||[]).map(x=>x.say||"").join("\n\n")); f.appendChild(tp);
-  const sv=el("button","btn ghost block","💾 احفظ في سكربتاتي"); sv.style.marginTop="8px"; sv.onclick=()=>{S.scripts.unshift({t:(o.titles||[])[0]||"سكربت",d:dayKey(),x:scrText(o).slice(0,12000)});S.scripts=S.scripts.slice(0,6);saveProgress();sv.textContent="✅ تم الحفظ";}; f.appendChild(sv);
-  const rr=el("div",""); rr.style.cssText="display:flex;gap:8px;margin-top:8px";
-  const ri=el("input"); ri.placeholder="تعليمات لإعادة الكتابة: أكثر مرحاً، أضف قصة..."; ri.setAttribute("dir","auto");
-  const rb=el("button","btn ghost sm","✏️ أعد الكتابة"); rb.onclick=()=>genScript(ri.value.trim());
-  rr.appendChild(ri); rr.appendChild(rb); f.appendChild(rr); out.appendChild(f);
-  out.scrollIntoView({behavior:"smooth",block:"start"});
-}
-const fmtT=m=>{m=Math.round(m);const h=Math.floor(m/60),mm=m%60;return (h?h+":"+String(mm).padStart(2,"0"):mm)+":00";};
-let scrStop=false;
-function secCard(s){
-  const c=el("div","card"); c.appendChild(el("b","",(s.time||"")+"  ·  "+(s.name||"")));
-  const r=el("div","word"), t=el("div","gk",s.say||""); t.style.whiteSpace="pre-wrap"; r.appendChild(t);
-  if(/[가-힣]/.test(s.say||"")){const sp=el("button","spk","🔊");sp.onclick=()=>speak((s.say||"").slice(0,300));r.appendChild(sp);}
-  c.appendChild(r);
-  if(s.say_ar){const a=el("div","ar",s.say_ar);a.style.whiteSpace="pre-wrap";c.appendChild(a);}
-  if(s.screen) c.appendChild(el("div","exp","📺 "+s.screen));
-  if(s.visual) c.appendChild(el("div","exp","🎥 "+s.visual));
-  return c;
-}
-async function genScript(extra){
-  const topic=$("stopic").value.trim(), out=$("sout");
-  if(!topic||gBusy) return;
-  if(!ask){out.textContent="الكتابة تحتاج تفعيل الذكاء الاصطناعي.";return;}
-  gBusy=true; scrStop=false; out.innerHTML="";
-  const min=parseInt($("sle").value)||10, n=Math.max(3,Math.ceil(min/5)), sm=min/n, lang=$("sla").value;
-  const ctx=`Topic: ${JSON.stringify(topic)}. Video type: ${$("sty").value}. Total length: ${min} minutes. Tone: ${$("sto").value}. The YouTube channel is for KOREAN viewers in Korea (not for Arabs). Script language: ${lang==="عربي"?"Arabic":"natural spoken Korean for Korean viewers"}.${extra?" Extra instruction: "+JSON.stringify(extra):""}`;
-  const st=el("div","sub","جاري التخطيط..."), stop=el("button","btn ghost sm","⏹ إيقاف وعرض ما كُتب");
-  stop.onclick=()=>{scrStop=true;}; out.appendChild(st); out.appendChild(stop);
-  let P=null; const secs=[];
-  try{
-    P=parseJSON((await ask(`You are a professional YouTube scriptwriter. ${ctx}
-Plan the video as exactly ${n} sections. Return ONLY valid JSON: {"titles":["5 catchy titles"],"hook":"strong opening line for the first 5 seconds","outline":[{"name":"section name","points":"what this section covers, 1-2 sentences"}],"cta":"call to action","description":"YouTube description","tags":["tag"]}`,{cache:false})).text);
-    const O=P.outline||[];
-    for(let i=0;i<O.length&&!scrStop;i++){
-      st.textContent="كتابة القسم "+(i+1)+" / "+O.length+" ...";
-      const prev=secs.length?(secs[secs.length-1].say||"").slice(-250):"";
-      const s=parseJSON((await ask(`You are a professional YouTube scriptwriter. ${ctx}
-Video plan: ${JSON.stringify(O.map(x=>x.name))}. Hook already used: ${JSON.stringify(P.hook||"")}.
-Write section ${i+1} of ${O.length}: ${JSON.stringify(O[i])}. It covers about ${Math.round(sm)} minutes of narration (about ${Math.round(sm*100)} words, roughly ${Math.round(sm*300)} syllables if Korean). Continue smoothly${prev?" from the previous section, which ended with: "+JSON.stringify(prev):" right after the hook"}. Do not repeat earlier content; no goodbye unless this is the last section.
-Return ONLY valid JSON: {"say":"the full spoken narration","say_ar":"${lang==="كوري مع ترجمة عربية"?"Arabic translation of the narration":""}","screen":"on-screen text ideas","visual":"b-roll and visual ideas"}`,{cache:false})).text);
-      s.name=O[i].name; s.time=fmtT(i*sm)+" - "+fmtT((i+1)*sm); secs.push(s);
-      out.insertBefore(secCard(s),st);
-    }
-    P.sections=secs; showScript(P);
-  }catch(e){
-    if(P&&secs.length){P.sections=secs;showScript(P);out.appendChild(el("div","sub","توقفت الكتابة عند القسم "+secs.length+". أعد المحاولة لإكمال الباقي."));}
-    else{out.innerHTML="";out.appendChild(el("div","card","تعذّر كتابة السكربت، أعد المحاولة."));}
-  }finally{ gBusy=false; }
-}
-$("sgo").onclick=()=>genScript("");
 $("gotoSpeak").onclick=()=>go("speak");
 syncTools();
 /* ===== v4: حوار بالأدوار، استماع، مُلقِّن، سكربتاتي، أفكار، إنجازات ===== */
-function tutorHead(){const h=el("div","thead");h.innerHTML='<svg viewBox="0 0 40 40" width="30" height="30"><circle cx="20" cy="20" r="20" fill="#9b85ff"/><ellipse cx="14" cy="11" rx="3.6" ry="9" fill="#fff"/><ellipse cx="26" cy="11" rx="3.6" ry="9" fill="#fff"/><ellipse cx="14" cy="12" rx="1.6" ry="6" fill="#ffb3d1"/><ellipse cx="26" cy="12" rx="1.6" ry="6" fill="#ffb3d1"/><ellipse cx="20" cy="25" rx="13" ry="11.5" fill="#fff"/><ellipse cx="15" cy="24" rx="1.8" ry="2.6" fill="#2b1d55"/><ellipse cx="25" cy="24" rx="1.8" ry="2.6" fill="#2b1d55"/><path d="M18.5 28 Q20 26.8 21.5 28 Q20 30 18.5 28Z" fill="#ff8fb1"/><path d="M20 30 Q18 32 16.5 30.6 M20 30 Q22 32 23.5 30.6" stroke="#b5335a" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg><span>민지</span>';return h;}
 function fbUser(ub,d){
   if(!ub) return; const f=el("div","fix"); const fx=d.corrections||[];
   if(typeof d.rating==="number") f.appendChild(el("div","",(d.rating>=7?"⭐ ":"📊 ")+d.rating+" / 10"+(fx.length?"":" — جملتك صحيحة 👏")));
@@ -1154,39 +1041,6 @@ async function listenUI(host){
   }catch(e){host.innerHTML="";host.appendChild(el("div","card","تعذّر التحضير، أعد المحاولة."));}
   finally{gBusy=false;}
 }
-function tele(text){
-  const o=el("div",""); o.style.cssText="position:fixed;inset:0;z-index:99;background:#000;color:#fff;display:flex;flex-direction:column";
-  const bar=el("div",""); bar.style.cssText="display:flex;gap:8px;flex-wrap:wrap;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;background:#111";
-  const sc=el("div",""); sc.style.cssText="flex:1;overflow-y:auto;padding:30vh 18px;font-size:30px;line-height:1.7;white-space:pre-wrap;unicode-bidi:plaintext";
-  sc.textContent=text; let on=false,sp=1,fs=30,tm=null;
-  const mk=(t,f)=>{const b=el("button","btn sm",t);b.onclick=()=>f(b);bar.appendChild(b);};
-  mk("▶️",b=>{on=!on;b.textContent=on?"⏸":"▶️";clearInterval(tm);if(on)tm=setInterval(()=>{sc.scrollTop+=sp;},30);});
-  mk("🐢",()=>{sp=Math.max(1,sp-1);}); mk("🐇",()=>{sp+=1;});
-  mk("A−",()=>{fs=Math.max(16,fs-4);sc.style.fontSize=fs+"px";}); mk("A+",()=>{fs+=4;sc.style.fontSize=fs+"px";});
-  mk("✕",()=>{clearInterval(tm);o.remove();});
-  o.appendChild(bar); o.appendChild(sc); document.body.appendChild(o);
-}
-$("sSaved").onclick=()=>{
-  const out=$("sout"); out.innerHTML="";
-  if(!S.scripts.length){out.appendChild(el("div","card","لا توجد سكربتات محفوظة بعد. اكتب سكربتاً ثم اضغط «احفظ في سكربتاتي»."));return;}
-  S.scripts.forEach((x,i)=>{
-    const c=el("div","card"); c.appendChild(el("b","",x.t)); c.appendChild(el("div","sub",x.d));
-    const r=el("div",""); r.style.cssText="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap";
-    [["🎙️ مُلقِّن",()=>tele(x.x)],["📋 نسخ",function(){copyTxt(x.x,this);}],["🗑",()=>{S.scripts.splice(i,1);saveProgress();$("sSaved").onclick();}]].forEach(([t,f])=>{const b=el("button","btn ghost sm",t);b.onclick=f;r.appendChild(b);});
-    c.appendChild(r); out.appendChild(c);
-  });
-};
-$("sIdeas").onclick=async()=>{
-  const out=$("sout"); if(!ask||gBusy) return; gBusy=true;
-  out.innerHTML=""; out.appendChild(el("div","sub","جاري التفكير..."));
-  try{
-    const L=parseJSON((await ask(`Give 10 YouTube video ideas with catchy Korean titles for a channel aimed at Korean viewers. Topic hint: ${JSON.stringify($("stopic").value||"general")}. Return ONLY a JSON array: [{"title_ko":"","title_ar":"Arabic translation","why":"short Arabic reason"}]`,{cache:false})).text);
-    out.innerHTML="";
-    L.forEach(x=>{const c=el("div","card");c.appendChild(el("div","gk",x.title_ko||""));c.appendChild(el("div","ar",x.title_ar||""));c.appendChild(el("div","exp",x.why||""));
-      const b=el("button","btn ghost sm","استخدمها");b.onclick=()=>{$("stopic").value=(x.title_ko||"")+" — "+(x.title_ar||"");};c.appendChild(b);out.appendChild(c);});
-  }catch(e){out.innerHTML="";out.appendChild(el("div","card","تعذّر جلب الأفكار."));}
-  finally{gBusy=false;}
-};
 async function weeklyQuiz(){
   const h=$("s-hist"); if(!ask||gBusy) return;
   const src=S.notes.map(n=>n.name).concat(S.mistakes.slice(-15).map(m=>m.right)).filter(Boolean);
@@ -1198,7 +1052,7 @@ async function weeklyQuiz(){
 }
 function badgesCard(){
   const c=el("div","card"); c.appendChild(el("h4","","🏅 الإنجازات"));
-  [["🔥","3 أيام متتالية",S.streak>=3],["🔥","7 أيام متتالية",S.streak>=7],["💬","100 رسالة",S.userTurns>=100],["📒","5 قواعد محفوظة",S.notes.length>=5],["🎯","5 اختبارات",S.quizzes.length>=5],["⭐","1000 نقطة",S.xp>=1000],["🎬","أول سكربت محفوظ",S.scripts.length>=1]]
+  [["🔥","3 أيام متتالية",S.streak>=3],["🔥","7 أيام متتالية",S.streak>=7],["💬","100 رسالة",S.userTurns>=100],["📒","5 قواعد محفوظة",S.notes.length>=5],["🎯","5 اختبارات",S.quizzes.length>=5],["⭐","1000 نقطة",S.xp>=1000]]
   .forEach(([e,t,ok])=>c.appendChild(el("div","stat",(ok?e+" ":"🔒 ")+t)));
   const w=el("button","btn block","🗓️ اختبار شامل على قواعدك وأخطائك"); w.style.marginTop="8px"; w.onclick=weeklyQuiz; c.appendChild(w);
   return c;
@@ -1213,6 +1067,251 @@ async function placement(){
   b.textContent="🎯 حدّد مستواي (6 أسئلة)"; gBusy=false;
 }
 $("gotoPlace").onclick=placement;
+/* ===== اللغات (كوري + إسباني) ===== */
+const AR1=/[\u0620-\u065F\u0670-\u06D3]/;
+function rep(s,k,v){
+  let out="",i=0,j;
+  while((j=s.indexOf(k,i))>=0){
+    const pre=j>0?s[j-1]:"",post=s[j+k.length]||"";
+    if((pre&&AR1.test(pre))||(post&&AR1.test(post))){out+=s.slice(i,j+1);i=j+1;continue;}
+    out+=s.slice(i,j)+v;i=j+k.length;
+  }
+  return out+s.slice(i);
+}
+function T(s){
+  if(RAW||typeof s!=="string") return s;
+  if(LG.map) for(const [a,b] of LG.map) s=s.split(a).join(b);
+  if(NAT!=="ar"){
+    if(LG.id==="ar"&&NOK.has(s)) return s;
+    if(DL[s]) return DL[s];
+    const s0=s;
+    for(const k of DK) if(s.includes(k)) s=rep(s,k,DICT[k]);
+    queueTr(s0);
+    s=s.replace(/([\uAC00-\uD7AFA-Za-z])[\u0620-\u065F\u0670-\u06D3]{1,2}(?![\u0620-\u065F\u0670-\u06D3])/g,"$1").replace(/(^|[^\u0620-\u065F\u0670-\u06D3])[\u0620-\u065F\u0670-\u06D3]{1,2}(?=[\uAC00-\uD7AFA-Za-z])/g,"$1").replace(/؟/g,"?").replace(/،/g,",");
+  }
+  return s;
+}
+function refreshUI(){
+  try{
+    document.querySelector(".tt small").textContent=LG.sub;
+    const on=document.querySelector(".screen.on"), id=on&&on.id?on.id.replace("s-",""):"";
+    const R={home:renderHome,lessons:renderTopics,hist:renderHist,review:renderReview,lang:renderLang};
+    if(R[id]) R[id]();
+  }catch(e){}
+}
+const ES_TOP="🧩|الحاضر المنتظم|present tense regular verbs;🧩|ser وestar|ser vs estar;🧩|الماضي البسيط|pretérito indefinido;🧩|الماضي الناقص|pretérito imperfecto;🧩|الماضي التام|pretérito perfecto compuesto;🧩|المستقبل|future tenses and ir a;🧩|الشرطي|conditional;🧩|الأمر|imperative;🧩|المضارع الإلزامي|present subjunctive;🧩|الضمائر المفعولية|object pronouns;🧩|الأفعال الانعكاسية|reflexive verbs;🧩|الأفعال الشاذة|irregular verbs;🧩|المذكر والمؤنث|gender and number;🧩|أدوات التعريف|articles;🧩|حروف الجر|prepositions por para a en;🧩|المقارنة|comparatives and superlatives;🧩|gustar وأخواتها|gustar-type verbs;🧩|النفي والاستفهام|negation and questions;🧩|الصفات الملكية|possessives;🔤|النطق والحروف|Spanish alphabet and pronunciation;🔤|الإملاء والتشكيل|accents and spelling;👋|التحيات|greetings and introductions;🔢|الأرقام|numbers;⏰|الوقت والتواريخ|time and dates;🍽️|الطعام والمطعم|food and restaurant;✈️|السفر والمواصلات|travel and transport;🏨|الفندق|hotel;💼|العمل|work and office;🏥|الصحة|health and doctor;👨‍👩‍👧|العائلة|family;🛍️|التسوق|shopping;🌦️|الطقس|weather;🏠|البيت|home and furniture;🏙️|المدينة والاتجاهات|city and directions;📞|الهاتف|phone calls;❤️|المشاعر|emotions;🎬|الثقافة|Spanish and Latin American culture;🗣️|العامية|colloquial expressions and slang;🙏|المجاملة والرسمية|politeness and formal usted".split(";").map(x=>{const p=x.split("|");return{e:p[0],n:p[1],c:p[2]};});
+const LANGS={
+ ko:{id:"ko",name:"한국어",ar:"الكورية",flag:"🇰🇷",tutor:"مينجي",tutorEn:"Minji",short:"민지",logo:"민",title:"민지 · 한국어 스튜디오",sub:"تعلّم الكوري بكل جوانبه",en:"Korean",book:"Sejong Institute textbooks (세종한국어)",tts:"ko-KR",dict:"ko",hello:"안녕하세요",h1:"#7c5cff",h2:"#d0a8ff",hs:"#7c5cff",bg:"#9b85ff",male:false,map:[],SC:SC,PH:PH,SEJ:SEJ,TOPICS:TOPICS,
+  prac:n=>({ko:"안녕하세요! 오늘은 '"+n+"' 주제로 얘기해 볼까요? 준비됐어요?",ar:"مرحباً! هل نتحدث اليوم عن «"+n+"»؟ هل أنت مستعد؟"})},
+ es:{id:"es",name:"Español",ar:"الإسبانية",flag:"🇪🇸",tutor:"راموس",tutorEn:"Ramos",short:"Ramos",logo:"R",title:"Ramos · Estudio de Español",sub:"تعلّم الإسباني بكل جوانبه",en:"Spanish",book:"a standard Spanish course (levels A1-C2)",tts:"es-ES",dict:"es",hello:"Hola",h1:"#3a2a20",h2:"#7a5538",hs:"#3a2a20",bg:"#e8a24c",male:true,
+  map:[["الكوريين","الناطقين بالإسبانية"],["الكورية","الإسبانية"],["الكوري","الإسباني"],["مينجي","راموس"],["للمذاكرة من كتب معهد سيجونغ","للمذاكرة من كتابك"],["شرح قواعد كتب سيجونغ","شرح قواعد الإسبانية"],["رقم كتاب سيجونغ الذي تذاكر منه","المستوى الذي تذاكر منه (1=A1 … 6=C2)"],["سيجونغ","مستوى"],["민지","Ramos"],
+   ["-(으)ㄹ 거예요  أو  -아/어서","el subjuntivo  أو  por y para"],["الفرق بين 은/는 و 이/가؟","الفرق بين ser وestar؟"],["متى أستخدم -고 싶다؟","متى أستخدم el subjuntivo؟"],["اشرح الهانغول خطوة بخطوة","اشرح تصريف الأفعال خطوة بخطوة"],["ما الفرق بين 반말 و 존댓말؟","ما الفرق بين tú وusted؟"]],
+  prac:n=>({ko:"¡Hola! Hoy hablamos de «"+n+"». ¿Listo?",ar:"مرحباً! هل نتحدث اليوم عن «"+n+"»؟ هل أنت مستعد؟"}),
+  SC:[{e:"👋",n:"تعارف",ctx:"introducing themselves",ko:"¡Hola! Soy Ramos. Mucho gusto. ¿Cómo te llamas?",ar:"مرحباً! أنا راموس. تشرفت بمعرفتك. ما اسمك؟"},
+   {e:"🍽️",n:"مطعم",ctx:"ordering food at a restaurant",ko:"¡Bienvenido! ¿Mesa para cuántas personas?",ar:"أهلاً بك! طاولة لكم شخص؟"},
+   {e:"✈️",n:"مطار",ctx:"passport control and customs at an airport",ko:"Buenos días. ¿Me muestra su pasaporte, por favor?",ar:"صباح الخير. هل تُريني جواز سفرك من فضلك؟"},
+   {e:"💼",n:"العمل",ctx:"a morning chat with a coworker about the workday",ko:"¡Buenos días! ¿Cómo va tu día de trabajo?",ar:"صباح الخير! كيف يسير يوم عملك؟"},
+   {e:"🛍️",n:"تسوّق",ctx:"shopping for clothes in a store",ko:"¡Bienvenido! ¿Qué está buscando?",ar:"أهلاً! عمّ تبحث؟"},
+   {e:"☕",n:"صديق",ctx:"catching up with a close friend",ko:"¡Cuánto tiempo! ¿Cómo has estado?",ar:"مضى وقت طويل! كيف حالك؟"}],
+  PH:[["🆘 عندما لا تفهم",[["Un momento, por favor.","لحظة من فضلك."],["¿Puede repetirlo, por favor?","هل يمكنك إعادتها من فضلك؟"],["Hable más despacio, por favor.","تكلّم ببطء من فضلك."],["No entendí bien.","لم أفهم جيداً."],["¿Qué significa eso?","ماذا يعني هذا؟"],["No entiendo.","لا أفهم."],["Ya entendí.","فهمت."],["¿Puede explicármelo con palabras más sencillas?","هل تشرحها بكلمات أبسط؟"],["¿Cómo se dice esto en español?","كيف تُقال هذه بالإسبانية؟"],["¿Puede escribirlo, por favor?","هل يمكنك كتابتها؟"],["¿Lo pronuncio bien?","هل أنطقها صحيحاً؟"],["Corríjame si me equivoco.","صحّح لي إذا أخطأت."]]],
+   ["👋 عرّف بنفسك",[["Hola, mucho gusto.","مرحباً، تشرفت بمعرفتك."],["Me llamo ○○.","اسمي ○○."],["Soy de Egipto.","أنا من مصر (غيّر البلد)."],["Estoy aprendiendo español.","أنا أتعلم الإسبانية."],["Hablo un poco de español.","أتكلم القليل من الإسبانية."],["Me encanta la cultura hispana.","أحب الثقافة الإسبانية."],["¿Podemos practicar juntos?","هل نتمرّن معاً؟"]]],
+   ["💬 ردود سريعة",[["Sí, claro.","نعم، بالتأكيد."],["No, gracias.","لا، شكراً."],["¿En serio?","حقاً؟"],["Ya veo.","فهمت."],["Yo también.","وأنا أيضاً."],["No estoy seguro.","لست متأكداً."],["Gracias.","شكراً."],["Lo siento.","آسف."],["Ayúdeme, por favor.","ساعدني من فضلك."]]]],
+  SEJ:{1:["Presente: ser y estar","Artículos y género","Presente regular -ar/-er/-ir","Tener y hay","Gustar","Ir a + infinitivo"],2:["Pretérito indefinido","Verbos reflexivos","Posesivos","Comparativos","Por y para","Pronombres de objeto directo"],3:["Pretérito imperfecto","Imperfecto vs indefinido","Pretérito perfecto compuesto","Futuro simple","Imperativo","Pronombres de objeto indirecto"],4:["Presente de subjuntivo","Condicional","Pronombres dobles","Se impersonal y pasiva refleja","Oraciones de relativo","Verbos con preposición"],5:["Imperfecto de subjuntivo","Oraciones condicionales con si","Estilo indirecto","Pluscuamperfecto","Futuro perfecto","Perífrasis verbales"],6:["Subjuntivo compuesto","Condicionales irreales","Concordancia de tiempos","Voz pasiva","Conectores avanzados","Matices de ser y estar"]},
+  TOPICS:ES_TOP}
+};
+const NATEN={ar:"Arabic",es:"Spanish",en:"English",ko:"Korean"}, LV6=["A1","A2","B1","B2","C1","C2"];
+let rawAsk=null,STRICTS="";
+const NT=s=>NAT==="ar"?s:(DICT[s]||s);
+const PTOP=s=>s.split(";").map(x=>{const p=x.split("|");return{e:p[0],n:p[1],c:p[2]};});
+const MAPF=(a,pl,tu,sh,ph,c1,c2,c3,c4)=>[["الكوريين",pl],["الكورية",a],["الكوري",a.replace(/ية$/,"ي")],["مينجي",tu],["للمذاكرة من كتب معهد سيجونغ","للمذاكرة من كتابك"],["شرح قواعد كتب سيجونغ","شرح قواعد "+a],["رقم كتاب سيجونغ الذي تذاكر منه","المستوى الذي تذاكر منه (A1 … C2)"],["سيجونغ","مستوى"],["민지",sh],["-(으)ㄹ 거예요  أو  -아/어서",ph],["الفرق بين 은/는 و 이/가؟",c1],["متى أستخدم -고 싶다؟",c2],["اشرح الهانغول خطوة بخطوة",c3],["ما الفرق بين 반말 و 존댓말؟",c4]];
+const ENP=[["Just a moment, please.","Could you repeat that, please?","Could you speak more slowly?","I didn't catch that.","What does that mean?","I don't understand.","I get it now.","Could you explain it in simpler words?","How do you say this in English?","Could you write it down?","Am I pronouncing it correctly?","Please correct me if I make a mistake."],["Hi, nice to meet you.","My name is ○○.","I'm from Egypt.","I'm learning English.","My English isn't perfect yet.","I love English movies.","Can we practice together?"],["Yes, of course.","No, thank you.","Really?","I see.","Me too.","I'm not sure.","Thank you.","I'm sorry.","Could you help me, please?"]];
+LANGS.en={id:"en",name:"English",ar:"الإنجليزية",flag:"🇬🇧",tutor:"ستيف",tutorEn:"Steve",short:"Steve",logo:"S",title:"Steve · English Studio",sub:"تعلّم الإنجليزي بكل جوانبه",en:"English",book:"a standard English course (levels A1-C2)",tts:"en-US",dict:"en",hello:"Hello",h1:"#b8863b",h2:"#e6bd72",hs:"#9c6b2f",bg:"#4ca3e8",male:true,
+ map:MAPF("الإنجليزية","الناطقين بالإنجليزية","ستيف","Steve","present perfect  أو  used to","الفرق بين present perfect وpast simple؟","متى أستخدم would وcould؟","اشرح الأزمنة خطوة بخطوة","ما الفرق بين الرسمي وغير الرسمي؟"),
+ prac:n=>({ko:"Hi! Today we're talking about «"+n+"». Ready?",ar:"مرحباً! هل نتحدث اليوم عن «"+n+"»؟ هل أنت مستعد؟"}),
+ SC:[{e:"👋",n:"تعارف",ctx:"introducing themselves",ko:"Hi there! I'm Steve. Nice to meet you. What's your name?",ar:"مرحباً! أنا ستيف. تشرفت بمعرفتك. ما اسمك؟"},{e:"🍽️",n:"مطعم",ctx:"ordering food at a restaurant",ko:"Welcome! A table for how many?",ar:"أهلاً بك! طاولة لكم شخص؟"},{e:"✈️",n:"مطار",ctx:"passport control and customs at an airport",ko:"Good morning. May I see your passport, please?",ar:"صباح الخير. هل تُريني جواز سفرك من فضلك؟"},{e:"💼",n:"العمل",ctx:"a morning chat with a coworker about the workday",ko:"Good morning! How's your workday going?",ar:"صباح الخير! كيف يسير يوم عملك؟"},{e:"🛍️",n:"تسوّق",ctx:"shopping for clothes in a store",ko:"Welcome! What are you looking for today?",ar:"أهلاً! عمّ تبحث اليوم؟"},{e:"☕",n:"صديق",ctx:"catching up with a close friend",ko:"Long time no see! How have you been?",ar:"مضى وقت طويل! كيف حالك؟"}],
+ PH:LANGS.es.PH.map(([t,l],gi)=>[t,l.map(([,ar],i)=>[ENP[gi][i],ar])]),
+ SEJ:{1:["To be: am/is/are","Present simple","Articles a/an/the","There is/are","Can for ability"],2:["Past simple","Present continuous","Comparatives","Going to future","Countable and uncountable"],3:["Present perfect","Past continuous","Modals should/must","First conditional","Passive voice basics"],4:["Second conditional","Used to","Reported speech","Relative clauses","Present perfect continuous"],5:["Third conditional","Past perfect","Wish and if only","Advanced passive","Gerund vs infinitive"],6:["Mixed conditionals","Inversion","Cleft sentences","Subjunctive mood","Advanced linkers"]},
+ TOPICS:PTOP("🧩|الأزمنة البسيطة|simple tenses;🧩|الأزمنة المستمرة|continuous tenses;🧩|الحاضر التام|present perfect;🧩|الماضي التام|past perfect;🧩|الأفعال المساعدة|modal verbs;🧩|الشرط|conditionals;🧩|المبني للمجهول|passive voice;🧩|الكلام المنقول|reported speech;🧩|أدوات التعريف|articles;🧩|حروف الجر|prepositions;🧩|المقارنة|comparatives and superlatives;🧩|الأفعال المركبة|phrasal verbs;🔤|النطق|English pronunciation and stress;👋|التحيات|greetings and introductions;🔢|الأرقام والوقت|numbers and time;🍽️|الطعام|food and restaurant;✈️|السفر|travel;🏨|الفندق|hotel;💼|العمل|work and office;🏥|الصحة|health;🛍️|التسوق|shopping;🌦️|الطقس|weather;📞|الهاتف|phone calls;❤️|المشاعر|emotions;🗣️|العامية|slang and idioms;📧|الرسائل الرسمية|formal emails;🙏|المجاملة|polite requests")};
+const ARP=[["لحظة من فضلك.","هل يمكنك أن تعيد ذلك، من فضلك؟","هل يمكنك أن تتكلم ببطء أكثر؟","لم أفهم جيدًا.","ماذا يعني هذا؟","أنا لا أفهم.","فهمت الآن.","هل يمكنك أن تشرح بكلمات أبسط؟","كيف أقول هذا بالعربية؟","هل يمكنك كتابته؟","هل أنطق بشكل صحيح؟","صحّح لي من فضلك إذا أخطأت."],["مرحبًا، تشرفت بمعرفتك.","اسمي ○○.","أنا من ○○.","أنا أتعلّم اللغة العربية.","لغتي العربية ليست جيدة بعد.","أحب الثقافة العربية.","هل يمكننا أن نتدرّب معًا؟"],["نعم، بالتأكيد.","لا، شكرًا.","حقًّا؟","فهمت.","وأنا أيضًا.","لست متأكدًا.","شكرًا.","آسف.","هل يمكنك مساعدتي، من فضلك؟"]];
+const ARSC=[["Introductions","introducing themselves","مرحبًا! أنا محمد. تشرفت بمعرفتك. ما اسمك؟","Hello! I'm Mohammed. Nice to meet you. What's your name?","👋"],["Restaurant","ordering food at a restaurant","أهلًا وسهلًا! طاولة لكم شخص؟","Welcome! A table for how many?","🍽️"],["Airport","passport control and customs at an airport","صباح الخير. هل يمكنني رؤية جواز سفرك، من فضلك؟","Good morning. May I see your passport, please?","✈️"],["Work","a morning chat with a coworker about the workday","صباح الخير! كيف يسير يوم عملك؟","Good morning! How is your workday going?","💼"],["Shopping","shopping for clothes in a store","أهلًا بك! عمّ تبحث اليوم؟","Welcome! What are you looking for today?","🛍️"],["Friend","catching up with a close friend","لم نرك منذ زمن! كيف حالك؟","Long time no see! How have you been?","☕"]].map(([n,ctx,ko,ar,e])=>({e,n,ctx,ko,ar}));
+LANGS.ar={id:"ar",name:"العربية",ar:"العربية",flag:"🇸🇦",tutor:"محمد",tutorEn:"Mohammed",short:"محمد",logo:"م",title:"محمد · Arabic Studio",sub:"تعلّم العربية بكل جوانبها",en:"Arabic",book:"a standard Arabic course (levels A1-C2)",tts:"ar-SA",dict:"ar",hello:"مرحبا",h1:"#2b2118",h2:"#5a4333",hs:"#2b2118",bg:"#2f9e6e",male:true,
+ map:MAPF("العربية","الناطقين بالعربية","محمد","محمد","Idafa  أو  kana","الفرق بين الجملة الاسمية والفعلية؟","متى أستخدم إنّ وكان؟","اشرح الأبجدية العربية خطوة بخطوة","ما الفرق بين الفصحى والعامية؟"),
+ prac:n=>({ko:"مرحبًا! اليوم نتحدث عن «"+n+"». هل أنت مستعد؟",ar:"Hello! Today we're talking about «"+n+"». Are you ready?"}),
+ SC:ARSC,PH:LANGS.es.PH.map(([t,l],gi)=>[t,l.map((_,i)=>[ARP[gi][i],ENP[gi][i]])]),
+ SEJ:{1:["Definite article ال","Nominal sentence","Personal pronouns","Present tense verbs","Masculine and feminine"],2:["Past tense verbs","Idafa (possessive)","Adjective agreement","Dual and plural","Negation with لا and ليس"],3:["Future with سـ and سوف","Prepositions and pronoun suffixes","Verb forms I-X","Relative pronouns","Imperative"],4:["Kana and its sisters","Inna and its sisters","Subjunctive and jussive moods","Passive voice","Comparative and superlative"],5:["Conditional sentences","Question particles","Numbers and counted nouns","Hal clauses","Cognate accusative"],6:["Diptotes","Verbal nouns (masdar)","Participles","Rhetorical structures","Classical connectors"]},
+ TOPICS:PTOP("🔤|Arabic alphabet|Arabic letters, connecting forms and pronunciation;🔤|Short vowels|harakat and tanwin;🔤|Sun and moon letters|definite article assimilation;🧩|Nominal sentence|mubtada and khabar;🧩|Verbal sentence|verb subject object order;🧩|Present tense verbs|present tense conjugation;🧩|Past tense verbs|past tense conjugation;🧩|Idafa|possessive construct;🧩|Adjective agreement|noun adjective agreement;🧩|Dual and plural|dual, sound and broken plurals;🧩|Negation|negation with لا ما لم لن ليس;🧩|Prepositions|prepositions and pronoun suffixes;🧩|Verb forms|verb forms I-X;🧩|Kana and sisters|kana and its sisters;🧩|Inna and sisters|inna and its sisters;🧩|Conditional|conditional sentences;👋|Greetings|greetings and introductions;🔢|Numbers|numbers and counting;⏰|Time and dates|time days and months;🍽️|Food|food and restaurant;✈️|Travel|travel and transport;💼|Work|work and office;🏥|Health|health;🛍️|Shopping|shopping;🗣️|Egyptian colloquial|Egyptian Arabic colloquial basics;🗣️|Fusha vs colloquial|Modern Standard vs dialects;🕌|Culture|Arab culture and customs;❤️|Emotions|emotions")};
+const NOK=new Set([...ARP.flat(),...ARSC.map(x=>x.ko)]);
+(function(){
+  if(typeof Node==="undefined") return;
+  const wrap=(C,n)=>{const d=Object.getOwnPropertyDescriptor(C.prototype,n); if(d&&d.set) Object.defineProperty(C.prototype,n,{get:d.get,set(v){d.set.call(this,typeof v==="string"?T(v):v);},configurable:true});};
+  wrap(Node,"textContent"); wrap(Element,"innerHTML"); const ctn=document.createTextNode.bind(document); document.createTextNode=s=>ctn(typeof s==="string"?T(s):s); wrap(HTMLElement,"title"); wrap(HTMLInputElement,"placeholder"); wrap(HTMLTextAreaElement,"placeholder");
+})();
+function uiKeys(){
+  const src=[...document.scripts].map(x=>x.textContent).join("\n"), set=new Set(), has=/[\u0600-\u06FF]/;
+  const RUN=/[\u0600-\u06FF][\u0600-\u06FF\s\w\uAC00-\uD7AF.,:!?()\/'«»\-–—…·،؟\u200f]*/g;
+  const add=s=>(String(s||"").match(RUN)||[]).forEach(p=>{p=p.trim();if((p.match(/[\u0600-\u06FF]/g)||[]).length>=3&&p.length<160)set.add(p);});
+  const addL=s=>{s=String(s||"").trim();if(s&&s.length<160)set.add(s);};
+  add(src);
+  const w=document.createTreeWalker($("app"),4); let n; while((n=w.nextNode())) add(n._o!==undefined?n._o:n.nodeValue);
+  document.querySelectorAll("[placeholder],[title]").forEach(e=>{add(e.dataset.po);add(e.dataset.pt);add(e.getAttribute("placeholder"));add(e.getAttribute("title"));});
+  Object.values(LANGS).forEach(L=>{add(L.ar);add(L.tutor);add(L.sub);(L.map||[]).forEach(p=>add(p[1]));});
+  const A=LANGS.ar; ENP.flat().forEach(addL); A.SC.forEach(x=>{addL(x.n);addL(x.ar);}); Object.values(A.SEJ).flat().forEach(addL); A.TOPICS.forEach(t=>addL(t.n));
+  if(LG.id==="ar") NOK.forEach(k=>set.delete(k));
+  if(LG.map&&LG.map.length) [...set].forEach(k=>{let m=k;for(const [a,b] of LG.map)m=m.split(a).join(b);if(m!==k)set.add(m);});
+  return [...set];
+}
+var TRIED=new Set(),PEND=new Set(),PT=0,LOADING=false;
+const AR_RUN=/[\u0600-\u06FF][\u0600-\u06FF\s\w\uAC00-\uD7AF.,:!?()\/'«»\-–—…·،؟\u200f]*/g, hasAr=/[\u0600-\u06FF]/, nAr=v=>(String(v).match(/[\u0600-\u06FF]/g)||[]).length;
+function queueTr(s){
+  if(!TRIED||NAT==="ar"||!rawAsk||LOADING) return;
+  (String(s).match(AR_RUN)||[]).forEach(p=>{p=p.trim(); if(nAr(p)>=3&&p.length<160&&!TRIED.has(p)&&!DICT[p]&&!(LG.id==="ar"&&NOK.has(p)))PEND.add(p);});
+  if(PEND.size&&!PT) PT=setTimeout(flushPend,900);
+}
+async function translateKeys(keys,cache,prog){
+  const ch=[]; for(let i=0;i<keys.length;i+=25) ch.push(keys.slice(i,i+25)); let done=0;
+  const job=async c=>{ let todo=c;
+    for(let t=0;t<3&&todo.length;t++){ try{
+      const r=await rawAsk(`Translate these UI strings of a language-learning app into ${NATEN[NAT]}. They are mostly Arabic; translate every one fully (never leave Arabic words). Keep emojis, punctuation, numbers and any Latin or Korean text unchanged. Return ONLY a JSON array of strings, same order and same length: ${JSON.stringify(todo)}`+STRICTS);
+      const a=parseJSON(r.text);
+      if(Array.isArray(a)&&a.length===todo.length){ const rest=[]; todo.forEach((k,j)=>{const v=String(a[j]==null?"":a[j]); if(v&&v!==k&&!nAr(v))cache[k]=v; else rest.push(k);}); todo=rest; }
+    }catch(e){} }
+    done++; if(prog)prog(done/ch.length); };
+  for(let i=0;i<ch.length;i+=4) await Promise.all(ch.slice(i,i+4).map(job));
+}
+function setDict(cache){ DICT=cache; const ks=Object.keys(cache); DK=ks.filter(k=>hasAr.test(k)).sort((a,b)=>b.length-a.length); DL={}; ks.filter(k=>!hasAr.test(k)).forEach(k=>{DL[k]=cache[k];}); }
+async function saveDict(cache){ if(db&&UID){try{await db.doc("data/users/"+UID+"/ui_"+NAT).set({d:cache});}catch(e){}} }
+async function flushPend(){
+  PT=0; const need=[...PEND]; PEND=new Set(); need.forEach(k=>TRIED.add(k));
+  const cache={...DICT}, n0=Object.keys(cache).length; await translateKeys(need,cache);
+  if(Object.keys(cache).length>n0){ setDict(cache); applyStatic(); refreshUI(); saveDict(cache); }
+}
+async function loadDict(){
+  let cache={};
+  if(db&&UID){try{const sn=await db.doc("data/users/"+UID+"/ui_"+NAT).get(); if(sn.exists) cache=(sn.data()||{}).d||{};}catch(e){}}
+  Object.keys(cache).forEach(k=>{if(hasAr.test(cache[k])&&NAT!=="ar")delete cache[k];});
+  const need=uiKeys().filter(k=>!cache[k]&&!(NAT==="en"&&!hasAr.test(k)));
+  if(need.length&&rawAsk){
+    LOADING=true; const ov=$("tr"); ov.classList.remove("hidden"); ov.textContent="⏳ …";
+    await translateKeys(need,cache,p=>{ov.textContent="⏳ "+Math.round(p*100)+"%";});
+    const left=need.filter(k=>!cache[k]); if(left.length) await translateKeys(left,cache);
+    ov.classList.add("hidden"); LOADING=false; await saveDict(cache);
+  }
+  setDict(cache);
+}
+async function setNative(n){
+  NAT=n; document.documentElement.dir=n==="ar"?"rtl":"ltr"; document.documentElement.lang=n; DICT={}; DK=[]; DL={}; TRIED=new Set(); PEND=new Set();
+  if(n!=="ar") await loadDict();
+  applyStatic();
+}
+const GSHAPE='{"name":"grammar form","type_ar":"type","meaning_ar":"core meaning","form":[{"case_ar":"","rule_ar":"","ex":""}],"usage_ar":[""],"examples":[{"ko":"","ar":"","note_ar":""}],"compare":[{"vs":"","diff_ar":""}],"mistakes_ar":[""],"tip_ar":"","exercises":[{"q":"sentence with ___","opts":["a","b","c","d"],"a":0,"exp_ar":""}]}';
+$("gcam").onchange=async e=>{
+  const f=e.target.files&&e.target.files[0]; e.target.value="";
+  if(!f||!ask||gBusy) return; gBusy=true;
+  const out=$("gout"); out.innerHTML=""; out.appendChild(el("div","sub","📷 جاري قراءة الصورة وشرح القواعد..."));
+  try{
+    const r=parseJSON((await ask(`Look at this photo of a Korean language textbook page (learner CEFR level ${LV6[gLv-1]}). Find the grammar points taught on the page (at most 2). Explain each one simply and clearly, as a mini lesson with examples and 3 exercises. Return ONLY valid JSON: {"found":"one sentence saying what the page covers","points":[${GSHAPE}]}. If no grammar is visible return {"error_ar":"short explanation"}. All explanations in simple clear Arabic; the examples in Korean.`,{cache:false,images:f})).text);
+    if(r.error_ar||!(r.points||[]).length){out.innerHTML="";out.appendChild(el("div","card",r.error_ar||"لم أجد قواعد واضحة في الصورة، جرّب صورة أوضح."));return;}
+    touchDay(); S.xp+=3; stats(); saveProgress();
+    renderGramCard(r.points[0],false);
+    if(r.points.length>1||r.found){const h=el("div","card");h.appendChild(el("div","exp","📷 "+(r.found||"")));
+      r.points.forEach(p=>{const b=el("button","chip2",p.name||"");b.onclick=()=>renderGramCard(p,false);h.appendChild(b);});out.prepend(h);}
+  }catch(er){out.innerHTML="";out.appendChild(el("div","card","تعذّرت قراءة الصورة. تأكد من الإضاءة وأن النص واضح، ثم أعد المحاولة."));}
+  finally{gBusy=false;}
+};
+
+function tutorHead(){const h=el("div","thead");h.innerHTML='<svg viewBox="0 0 40 40" width="30" height="30"><circle cx="20" cy="20" r="20" fill="'+LG.bg+'"/><ellipse cx="20" cy="23" rx="12" ry="13" fill="#ffe3d3"/><path d="M8 22Q8 6 20 6Q32 6 32 22Q28 14 20 15Q12 14 8 22Z" fill="'+LG.hs+'"/><ellipse cx="15" cy="23" rx="1.8" ry="2.6" fill="#2b1d55"/><ellipse cx="25" cy="23" rx="1.8" ry="2.6" fill="#2b1d55"/><path d="M17 29Q20 31.5 23 29" stroke="#b5335a" stroke-width="1.5" fill="none"/></svg><span>'+NT(LG.short)+'</span>';return h;}
+function applyStatic(){
+  const w=document.createTreeWalker($("app"),4); let n;
+  while((n=w.nextNode())){ if(n.parentNode&&n.parentNode.closest&&n.parentNode.closest(".top")) continue; if(n._o===undefined) n._o=n.nodeValue; n.nodeValue=T(n._o); }
+  document.querySelectorAll("[placeholder]").forEach(e=>{ if(!e.dataset.po) e.dataset.po=e.getAttribute("placeholder"); e.setAttribute("placeholder",T(e.dataset.po)); });
+  document.querySelectorAll("[title]").forEach(e=>{ if(!e.dataset.pt) e.dataset.pt=e.getAttribute("title"); e.setAttribute("title",T(e.dataset.pt)); });
+}
+const AV_BUN="\n          <defs>\n            <linearGradient id=\"fur\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\"1\" stop-color=\"#efe6ff\"/></linearGradient>\n            <linearGradient id=\"hood\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7c5cff\"/><stop offset=\"1\" stop-color=\"#b08cff\"/></linearGradient>\n          </defs>\n          <g class=\"ear earL\"><ellipse cx=\"72\" cy=\"56\" rx=\"18\" ry=\"44\" fill=\"url(#fur)\" stroke=\"#e3d8f7\" stroke-width=\"2\" transform=\"rotate(-10 72 98)\"/><ellipse cx=\"72\" cy=\"60\" rx=\"8\" ry=\"30\" fill=\"#ffb3d1\" transform=\"rotate(-10 72 98)\"/></g>\n          <g class=\"ear earR\"><ellipse cx=\"128\" cy=\"56\" rx=\"18\" ry=\"44\" fill=\"url(#fur)\" stroke=\"#e3d8f7\" stroke-width=\"2\" transform=\"rotate(10 128 98)\"/><ellipse cx=\"128\" cy=\"60\" rx=\"8\" ry=\"30\" fill=\"#ffb3d1\" transform=\"rotate(10 128 98)\"/></g>\n          <path d=\"M52 240 Q58 192 100 186 Q142 192 148 240 Z\" fill=\"url(#hood)\"/>\n          <path d=\"M80 190 Q100 206 120 190\" stroke=\"#fff\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\" opacity=\".7\"/>\n          <path d=\"M91 200 L89 222 M109 200 L111 222\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".85\"/>\n          <ellipse cx=\"100\" cy=\"130\" rx=\"56\" ry=\"50\" fill=\"url(#fur)\" stroke=\"#e3d8f7\" stroke-width=\"2\"/>\n          <g transform=\"translate(136 92) rotate(18)\"><path d=\"M0 0 L-17 -11 L-17 11 Z\" fill=\"#ff7ab6\"/><path d=\"M0 0 L17 -11 L17 11 Z\" fill=\"#ff7ab6\"/><circle r=\"5.5\" fill=\"#ff4f9f\"/></g>\n          <ellipse cx=\"68\" cy=\"150\" rx=\"9\" ry=\"6\" fill=\"#ff8fb1\" opacity=\".45\"/>\n          <ellipse cx=\"132\" cy=\"150\" rx=\"9\" ry=\"6\" fill=\"#ff8fb1\" opacity=\".45\"/>\n          <g stroke=\"#d7c9ef\" stroke-width=\"1.6\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M56 144 L38 140\"/><path d=\"M56 150 L36 153\"/><path d=\"M144 144 L162 140\"/><path d=\"M144 150 L164 153\"/></g>\n          <g class=\"eo\">\n            <ellipse cx=\"80\" cy=\"128\" rx=\"9\" ry=\"12\" fill=\"#2b1d55\"/>\n            <ellipse cx=\"120\" cy=\"128\" rx=\"9\" ry=\"12\" fill=\"#2b1d55\"/>\n            <circle cx=\"83\" cy=\"123\" r=\"3.5\" fill=\"#fff\"/><circle cx=\"123\" cy=\"123\" r=\"3.5\" fill=\"#fff\"/>\n            <circle cx=\"77\" cy=\"132\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"117\" cy=\"132\" r=\"1.6\" fill=\"#fff\"/>\n          </g>\n          <g class=\"eh\" stroke=\"#2b1d55\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\">\n            <path d=\"M71 130 Q80 117 89 130\"/><path d=\"M111 130 Q120 117 129 130\"/>\n          </g>\n          <path d=\"M94 142 Q100 138 106 142 Q100 150 94 142 Z\" fill=\"#ff8fb1\"/>\n          <g class=\"m mc\">\n            <rect x=\"94.5\" y=\"152\" width=\"5\" height=\"8\" rx=\"1.8\" fill=\"#fff\" stroke=\"#dcd0ee\" stroke-width=\"1\"/>\n            <rect x=\"100.5\" y=\"152\" width=\"5\" height=\"8\" rx=\"1.8\" fill=\"#fff\" stroke=\"#dcd0ee\" stroke-width=\"1\"/>\n            <path d=\"M100 148 L100 151 M100 151 Q93 158 88 152 M100 151 Q107 158 112 152\" stroke=\"#b5335a\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\"/>\n          </g>\n          <g class=\"m mb\">\n            <path d=\"M88 150 Q100 172 112 150 Z\" fill=\"#b5335a\"/>\n            <path d=\"M96 159 Q100 165 104 159 Q100 156 96 159 Z\" fill=\"#ff8fb1\"/>\n            <rect x=\"94.5\" y=\"150\" width=\"5\" height=\"7\" rx=\"1.5\" fill=\"#fff\"/><rect x=\"100.5\" y=\"150\" width=\"5\" height=\"7\" rx=\"1.5\" fill=\"#fff\"/>\n          </g>\n          <path class=\"m mf\" d=\"M92 161 Q100 152 108 161\" stroke=\"#b5335a\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\"/>\n          <ellipse class=\"m mo\" cx=\"100\" cy=\"156\" rx=\"6\" ry=\"5\" fill=\"#b5335a\"/>\n        "; let AV_STD=null;
+function swapAv(){const a=$("av"); if(AV_STD===null)AV_STD=a.innerHTML; a.innerHTML=LG.id==="ko"?AV_BUN:AV_STD;
+  if(LG.id!=="ko"){const st=a.querySelectorAll("#hg stop"); st[0].setAttribute("stop-color",LG.h1); st[1].setAttribute("stop-color",LG.h2); $("hback").style.display=LG.male?"none":"";}}
+function applyLang(){
+  SC=LG.SC; PH=LG.PH; SEJ=LG.SEJ; TOPICS=LG.TOPICS; S.scen=SC[0]; gLv=1;
+  applyStatic();
+  document.querySelector(".logo").textContent="🐰"; document.querySelector(".tt b").textContent="Bunny Learn Language"; document.querySelector(".tt small").textContent=LG.sub;
+  swapAv();
+  $("amsgs").innerHTML=""; AH.length=0; $("msgs").innerHTML=""; $("hints").classList.add("hidden"); $("gout").innerHTML=""; $("s-dlg").innerHTML=""; DS.lv=null;
+  syncTools(); renderHome();
+}
+let UID=null,LGID="ko";
+async function loadProg(){
+  Object.assign(S,{xp:0,streak:0,lastDay:"",todayKey:"",todayMsgs:0,userTurns:0,mistakes:[],quizzes:[],sessions:[],lessons:[],notes:[],level:"A1",auto:true,msgs:[],cur:{turns:0,fixes:0,quiz:null,d:""}});
+  docRef=null;
+  if(db&&UID){
+    docRef=db.doc("data/users/"+UID+"/"+(LGID==="ko"?"progress":"progress_"+LGID));
+    try{const sn=await docRef.get(); if(sn.exists){const d=sn.data()||{};
+      S.xp=d.xp||0;S.streak=d.streak||0;S.lastDay=d.lastDay||"";S.todayKey=d.todayKey||"";S.todayMsgs=d.todayMsgs||0;S.userTurns=d.userTurns||0;
+      S.mistakes=Array.isArray(d.mistakes)?d.mistakes:[];S.quizzes=Array.isArray(d.quizzes)?d.quizzes:[];S.sessions=Array.isArray(d.sessions)?d.sessions:[];S.lessons=Array.isArray(d.lessons)?d.lessons:[];S.notes=Array.isArray(d.notes)?d.notes:[];
+      if(typeof d.auto==="boolean")S.auto=d.auto; if(d.level)S.level=({"مبتدئ":"A1","متوسط":"B1","متقدم":"C1"})[d.level]||d.level;}}catch(e){}
+  }
+  $("level").value=S.level; $("auto").checked=S.auto;
+}
+async function pickLang(id){
+  if(docRef) await saveProgress();
+  LGID=id; LG=LANGS[id]; await setNative(NAT);
+  if(db&&UID){try{await db.doc("data/users/"+UID+"/prefs").set({lang:id,nat:NAT});}catch(e){}}
+  await loadProg(); applyLang(); go("home");
+}
+function renderLang(){
+  const b=$("s-lang"); b.innerHTML="";
+  b.appendChild(el("h3","","🌐 لغة الواجهة (لغتك)"));
+  const nr=el("div","chips"); RAW=true;
+  [["ar","العربية"],["es","Español"],["en","English"],["ko","한국어"]].forEach(([id,t])=>{
+    const c=el("button","chip2"+(id===NAT?" on":""),t);
+    c.onclick=async()=>{if(LGID===id) LGID=Object.keys(LANGS).find(k=>k!==id); LG=LANGS[LGID]; await setNative(id); applyLang(); go("lang");};
+    nr.appendChild(c);
+  });
+  RAW=false; b.appendChild(nr);
+  b.appendChild(el("h3","","🌍 اختر اللغة التي تريد التدرّب عليها"));
+  b.appendChild(el("div","sub","لكل لغة معلّم وتقدّم خاص بها، ويمكنك التبديل في أي وقت."));
+  Object.values(LANGS).filter(L=>L.id!==NAT).forEach(L=>{
+    const c=el("button","card"); c.style.cssText="text-align:start;cursor:pointer;display:flex;gap:12px;align-items:center;width:100%";
+    RAW=true; const f=el("span","",L.flag); f.style.fontSize="34px"; c.appendChild(f);
+    const t=el("div",""); t.appendChild(el("b","",L.name)); RAW=false;
+    t.appendChild(el("div","sub",NT(L.tutor)+(L.id===LGID?"  ✓":""))); c.appendChild(t);
+    c.onclick=()=>pickLang(L.id); b.appendChild(c);
+  });
+  const so=el("div","card","➕ لغات أخرى قريباً"); so.style.opacity=".6"; b.appendChild(so);
+}
+async function init(){
+  try{ ask=await window.claude.use("sample"); }catch(e){ ask=null; }
+  if(ask){
+    rawAsk=ask; askRaw=ask; STRICTS="\n\nJSON rules: output strictly valid JSON only. Never use the double-quote character inside text values (use « » instead). No raw line breaks inside strings (use \\n).";
+    const fix=p=>{
+      p=p.replace(/Sejong Institute textbooks \(세종한국어\)/g,"@@B1@@").replace(/Sejong Korean \(세종한국어\)|Sejong Korean/g,"@@B2@@").replace(/Arabic/g,"@@N@@").replace(/Korean/g,"@@T@@").replace(/Hangul/g,"@@H@@").replace(/Minji/g,"@@M@@").replace(/\s*\(해요체\)/g,LG.id==="ko"?" (해요체)":"");
+      return p.replace(/@@B1@@/g,LG.book).replace(/@@B2@@/g,LG.id==="ko"?"Sejong Korean":LG.book).replace(/@@N@@/g,NATEN[NAT]).replace(/@@T@@/g,LG.en).replace(/@@H@@/g,LG.id==="ko"?"Hangul":LG.en).replace(/@@M@@/g,LG.tutorEn);
+    };
+    let limitUntil=0;
+    const isLimit=e=>{const m=String((e&&e.message)||e||"");return (e&&e.code)==="rate_limited"||/usage limit|rate.?limit|quota/i.test(m);};
+    const showWarn=t=>{try{const w=$("warn");w.textContent=t;w.classList.remove("hidden");}catch(_){}};
+    ask=async(p,o)=>{
+      if(Date.now()<limitUntil){const e=new Error("usage limit");e.code="rate_limited";showWarn("⏳ وصل حساب Claude للحد المسموح من الاستخدام. انتظر حتى يتجدد الحد (غالباً خلال ساعات) ثم جرّب من جديد.");throw e;}
+      let last;
+      for(let i=0;i<2;i++){
+        try{last=await rawAsk(fix(p)+STRICTS,o);}
+        catch(err){
+          if(isLimit(err)){limitUntil=Date.now()+120000;showWarn("⏳ وصل حساب Claude للحد المسموح من الاستخدام. انتظر حتى يتجدد الحد (غالباً خلال ساعات) ثم جرّب من جديد.");try{err.code="rate_limited";}catch(_){}}
+          else showWarn("⚠️ خطأ من الذكاء الاصطناعي: "+((err&&err.code)||"")+" "+((err&&err.message)||err||""));
+          throw err;
+        }
+        try{parseJSON(last.text);return last;}catch(e){}
+      }
+      return last;
+    };
+  }
+  if(!ask){ $("warn").classList.remove("hidden"); $("send").disabled=true; }
+  try{
+    const u=await window.claude.use("user"); UID=u?await u.id():null; db=await window.claude.use("db");
+    if(db&&UID){const sn=await db.doc("data/users/"+UID+"/prefs").get(); if(sn.exists){const d=sn.data()||{}; if(LANGS[d.lang])LGID=d.lang; if(NATEN[d.nat])NAT=d.nat;}}
+  }catch(e){}
+  if(LGID===NAT) LGID=Object.keys(LANGS).find(k=>k!==NAT);
+  LG=LANGS[LGID]; await setNative(NAT); await loadProg(); applyLang(); go("lang");
+}
+$("gotoLang").onclick=()=>go("lang");
 $("tsearch").oninput=renderTopics;
 
 
@@ -1222,11 +1321,11 @@ $("send").onclick=send;
 $("inp").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}});
 $("endBtn").onclick=endAndQuiz;
 $("mic").onclick=toggleMic;
-$("level").onchange=e=>{S.level=e.target.value;saveProgress();};
+$("level").onchange=e=>{S.level=e.target.value;gLv=Math.max(1,LV6.indexOf(S.level)+1);saveProgress();};
 $("auto").onchange=e=>{S.auto=e.target.checked;saveProgress();};
 $("resume").onclick=()=>go("chat");
 /* ===== حوار الأدوار: ميكروفون + تحقق من نطقك ===== */
-function normKo(t){return String(t||"").toLowerCase().replace(/[\s.,!?~'"“”‘’。、…·\-]/g,"");}
+function normKo(t){return String(t||"").toLowerCase().replace(/[\s\p{P}\p{S}]/gu,"");}
 function simil(a,b){
   a=normKo(a);b=normKo(b); if(!a&&!b) return 1; const m=a.length,n=b.length; if(!m||!n) return 0;
   let p=Array.from({length:n+1},(_,j)=>j);
@@ -1238,7 +1337,7 @@ function rpSpeakPanel(L){
   wrap.appendChild(el("div","sub","🎤 دورك: كرّر الجملة بصوتك أو اكتبها، وأنا أراجعها"));
   const row=el("div",""); row.style.cssText="display:flex;gap:8px;align-items:center";
   const mic=el("button","btn sm","🎤 تكلّم");
-  const inp=document.createElement("input"); inp.setAttribute("dir","auto"); inp.setAttribute("lang","ko"); inp.placeholder="تكلّم، أو اكتب الجملة هنا";
+  const inp=document.createElement("input"); inp.setAttribute("dir","auto"); inp.setAttribute("lang",LG.dict); inp.placeholder="تكلّم، أو اكتب الجملة هنا";
   inp.style.cssText="flex:1;min-width:0;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)";
   const okb=el("button","btn ghost sm","✓ تحقق");
   row.appendChild(mic); row.appendChild(inp); row.appendChild(okb); wrap.appendChild(row);
@@ -1270,14 +1369,14 @@ function rpSpeakPanel(L){
         if(state==="listening"){heard=true;mic.textContent="⏹ إيقاف";}
         if(state==="idle"&&heard){cleanup();check();}
       });
-      dict.start({language:"ko"}).catch(e=>{if(e&&e.code==="unavailable")return dict.start();throw e;})
+      dict.start({language:LG.dict}).catch(e=>{if(e&&e.code==="unavailable")return dict.start();throw e;})
         .catch(e=>{cleanup();res.textContent=(e&&e.code==="not_granted")?"لم يتم السماح بالميكروفون، اكتب الجملة أو استخدم ميكروفون الكيبورد.":FALL;});
       return;
     }
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(SR){
       try{
-        rec=new SR(); rec.lang="ko-KR"; rec.interimResults=false; rec.maxAlternatives=1; rec.continuous=false;
+        rec=new SR(); rec.lang=LG.tts; rec.interimResults=false; rec.maxAlternatives=1; rec.continuous=false;
         rec.onresult=e=>{inp.value=e.results[0][0].transcript;};
         rec.onerror=e=>{res.textContent=(e.error==="not-allowed"||e.error==="service-not-allowed")?FALL:"تعذّر التقاط الصوت ("+e.error+")، جرّب مرة أخرى أو اكتب الجملة.";};
         rec.onend=()=>{const had=inp.value.trim();cleanup();if(had)check();};
@@ -1347,13 +1446,7 @@ $("gfile").onchange=pickImg; $("gfile2").onchange=pickImg;
 
 /* ===== مكتبة الحوارات (دورات × مستويات A1–C2) ===== */
 const DLG_LV_AR={A1:"مبتدئ",A2:"أساسي",B1:"متوسط",B2:"فوق المتوسط",C1:"متقدم",C2:"إتقان"};
-const DLG_LVD={
-A1:"very short simple sentences (3-7 words), polite 해요체 only, basic everyday vocabulary and the most basic grammar (이/가, 은/는, 을/를, 에, 에서, -아요/어요, -고 싶어요)",
-A2:"simple sentences in 해요체 with some basic 합니다체, past and future tense, simple connectors (-고, -아서/어서, -지만), common everyday vocabulary",
-B1:"natural everyday conversation with longer sentences, connectors and endings such as -(으)니까, -는데, -(으)ㄹ 것 같다, -기로 하다, basic indirect speech",
-B2:"fluent natural conversation with nuance, indirect speech, passive and causative forms, common idioms, appropriate shifts of formality",
-C1:"sophisticated idiomatic speech and formal registers (하십시오체 where suitable), abstract topics, Sino-Korean vocabulary, advanced grammar such as -는 바, -기 마련이다, -(으)ㄹ 뿐만 아니라",
-C2:"native-like speech with idioms, proverbs, slang, subtle nuance and implied meaning, colloquial contractions, regional flavor where natural"};
+const DLG_LVD={A1:"very short simple sentences (3-7 words), basic everyday vocabulary, present tense, the most basic grammar",A2:"simple sentences, common everyday vocabulary, past and future tense, simple connectors",B1:"natural everyday conversation with longer sentences, connectors, opinions and plans",B2:"fluent natural conversation with nuance, reported speech, passive forms, common idioms, shifts of formality",C1:"sophisticated idiomatic speech and formal registers, abstract topics, advanced vocabulary and grammar",C2:"native-like speech with idioms, proverbs, slang, subtle nuance and implied meaning, colloquial contractions, regional flavor"};
 const DLG_RAW=[
 ["🏠","الحياة اليومية",0,"تعارف أول مرة|two people meeting for the first time and introducing name, country and job;التحية وسؤال الحال|two acquaintances greeting and asking how each other is;الأرقام والعمر|two people asking about age, phone number and birthday;العائلة|two friends talking about their families;الوقت والمواعيد|two people arranging a time to meet;الطقس والفصول|two coworkers chatting about the weather and seasons;الجيران|two neighbors meeting in an apartment building;الهوايات|two people talking about their hobbies;الروتين اليومي|two friends describing their daily routines;خطط نهاية الأسبوع|two friends planning the weekend"],
 ["🍜","الطعام والمطاعم",0,"في المطعم|a restaurant: customer and waiter ordering food;في المقهى|a cafe: customer and barista ordering drinks;توصيل الطعام|a phone call: customer ordering delivery and the restaurant worker;حجز طاولة|a phone call booking a table at a restaurant;سوق الخضار|a traditional market: customer and vegetable seller;الطبخ مع صديق|two friends cooking together and discussing a recipe;حساسية الطعام|a customer explaining food allergies and diet restrictions to a waiter;تقسيم الفاتورة|friends splitting the bill at a restaurant with a cashier"],
@@ -1366,7 +1459,7 @@ const DLG_RAW=[
 ["🏦","الخدمات والإجراءات",2,"فتح حساب بنكي|a bank: customer opening an account and a teller;تأجير شقة|a real estate agent and a tenant looking for a one-room apartment;مكتب الهجرة|an immigration office: a foreigner and an officer about a visa;مكتب البريد|a post office: customer sending a package abroad;شركة الاتصالات|a phone shop: customer and staff choosing a plan;تقديم شكوى|a customer making a complaint to a manager;إصلاح عطل|a tenant calling a repairman about a broken heater;التأمين|a customer and an insurance agent"],
 ["💬","العلاقات والمجاملات",2,"الاعتذار|someone apologizing to a friend for being late;الدعوة والرفض اللطيف|inviting someone and the other politely declining;التهنئة|congratulating a friend on a promotion or wedding;المواساة|comforting a friend who failed an exam;حل خلاف|two roommates solving a conflict about chores;الموعد الأول|two people on a first date;تقديم الهدية والشكر|giving and receiving a gift with polite phrases;لقاء أهل الصديق|meeting a friend's parents for the first time"],
 ["🗞️","النقاش والرأي",3,"التكنولوجيا والذكاء الاصطناعي|two people discussing the pros and cons of AI;البيئة|two people discussing environmental problems;التعليم|two parents discussing the education system;مقارنة الثقافات|a Korean and a foreigner comparing cultures;وسائل التواصل|two people debating the effects of social media;المدينة والريف|two people comparing city and countryside life;الأخبار|two colleagues discussing a news story;العمل عن بعد|two colleagues debating remote work"],
-["🎓","الكورية الرسمية والمتقدمة",4,"خطاب رسمي|a formal speech or greeting at a ceremony using 하십시오체;تفاوض تجاري|a business negotiation between two company representatives;مناظرة|a formal debate between two people on a social topic;محاضرة وأسئلة|a lecturer and a student asking questions;الترجمة الفورية|an interpreter and a speaker discussing difficult expressions;الأمثال والتعابير|two people using Korean proverbs and idioms (속담, 관용표현);اللهجات|a Seoul person and a Busan person comparing dialect (사투리) differences;الإعلام والصحافة|a journalist interviewing an expert;الأدب|two people discussing a famous Korean novel or poem"]
+["🎓","الكورية الرسمية والمتقدمة",4,"خطاب رسمي|a formal speech or greeting at a ceremony using the most formal register;تفاوض تجاري|a business negotiation between two company representatives;مناظرة|a formal debate between two people on a social topic;محاضرة وأسئلة|a lecturer and a student asking questions;الترجمة الفورية|an interpreter and a speaker discussing difficult expressions;الأمثال والتعابير|two people using proverbs and idioms of the language;اللهجات|two speakers from different regions comparing dialect differences;الإعلام والصحافة|a journalist interviewing an expert;الأدب|two people discussing a famous novel or poem"]
 ];
 const DC=DLG_RAW.map(([e,n,m,t])=>({e,n,m,s:t.split(";").map(x=>{const a=x.split("|");return {n:a[0],c:a[1]};})}));
 const DS={lv:null,course:0,len:12};
@@ -1376,7 +1469,7 @@ async function dlgLoad(host,sit,ctx){
   host._again=()=>dlgLoad(host,sit,ctx);
   host.innerHTML=""; host.appendChild(el("div","sub","جاري تحضير الحوار ("+lv+" · "+sit+")..."));
   try{
-    const d=parseJSON((await ask(`Write a natural Korean role-play dialogue between two people. Setting: ${ctx}. CEFR level: ${lv} — ${DLG_LVD[lv]}. Exactly ${n} short lines alternating between the two roles, starting with role 0; vocabulary and grammar must stay strictly at this level. Return ONLY JSON: {"title_ar":"","roles":[{"ko":"role in Korean","ar":"role in Arabic"},{"ko":"","ar":""}],"lines":[{"who":0,"ko":"","ar":"Arabic translation"}],"words":[{"ko":"key word or expression","ar":"Arabic meaning"}]} Include 6 key words.`,{cache:false})).text);
+    const d=parseJSON((await ask(`Write a natural Korean role-play dialogue between two people. Setting: ${ctx}. CEFR level: ${lv} — ${DLG_LVD[lv]}.${LG.id==="ko"?" Use polite 해요체 mostly, 합니다체 only where the situation demands.":" Adapt local details (places, brands, services, customs) to a country where the language is spoken."} Exactly ${n} short lines alternating between the two roles, starting with role 0; vocabulary and grammar must stay strictly at this level. Return ONLY JSON: {"title_ar":"","roles":[{"ko":"role in Korean","ar":"role in Arabic"},{"ko":"","ar":""}],"lines":[{"who":0,"ko":"","ar":"Arabic translation"}],"words":[{"ko":"key word or expression","ar":"Arabic meaning"}]} Include 6 key words.`,{cache:false})).text);
     rpPlay(host,d,0);
   }catch(e){
     host.innerHTML="";host.appendChild(el("div","card","تعذّر تحضير الحوار، أعد المحاولة."));
@@ -1412,7 +1505,7 @@ function dlgUI(host){
   const gr=el("div","grid"); gr.id="dcrs";
   DC.forEach((c,i)=>{
     const lock=c.m>li, b=el("button","sc"+(i===DS.course?" on":"")+(lock?" lock":""));
-    b.appendChild(el("span","",lock?"🔒":c.e)); b.appendChild(document.createTextNode(c.n+(lock?" ("+LVS[c.m]+"+)":"")));
+    b.appendChild(el("span","",lock?"🔒":c.e)); b.appendChild(el("div","",c.n+(lock?" ("+LVS[c.m]+"+)":"")));
     b.onclick=()=>{if(lock)DS.lv=LVS[c.m];DS.course=i;dlgUI(host);};
     gr.appendChild(b);
   });
