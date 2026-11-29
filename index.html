@@ -161,6 +161,14 @@ nav button.on{color:var(--acc);font-weight:700}
 [dir=ltr] .opt,[dir=ltr] .gh,[dir=ltr] .gk{text-align:left}
 [dir=ltr] .row.me{justify-content:flex-end}[dir=ltr] .row.tutor{justify-content:flex-start}
 .ko{unicode-bidi:plaintext}
+ruby rt{font-size:.66em;opacity:.9;font-weight:500;letter-spacing:.2px}
+.bubble .ko{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#wpop{position:fixed;left:50%;transform:translateX(-50%);z-index:120;background:var(--card);color:inherit;padding:12px 14px;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.28);max-width:92vw;text-align:center}
+#abcw.sheet{position:fixed;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;z-index:110;border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.3);margin:0}
+.wi{margin:4px 0;font-size:15px}
+#abcw.hidden{display:none}
+.lrow{margin:8px 0}.lbar{display:flex;border-radius:999px;overflow:hidden;border:1px solid rgba(127,127,127,.35);margin-top:6px}
+.lseg{flex:1;padding:7px 0;border:0;background:transparent;color:inherit;font-size:11px;font-weight:700}.lseg.f{background:var(--c,#6c4ee6);color:#fff}
 body[data-tl="zh"] .ko,body[data-tl="zh"] .gh,body[data-tl="zh"] .gk{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",sans-serif}
 body[data-tl="ja"] .ko,body[data-tl="ja"] .gh,body[data-tl="ja"] .gk{font-family:"Hiragino Sans","Yu Gothic","Meiryo","Noto Sans JP","Noto Sans CJK JP",sans-serif}
 
@@ -244,7 +252,6 @@ body[data-tl="ja"] .ko,body[data-tl="ja"] .gh,body[data-tl="ja"] .gk{font-family
         <select id="level"><option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option></select>
         <label style="font-size:14px"><input type="checkbox" id="auto" checked> نطق تلقائي</label>
       </div>
-      <button class="btn ghost sm" id="gotoLang">🌐 تغيير اللغة</button>
       <button class="btn block" id="gotoSpeak">🎧 أريد التحدث مع الكوريين الآن</button>
       <button class="btn block" id="gotoDlg" style="background:linear-gradient(135deg,#34d399,#38bdf8);box-shadow:0 8px 20px rgba(56,189,248,.3)">🎭 حوارات بالأدوار (A1 – C2)</button>
       <button class="btn ghost block" id="gotoPlace">🎯 حدّد مستواي (6 أسئلة)</button>
@@ -317,6 +324,8 @@ body[data-tl="ja"] .ko,body[data-tl="ja"] .gh,body[data-tl="ja"] .gk{font-family
       <div id="gout"></div>
       <div class="sub">⚠️ الشرح مولَّد بالذكاء الاصطناعي وليس نصاً من الكتاب نفسه، فقارنه دائماً بكتابك ومدرّسك.</div>
     </section>
+    <section class="screen" id="s-prac"></section>
+    <section class="screen" id="s-abc"></section>
     <section class="screen" id="s-dict"></section>
     <section class="screen" id="s-speak"></section>
     <section class="screen" id="s-dlg"></section>
@@ -336,6 +345,8 @@ body[data-tl="ja"] .ko,body[data-tl="ja"] .gh,body[data-tl="ja"] .gk{font-family
     <button data-go="chat">💬<small>محادثة</small></button>
     <button data-go="review">🔁<small>المراجعة</small></button>
     <button data-go="gram">📖<small>قواعد</small></button>
+    <button data-go="prac">🏋️<small>تمارين</small></button>
+    <button data-go="abc">✍️<small>حروف</small></button>
     <button data-go="dict">📘<small>قاموس</small></button>
     <button data-go="ask">🤖<small>اسأل</small></button>
     <button data-go="hist">📜<small>سجلّي</small></button>
@@ -345,6 +356,8 @@ body[data-tl="ja"] .ko,body[data-tl="ja"] .gh,body[data-tl="ja"] .gk{font-family
 <div id="setBg" class="hidden"><div id="setBox">
   <h3>⚙️ الإعدادات</h3>
   <div id="who" class="note" style="margin:0 0 6px"></div>
+  <div id="setLangs"></div>
+  <div id="setExtra"></div>
   <label for="apiKey">مفتاح Groq API</label>
   <input id="apiKey" type="password" placeholder="gsk_..." autocomplete="off">
   <label for="apiModel">موديل النصوص</label>
@@ -355,7 +368,7 @@ body[data-tl="ja"] .ko,body[data-tl="ja"] .gh,body[data-tl="ja"] .gk{font-family
   <div class="note">المفتاح يُحفظ في متصفحك فقط ولا يُرسل إلا إلى api.groq.com. الموديلات تُختار تلقائياً من المتاحة على حسابك، وعند وصول موديل للحد اليومي ينتقل التطبيق تلقائياً لموديل آخر. اتركها فارغة إلا لو أردت موديلاً معيّناً. الميكروفون يحتاج Chrome ويستخدم هذا المفتاح للتعرّف على الصوت.</div>
   <div id="setMsg"></div>
   <div class="acts">
-    <button class="btn" id="setSave">حفظ</button>
+    <button class="btn" id="setSave">💾 حفظ إعدادات Groq</button>
     <button class="btn ghost" id="setModels">جلب الموديلات</button>
     <button class="btn ghost" id="setDel">حذف المفتاح</button>
     <button class="btn ghost" id="setOut">🚪 تسجيل الخروج</button>
@@ -421,6 +434,8 @@ function go(name,nav){
   if(name==="ask"&&!$("amsgs").childElementCount) askWelcome();
   if(name==="gram") renderGram();
   if(name==="dict") renderDict();
+  if(name==="abc") renderAbc();
+  if(name==="prac") renderPrac();
   if(name==="speak") renderSpeak();
   if(name==="dlg"&&!$("s-dlg").childElementCount) dlgUI($("s-dlg"));
   if(name==="lang") renderLang();
@@ -480,7 +495,7 @@ function addUser(text){
 }
 function addTutor(d){
   const r=el("div","row tutor"), b=el("div","bubble"); r.style.flexDirection="column"; r.style.alignItems="flex-end"; r.appendChild(tutorHead());
-  b.appendChild(el("div","ko",d.ko||""));
+  const kn=el("div","ko",d.ko||""); b.appendChild(kn); addPinyin(kn,d.ko||"");
   const sp=el("button","spk","🔊"); sp.title="استمع للنطق"; sp.onclick=(ev)=>{ev.stopPropagation();speak(d.ko||"");}; b.appendChild(sp);
   if(S.listen){b.classList.add("hide");b.onclick=()=>b.classList.remove("hide");}
   b.appendChild(el("div","ar",d.ar||""));
@@ -688,7 +703,7 @@ function renderHist(){
   h.appendChild(lc); h.appendChild(badgesCard());
 }
 
-async function saveProgress(){
+async function saveProgress(){try{prefsLv(LGID,S.level);}catch(e){}
   if(!docRef) return;
   try{ await docRef.set({xp:S.xp,streak:S.streak,lastDay:S.lastDay,todayKey:S.todayKey,todayMsgs:S.todayMsgs,userTurns:S.userTurns,level:S.level,auto:S.auto,mistakes:S.mistakes.slice(-300),quizzes:S.quizzes.slice(-30),sessions:S.sessions.slice(0,50),lessons:S.lessons.slice(0,60),notes:S.notes.slice(0,30),words:(S.words||[]).slice(0,300)}); }catch(e){}
 }
@@ -1260,6 +1275,240 @@ LANGS.zh={id:"zh",name:"中文",ar:"الصينية",flag:"🇨🇳",tutor:"شي�
  SEJ:{1:["是字句（我是…）","人称代词与疑问词","数字与量词","在・有（存在）","喜欢・想・要","形容词谓语句（很）"],2:["了（完成）","正在・在…呢","不・没（否定）","比较句（比・没有）","因为…所以…","能・会・可以"],3:["过（经历）","把字句","结果补语","方向补语","着（持续）","虽然…但是…"],4:["被字句","可能补语","是…的（强调）","如果…就…","连动句","越来越・越…越…"],5:["程度补语","兼语句","一边…一边…","不但…而且…","即使…也…","连…也／都…"],6:["成语与固定搭配","书面语连词","倒装与省略","文言虚词","补语综合","商务汉语表达"]},
  TOPICS:PTOP("🔤|البينيين|pinyin initials and finals;🔤|النغمات الأربع|the four tones and tone changes;🔤|الحروف الصينية|Chinese characters, strokes and radicals;🔤|الحروف الشائعة|HSK 1 characters;🔢|الأرقام|numbers and counting;🧩|ترتيب الجملة|basic word order;🧩|الفعل 是|the verb shi;🧩|الاستفهام بـ 吗|questions with ma and question words;🧩|الأداة 了|aspect particle le;🧩|الأداة 过|experiential aspect guo;🧩|وحدات العدّ|measure words;🧩|الظروف والنفي|adverbs and negation bu mei;🧩|الأفعال المساعدة|modal verbs hui neng keyi;🧩|الجملة بـ 把|ba construction;🧩|الجملة بـ 被|passive with bei;🧩|المقارنة|comparison with bi;🧩|الأدوات 的 地 得|structural particles de;🧩|المكملات|complements;🧩|الجمل الشرطية|conditionals and connectors;🗣️|العامية|colloquial speech and slang;👋|التحيات|greetings and introductions;⏰|الوقت والتواريخ|time, days and dates;🥢|الطعام|food and restaurant;🚄|المواصلات|trains and transport in China;✈️|السفر|travel;🏨|الفندق|hotel;🛍️|التسوّق|shopping and bargaining;💼|العمل|work and office;🏥|الصحة|health and hospital;🌦️|الطقس|weather and seasons;📞|الهاتف|phone calls and WeChat;❤️|المشاعر|emotions and feelings;🏮|الثقافة الصينية|Chinese culture, festivals and customs;🎬|الدراما والموسيقى|Chinese dramas and music vocabulary;📧|الرسائل الرسمية|formal emails and business Chinese;🙏|المجاملة|polite requests and thanks")};
 
+
+/* ===== اللغات والمستوى في الإعدادات ===== */
+const PK=()=>"bunny_prefs_"+ACCT;
+function prefsGet(){try{const p=JSON.parse(lsGet(PK())||"{}");p.on=p.on||{};p.lv=p.lv||{};return p;}catch(e){return {on:{},lv:{}};}}
+function prefsSave(p){lsSet(PK(),JSON.stringify(p));}
+function prefsLv(id,lv){const p=prefsGet();p.lv[id]=lv;p.on[id]=1;prefsSave(p);}
+let setAdd=false,setDraft=null;
+function saveLangs(quiet){
+  if(!setDraft)return; const d=setDraft, cur=prefsGet(); cur.on=d.on; cur.lv=d.lv; prefsSave(cur); setDraft=null;
+  const n=d.lv[LGID]; if(n&&LVS.includes(n)&&n!==S.level){S.level=n;$("level").value=n;gLv=Math.max(1,LVS.indexOf(n)+1);saveProgress();}
+  if(!quiet){toast("✅ تم حفظ اللغات والمستوى");renderSetLangs();}
+}
+function renderSetLangs(){
+  const box=$("setLangs"); box.innerHTML=""; const p=setDraft||(setDraft=prefsGet()); p.on[LGID]=1;
+  box.appendChild(el("label","","🌍 لغاتي ومستواي"));
+  const mine=Object.values(LANGS).filter(L=>p.on[L.id]);
+  mine.forEach(L=>{
+    const lv=p.lv[L.id]||(L.id===LGID?S.level:"A1");
+    const row=el("div","lrow"), top=el("div","word");
+    const t=el("button","chip2 on","✓ "+L.flag+" "+L.name+(L.id===LGID?" · الحالية":""));
+    t.onclick=()=>{ if(L.id===LGID)return; saveLangs(true); $("setBg").classList.add("hidden"); pickLang(L.id); };
+    top.appendChild(t);
+    if(L.id!==LGID){ const x=el("button","chip2","🗑️ إزالة"); x.onclick=()=>{p.on[L.id]=0; renderSetLangs();}; top.appendChild(x); }
+    row.appendChild(top);
+    const bar=el("div","lbar"); LVS.forEach((n,i)=>{ const sg=el("button","lseg"+(i<=LVS.indexOf(lv)?" f":""),n); sg.style.setProperty("--c",L.bg);
+      sg.onclick=()=>{ p.lv[L.id]=n; renderSetLangs(); }; bar.appendChild(sg); });
+    row.appendChild(bar); box.appendChild(row);
+  });
+  const acts=el("div","chips");
+  const ad=el("button","chip2",setAdd?"➖ إخفاء":"➕ إضافة لغة"); ad.onclick=()=>{setAdd=!setAdd;renderSetLangs();}; acts.appendChild(ad);
+  const ch=el("button","chip2","🌐 تغيير اللغة"); ch.onclick=()=>{$("setBg").classList.add("hidden");go("lang");}; acts.appendChild(ch);
+  box.appendChild(acts);
+  const st=prefsGet(), dirty=JSON.stringify([p.on,p.lv])!==JSON.stringify([Object.assign({},st.on,{[LGID]:1}),st.lv]);
+  const sv=el("button","btn block","💾 حفظ اللغات والمستوى"); sv.onclick=()=>saveLangs(); box.appendChild(sv);
+  if(dirty) box.appendChild(el("div","sub","⚠️ التغييرات لم تُحفظ بعد."));
+  if(setAdd){
+    const rest=Object.values(LANGS).filter(L=>!p.on[L.id]);
+    const g=el("div","chips"); rest.forEach(L=>{ const x=el("button","chip2",L.flag+" "+L.name); x.onclick=()=>{p.on[L.id]=1; p.lv[L.id]=p.lv[L.id]||"A1"; renderSetLangs();}; g.appendChild(x); });
+    box.appendChild(rest.length?g:el("div","sub","أضفت كل اللغات المتاحة."));
+  }
+}
+/* ===== بينيين فوق الجمل الصينية ===== */
+const PYC={};
+async function addPinyin(node,text){
+  if(LG.id!=="zh"||!ask||!text) return;
+  let t=PYC[text];
+  if(!t){ try{ t=parseJSON((await ask(`Give the pinyin with tone marks for this Chinese text: ${JSON.stringify(text)}. Return ONLY a JSON array of [chinese_segment, pinyin] pairs, in order, covering the whole text exactly; punctuation segments get an empty pinyin.`,{cache:false})).text);
+      if(!Array.isArray(t)||t.map(x=>x[0]).join("")!==text) return; PYC[text]=t; }catch(e){return;} }
+  node.innerHTML="";
+  t.forEach(([c,p])=>{ if(p){const r=document.createElement("ruby");r.appendChild(document.createTextNode(c));const rt=document.createElement("rt");rt.textContent=p;r.appendChild(rt);node.appendChild(r);} else node.appendChild(document.createTextNode(c)); });
+}
+/* ===== ضغطة طويلة على كلمة ===== */
+function wordAt(x,y){
+  let n,o;
+  if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y); if(!r)return ""; n=r.startContainer;o=r.startOffset;}
+  else if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y); if(!p)return ""; n=p.offsetNode;o=p.offset;} else return "";
+  if(!n||n.nodeType!==3) return ""; const t=n.textContent;
+  if(window.Intl&&Intl.Segmenter){ for(const g of new Intl.Segmenter(LG.tts,{granularity:"word"}).segment(t)){ if(o>=g.index&&o<=g.index+g.segment.length&&g.isWordLike) return g.segment; } return ""; }
+  const m=[...t.matchAll(/[^\s.,!?。，！？、]+/g)].find(m=>o>=m.index&&o<=m.index+m[0].length); return m?m[0]:"";
+}
+function wordPop(w,y){
+  let p=$("wpop"); if(p)p.remove(); p=el("div",""); p.id="wpop"; document.body.appendChild(p);
+  p.appendChild(el("div","gk",w)); const row=el("div","chips");
+  [["🐢","بطيء"],["🚶","متوسط"],["🐇","طبيعي"]].forEach(([ic,t],i)=>{const b=el("button","chip2",ic+" "+t);b.onclick=()=>speakAt(w,rateLv()[i]);row.appendChild(b);});
+  const d=el("button","chip2","📘 المعنى"); d.onclick=()=>{p.remove();dMode="look";go("dict");setTimeout(()=>{const q=$("dq");if(q){q.value=w;dictLookup(w);}},80);}; row.appendChild(d);
+  const c=el("button","chip2","✕"); c.onclick=()=>p.remove(); row.appendChild(c); p.appendChild(row);
+  p.style.top=Math.max(70,Math.min(y+24,innerHeight-190))+"px"; speakAt(w,rateLv()[1]);
+}
+let lpT=null,lpXY=null; const LPSEL="#msgs .ko,#amsgs .ko,#s-dlg .ko,#s-dlg .gk,#s-prac .ko";
+document.addEventListener("pointerdown",e=>{ const k=e.target.closest&&e.target.closest(LPSEL); if(!k)return; lpXY=[e.clientX,e.clientY]; clearTimeout(lpT);
+  lpT=setTimeout(()=>{const w=wordAt(lpXY[0],lpXY[1]); if(w)wordPop(w,lpXY[1]);},480); });
+["pointerup","pointercancel","pointermove"].forEach(ev=>document.addEventListener(ev,e=>{ if(ev==="pointermove"&&lpXY&&Math.hypot(e.clientX-lpXY[0],e.clientY-lpXY[1])<10)return; clearTimeout(lpT); }));
+document.addEventListener("contextmenu",e=>{ if(e.target.closest&&e.target.closest(LPSEL))e.preventDefault(); });
+/* ===== الحروف وطريقة كتابتها ===== */
+const ABC={
+ ko:[["الحروف الساكنة","ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ"],["الساكنة المشددة (المزدوجة)","ㄲㄸㅃㅆㅉ"],["حروف العلة","ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ"],["حروف العلة المركبة","ㅐㅒㅔㅖㅘㅙㅚㅝㅞㅟㅢ"]],
+ ja:[["هيراغانا","あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん"],["كاتاكانا","アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン"]],
+ zh:[["حروف أساسية للبداية","一二三十人大小中口日月水火木山你好我他"]],
+ ru:[["الأبجدية الروسية","АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"]],
+ es:[["الأبجدية الإسبانية","ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"]],
+ en:[["الأبجدية الإنجليزية","ABCDEFGHIJKLMNOPQRSTUVWXYZ"]],
+ ar:[["الأبجدية العربية","ابتثجحخدذرزسشصضطظعغفقكلمنهوي"]]};
+const HSTR={"ㄱ":["M25 28H72V78"],"ㄴ":["M28 22V72H76"],"ㄷ":["M72 25H28","M28 25V75H72"],"ㄹ":["M28 22H72V48","M72 48H28V76H74"],"ㅁ":["M28 25V75","M28 25H72V75","M28 75H72"],"ㅂ":["M30 20V78","M70 20V78","M30 46H70","M30 78H70"],"ㅅ":["M50 25Q45 55 25 78","M42 50Q60 62 76 78"],"ㅇ":["M50 22A28 28 0 1 1 49.9 22"],"ㅈ":["M26 25H74","M50 25Q45 55 25 78","M42 50Q60 62 76 78"],"ㅊ":["M44 14H56","M26 32H74","M50 32Q45 58 25 80","M42 55Q60 66 76 80"],"ㅋ":["M28 25H72V78","M28 50H72"],"ㅌ":["M72 22H28V78H72","M28 50H68"],"ㅍ":["M26 25H74","M38 25V75","M62 25V75","M26 76H74"],"ㅎ":["M44 14H56","M26 32H74","M50 44A18 18 0 1 1 49.9 44"],"ㅏ":["M42 15V85","M42 50H65"],"ㅑ":["M42 15V85","M42 38H65","M42 62H65"],"ㅓ":["M58 15V85","M58 50H35"],"ㅕ":["M58 15V85","M58 38H35","M58 62H35"],"ㅗ":["M50 30V55","M20 58H80"],"ㅛ":["M36 30V55","M64 30V55","M20 58H80"],"ㅜ":["M20 42H80","M50 42V70"],"ㅠ":["M20 42H80","M36 42V70","M64 42V70"],"ㅡ":["M18 50H82"],"ㅣ":["M50 15V85"]};
+const LSAY={"ko": {"ㄱ": "기역", "ㄴ": "니은", "ㄷ": "디귿", "ㄹ": "리을", "ㅁ": "미음", "ㅂ": "비읍", "ㅅ": "시옷", "ㅇ": "이응", "ㅈ": "지읒", "ㅊ": "치읓", "ㅋ": "키읔", "ㅌ": "티읕", "ㅍ": "피읖", "ㅎ": "히읗", "ㅏ": "아", "ㅑ": "야", "ㅓ": "어", "ㅕ": "여", "ㅗ": "오", "ㅛ": "요", "ㅜ": "우", "ㅠ": "유", "ㅡ": "으", "ㅣ": "이"}, "ru": {"А": "а", "Б": "бэ", "В": "вэ", "Г": "гэ", "Д": "дэ", "Е": "е", "Ё": "ё", "Ж": "жэ", "З": "зэ", "И": "и", "Й": "и краткое", "К": "ка", "Л": "эль", "М": "эм", "Н": "эн", "О": "о", "П": "пэ", "Р": "эр", "С": "эс", "Т": "тэ", "У": "у", "Ф": "эф", "Х": "ха", "Ц": "цэ", "Ч": "че", "Ш": "ша", "Щ": "ща", "Ъ": "твёрдый знак", "Ы": "ы", "Ь": "мягкий знак", "Э": "э", "Ю": "ю", "Я": "я"}, "ar": {"ا": "ألف", "ب": "باء", "ت": "تاء", "ث": "ثاء", "ج": "جيم", "ح": "حاء", "خ": "خاء", "د": "دال", "ذ": "ذال", "ر": "راء", "ز": "زاي", "س": "سين", "ش": "شين", "ص": "صاد", "ض": "ضاد", "ط": "طاء", "ظ": "ظاء", "ع": "عين", "غ": "غين", "ف": "فاء", "ق": "قاف", "ك": "كاف", "ل": "لام", "م": "ميم", "ن": "نون", "ه": "هاء", "و": "واو", "ي": "ياء"}, "es": {"A": "a", "B": "be", "C": "ce", "D": "de", "E": "e", "F": "efe", "G": "ge", "H": "hache", "I": "i", "J": "jota", "K": "ka", "L": "ele", "M": "eme", "N": "ene", "Ñ": "eñe", "O": "o", "P": "pe", "Q": "cu", "R": "erre", "S": "ese", "T": "te", "U": "u", "V": "uve", "W": "doble ve", "X": "equis", "Y": "ye", "Z": "zeta"}};
+function letterSay(ch,i){ const t=(LSAY[LG.id]&&LSAY[LG.id][ch])||ch; speakAt(t,rateLv()[i]); }
+function renderAbc(){
+  const b=$("s-abc"); b.innerHTML=""; b.appendChild(el("h3","","✍️ الحروف وطريقة كتابتها"));
+  b.appendChild(el("div","sub","اضغط أي حرف لترى كتابته جزءاً جزءاً أو كاملاً، ثم جرّب الكتابة بنفسك."));
+  (ABC[LG.id]||[]).forEach(([t,str])=>{ b.appendChild(H(t)); const g=el("div","chips"); [...str].forEach(ch=>{const x=el("button","chip2 gk",ch); x.onclick=()=>{openWriter(ch);letterSay(ch,1);}; g.appendChild(x);}); b.appendChild(g); });
+  const w=el("div","card sheet hidden"); w.id="abcw"; b.appendChild(w);
+}
+Object.assign(LSAY.ko,{"ㄲ":"쌍기역","ㄸ":"쌍디귿","ㅃ":"쌍비읍","ㅆ":"쌍시옷","ㅉ":"쌍지읒","ㅐ":"애","ㅒ":"얘","ㅔ":"에","ㅖ":"예","ㅘ":"와","ㅙ":"왜","ㅚ":"외","ㅝ":"워","ㅞ":"웨","ㅟ":"위","ㅢ":"의"});
+Object.assign(HSTR,{"ㄲ":["M16 30H42V72","M56 30H82V72"],"ㄸ":["M42 28H16","M16 28V72H42","M82 28H56","M56 28V72H82"],"ㅃ":["M20 20V76","M42 20V76","M20 46H42","M20 76H42","M58 20V76","M80 20V76","M58 46H80","M58 76H80"],"ㅆ":["M30 28Q27 52 14 72","M24 50Q38 58 48 72","M70 28Q67 52 54 72","M64 50Q78 58 88 72"],"ㅉ":["M14 28H46","M30 28Q27 52 14 72","M24 50Q38 58 46 72","M56 28H88","M72 28Q69 52 56 72","M66 50Q80 58 88 72"],
+"ㅐ":["M36 15V85","M36 50H52","M64 15V85"],"ㅒ":["M36 15V85","M36 38H52","M36 62H52","M64 15V85"],"ㅔ":["M48 15V85","M48 50H32","M68 15V85"],"ㅖ":["M48 15V85","M48 38H32","M48 62H32","M68 15V85"],"ㅘ":["M26 28V50","M10 52H50","M66 15V85","M66 50H85"],"ㅙ":["M20 28V50","M6 52H40","M54 15V85","M54 50H66","M80 15V85"],"ㅚ":["M30 28V50","M12 52H52","M72 15V85"],"ㅝ":["M12 40H50","M31 40V68","M72 15V85","M72 50H58"],"ㅞ":["M10 40H42","M26 40V68","M56 15V85","M56 50H44","M78 15V85"],"ㅟ":["M14 40H54","M34 40V68","M74 15V85"],"ㅢ":["M14 50H66","M78 15V85"]});
+const zip=(k,v)=>{const p=v.split("|");return Object.fromEntries([...k].map((c,i)=>[c,p[i]]));};
+const KOS=zip("ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㄲㄸㅃㅆㅉㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣㅐㅒㅔㅖㅘㅙㅚㅝㅞㅟㅢ","ك أو ج|ن|د أو ت|ر أو ل|م|ب|س|صامتة في البداية، نغ في النهاية|ج|تش|ك مفخمة|ت مفخمة|ف أو ب مفخمة|ه|ك مشددة|د مشددة|ب مشددة|س مشددة|ج مشددة|آ (a)|يا (ya)|أُ (eo)|يُ (yeo)|أو (o)|يو (yo)|و (u)|يو (yu)|ـُ (eu)|إي (i)|إي (ae)|ياي (yae)|إي (e)|يي (ye)|وا (wa)|واي (wae)|وي (oe)|وُ (wo)|وي (we)|وي (wi)|ـُي (ui)");
+const RUS=zip("АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ","ا (a)|ب (b)|ڤ (v)|غ أو ج (g)|د (d)|يي (ye)|يو (yo)|ج فرنسية (zh)|ز (z)|إي (i)|ي قصيرة (y)|ك (k)|ل (l)|م (m)|ن (n)|أو (o)|ب (p)|ر مكررة (r)|س (s)|ت (t)|و (u)|ف (f)|خ (kh)|تس (ts)|تش (ch)|ش (sh)|شش (shch)|علامة صلبة بلا صوت|ـِ غليظة (y)|علامة ليّنة بلا صوت|إ (e)|يو (yu)|يا (ya)");
+const LATEN=zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ","إيه|بي|سي|دي|إي|إف|جي|إيتش|آي|جيه|كيه|إل|إم|إن|أو|بي|كيو|آر|إس|تي|يو|في|دبليو|إكس|واي|زد");
+const LATES=zip("ABCDEFGHIJKLMNÑOPQRSTUVWXYZ","آ|بي|ثي|دي|إي|إفي|خي|آتشي (صامتة)|إي|خوتا|كا|إلي|إيمي|إيني|إنيي|أو|بي|كو|إري|إسي|تي|أو|أوفي|دوبلي بي|إكيس|ياي|ثيتا");
+const JAR="a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa wo n".split(" ");
+const ZHPY=zip("一二三十人大小中口日月水火木山你好我他","yī|èr|sān|shí|rén|dà|xiǎo|zhōng|kǒu|rì|yuè|shuǐ|huǒ|mù|shān|nǐ|hǎo|wǒ|tā");
+const ZHM=zip("一二三十人大小中口日月水火木山你好我他","واحد|اثنان|ثلاثة|عشرة|شخص|كبير|صغير|وسط (وكلمة الصين)|فم|شمس / يوم|قمر / شهر|ماء|نار|شجر / خشب|جبل|أنت|جيد|أنا|هو");
+const arForms=c=>"اذدرزو".includes(c)?c+"  (لا تتصل بما بعدها)":"منفصل: "+c+"   أول: "+c+"\u200D   وسط: \u200D"+c+"\u200D   آخر: \u200D"+c;
+function letterInfo(ch){
+  const id=LG.id,r=[];
+  if(id==="ko")r.push(["اسم الحرف",LSAY.ko[ch]],["صوته بالعربية",KOS[ch]]);
+  else if(id==="ja"){const i=(ABC.ja[0][1]+ABC.ja[1][1]).indexOf(ch);r.push(["النطق",JAR[i%46]],["النوع",i<46?"هيراغانا":"كاتاكانا"]);}
+  else if(id==="zh")r.push(["البينيين",ZHPY[ch]],["المعنى",ZHM[ch]]);
+  else if(id==="ru")r.push(["اسم الحرف",LSAY.ru[ch]],["صوته بالعربية",RUS[ch]]);
+  else if(id==="ar")r.push(["اسم الحرف",LSAY.ar[ch]],["أشكاله",arForms(ch)]);
+  else r.push(["اسم الحرف بالعربية",(id==="es"?LATES:LATEN)[ch]]);
+  return r.filter(x=>x[1]);
+}
+function openWriter(ch){
+  const w=$("abcw");w.innerHTML="";w.classList.remove("hidden");
+  {const cl=el("button","btn ghost sm","✕ إغلاق");cl.onclick=()=>w.classList.add("hidden");w.appendChild(cl);}
+  const st=HSTR[ch],NS="http://www.w3.org/2000/svg",mk=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e;};
+  const top=el("div","word");top.appendChild(el("div","gk",ch));w.appendChild(top);
+  const sr=el("div","chips");[["🐢","بطيء"],["🚶","متوسط"],["🐇","طبيعي"]].forEach(([ic,t],i)=>{const bb=el("button","chip2","🔊 "+ic+" "+t);bb.onclick=()=>letterSay(ch,i);sr.appendChild(bb);});w.appendChild(sr);
+  letterInfo(ch).forEach(([k,v])=>{const r=el("div","wi");r.appendChild(el("b","",k+": "));r.appendChild(document.createTextNode(v));w.appendChild(r);});
+  const svg=mk("svg",{viewBox:"0 0 100 100"});svg.style.cssText="width:220px;height:220px;display:block;margin:8px auto;background:rgba(127,127,127,.1);border-radius:16px";
+  let ps=[],len=1,dur=.9;
+  if(st){st.forEach(d=>svg.appendChild(mk("path",{d,fill:"none",stroke:"rgba(127,127,127,.28)","stroke-width":7,"stroke-linecap":"round","stroke-linejoin":"round"})));
+    ps=st.map(d=>{const p=mk("path",{d,fill:"none",stroke:"#6c4ee6","stroke-width":7,"stroke-linecap":"round","stroke-linejoin":"round",pathLength:1});svg.appendChild(p);return p;});}
+  else{const t=mk("text",{x:50,y:72,"text-anchor":"middle","font-size":68,fill:"rgba(127,127,127,.12)",stroke:"#6c4ee6","stroke-width":1.2});t.textContent=ch;svg.appendChild(t);ps=[t];len=500;dur=3;}
+  const hide=p=>{p.style.transition="none";p.style.strokeDasharray=len;p.style.strokeDashoffset=len;},draw=p=>{hide(p);p.getBoundingClientRect();p.style.transition="stroke-dashoffset "+dur+"s linear";p.style.strokeDashoffset=0;};
+  ps.forEach(hide);w.appendChild(svg);
+  const info=el("div","sub",st?"عدد الخطوط: "+st.length:"الكتابة جزءاً جزءاً متوفرة حالياً للهانغول، وهنا تشاهد الكتابة كاملة.");w.appendChild(info);
+  let k=0;const row=el("div","chips"),bs=el("button","chip2","👣 جزء جزء"),ba=el("button","chip2","✍️ كاملة مرة واحدة"),br=el("button","chip2","🔄 إعادة");
+  bs.onclick=()=>{if(!st){ps.forEach(draw);return;}if(k>=ps.length){ps.forEach(hide);k=0;}draw(ps[k]);k++;info.textContent="الخط "+k+" / "+ps.length;};
+  ba.onclick=()=>{ps.forEach(hide);k=0;ps.forEach((p,i)=>setTimeout(()=>draw(p),i*(dur*1000+150)));};br.onclick=()=>{ps.forEach(hide);k=0;};
+  [bs,ba,br].forEach(b=>row.appendChild(b));w.appendChild(row);
+  w.appendChild(H("🖍️ جرّب بنفسك"));
+  const cv=document.createElement("canvas");cv.width=520;cv.height=520;cv.style.cssText="width:260px;height:260px;display:block;margin:6px auto;border-radius:16px;border:2px dashed rgba(127,127,127,.4);touch-action:none;background:rgba(127,127,127,.05)";
+  const c=cv.getContext("2d");let guide=true;const strokes=[];let cur=null;
+  const sty=()=>{c.lineWidth=16;c.lineCap="round";c.lineJoin="round";c.strokeStyle="#6c4ee6";};
+  const paint=()=>{c.clearRect(0,0,520,520);if(guide){c.font="340px sans-serif";c.fillStyle="rgba(127,127,127,.25)";c.textAlign="center";c.textBaseline="middle";c.fillText(ch,260,280);}
+    sty();strokes.forEach(s=>{c.beginPath();s.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));if(s.length===1)c.lineTo(s[0][0]+.1,s[0][1]);c.stroke();});};
+  paint();let dn=false;const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*520/r.width,(e.clientY-r.top)*520/r.height];};
+  cv.onpointerdown=e=>{dn=true;cv.setPointerCapture(e.pointerId);cur=[pt(e)];strokes.push(cur);};
+  cv.onpointermove=e=>{if(!dn)return;const p=pt(e),q=cur[cur.length-1];cur.push(p);sty();c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(p[0],p[1]);c.stroke();};
+  cv.onpointerup=cv.onpointercancel=()=>{if(dn){dn=false;paint();}};
+  w.appendChild(cv);const r2=el("div","chips"),un=el("button","chip2","↩️ تراجع خطوة"),g1=el("button","chip2","👁️ إظهار/إخفاء الحرف"),g2=el("button","chip2","🧽 مسح الكل");
+  un.onclick=()=>{strokes.pop();paint();};g1.onclick=()=>{guide=!guide;paint();};g2.onclick=()=>{strokes.length=0;paint();};
+  r2.appendChild(un);r2.appendChild(g1);r2.appendChild(g2);w.appendChild(r2);
+}
+/* ===== نسخ احتياطي + تذكير + تمارين ===== */
+function toast(m){const t=el("div","",m);t.style.cssText="position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#6c4ee6;color:#fff;padding:10px 16px;border-radius:14px;z-index:130;max-width:90vw;box-shadow:0 6px 24px rgba(0,0,0,.3)";document.body.appendChild(t);setTimeout(()=>t.remove(),6000);}
+function exportBackup(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("bunny_")&&k!==KEYN)o[k]=localStorage.getItem(k);}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"bunny",v:1,data:o})],{type:"application/json"}));a.download="bunny-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();}
+function importBackup(f){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=="bunny"||!j.data)throw 0;Object.entries(j.data).forEach(([k,v])=>{if(k.startsWith("bunny_")&&k!==KEYN)localStorage.setItem(k,v);});toast("✅ تم الاستيراد، سيُعاد تحميل الصفحة");setTimeout(()=>location.reload(),1200);}catch(e){toast("⚠️ ملف غير صالح");}};r.readAsText(f);}
+const remGet=()=>prefsGet().rem||{on:false,time:"20:00"};
+function remSet(r){const p=prefsGet();p.rem=r;prefsSave(p);}
+function remCheck(){const r=remGet();if(!r.on||!ACCT)return;const d=new Date(),k=dayKey(),hm=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+  if(hm<r.time||lsGet("bunny_rem_"+ACCT)===k||S.lastDay===k)return;lsSet("bunny_rem_"+ACCT,k);const m="⏰ وقت تمرينك اليومي! سلسلتك: "+S.streak+" 🔥";
+  try{if(window.Notification&&Notification.permission==="granted")new Notification("Bunny Learn Language",{body:m});}catch(e){} toast(m);}
+setInterval(remCheck,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)remCheck();});
+function renderSetExtra(){
+  const b=$("setExtra");b.innerHTML="";b.appendChild(el("label","","💾 النسخ الاحتياطي"));const r=el("div","chips");
+  const e=el("button","chip2","📤 تصدير");e.onclick=exportBackup;const i=el("button","chip2","📥 استيراد");
+  const fi=document.createElement("input");fi.type="file";fi.accept=".json,application/json";fi.style.display="none";fi.onchange=()=>fi.files[0]&&importBackup(fi.files[0]);i.onclick=()=>fi.click();
+  r.appendChild(e);r.appendChild(i);b.appendChild(r);b.appendChild(fi);
+  b.appendChild(el("label","","⏰ تذكير التمرين اليومي"));const rem=remGet(),rr=el("div","chips");
+  const tg=el("button","chip2"+(rem.on?" on":""),rem.on?"مفعّل":"غير مفعّل");
+  const ti=document.createElement("input");ti.type="time";ti.value=rem.time;ti.style.cssText="padding:8px;border-radius:10px;border:1px solid rgba(127,127,127,.4);background:var(--card);color:inherit";
+  ti.onchange=()=>remSet({on:remGet().on,time:ti.value||"20:00"});
+  tg.onclick=async()=>{const c=remGet();c.on=!c.on;if(c.on&&window.Notification&&Notification.permission==="default"){try{await Notification.requestPermission();}catch(e){}}remSet(c);renderSetExtra();};
+  rr.appendChild(tg);rr.appendChild(ti);b.appendChild(rr);b.appendChild(el("div","sub","التذكير يعمل أثناء فتح التطبيق أو تشغيله في الخلفية."));
+}
+function badges(){const w=(S.words||[]).length;return [[S.streak>=3,"🔥 3 أيام متتالية"],[S.streak>=7,"🔥🔥 أسبوع متواصل"],[S.streak>=30,"🏆 شهر متواصل"],[w>=10,"📝 10 كلمات"],[w>=50,"📚 50 كلمة"],[w>=100,"🎓 100 كلمة"],[S.xp>=100,"⭐ 100 نقطة"],[S.xp>=500,"🌟 500 نقطة"],[S.xp>=1000,"👑 1000 نقطة"]].filter(x=>x[0]).map(x=>x[1]);}
+const nrm=t=>String(t).toLowerCase().replace(/[\s.,!?;:'"“”‘’«»。，！？、…\-—()（）]/g,"");
+function lcsMask(a,b){const n=a.length,m=b.length,d=Array.from({length:n+1},()=>new Array(m+1).fill(0));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=a[i]===b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+  const mk=new Array(n).fill(0);let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){mk[i]=1;i++;j++;}else if(d[i+1][j]>=d[i][j+1])i++;else j++;}return mk;}
+function cmpShow(target,said){
+  const a=[...nrm(target)],b=[...nrm(said)],mk=lcsMask(a,b),pct=a.length?Math.round(mk.reduce((x,y)=>x+y,0)/Math.max(a.length,b.length,1)*100):0;
+  const box=el("div","card");box.appendChild(el("div","",(pct>=85?"🌟 ":"📊 ")+pct+"%"));const line=el("div","gk");let k=0;
+  [...target].forEach(ch=>{const sp=document.createElement("span");sp.textContent=ch;if(nrm(ch)){if(!mk[k])sp.style.color="#e5484d";k++;}line.appendChild(sp);});
+  box.appendChild(line);box.appendChild(el("div","sub","✍️ "+said));return {box,pct};}
+const rndTopic=()=>DICT_TOPICS[Math.random()*DICT_TOPICS.length|0];
+async function pracSentence(){return parseJSON((await ask(`Write one natural Korean sentence (6 to 12 words) suitable for CEFR level ${S.level}, about the topic: ${rndTopic()}. Return ONLY JSON {"ko":"","ar":"Arabic translation"}`,{cache:false})).text);}
+const needAI=o=>{o.innerHTML="";o.appendChild(el("div","card","هذا التمرين يحتاج تفعيل الذكاء الاصطناعي بمفتاح Groq."));};
+const BOXD=[0,1,3,7,14];
+function pracCards(){
+  const o=$("pout");o.innerHTML="";S.words=S.words||[];const now=Date.now(),due=S.words.filter(w=>!w.due||w.due<=now);
+  if(!S.words.length){o.appendChild(el("div","card","احفظ كلمات من القاموس بالضغط على ☆ أولاً."));return;}
+  if(!due.length){o.appendChild(el("div","card","🎉 خلصت مراجعة اليوم! كلماتك المحفوظة: "+S.words.length));return;}
+  const w=due[0],c=el("div","card");c.appendChild(el("div","sub","متبقي: "+due.length));c.appendChild(el("div","gk ko",w.t));if(w.reading)c.appendChild(el("div","sub",w.reading));c.appendChild(speedRow(w.t));
+  const ans=el("div","ar hidden",w.ar||""),sh=el("button","btn ghost block","👁️ أظهر المعنى");sh.onclick=()=>ans.classList.remove("hidden");
+  const mark=ok=>{w.box=ok?Math.min(4,(w.box||0)+1):0;w.due=Date.now()+(w.box?BOXD[w.box]*864e5:3e5);if(ok)S.xp+=1;touchDay();stats();saveProgress();pracCards();};
+  const row=el("div","chips"),y=el("button","chip2","✅ عرفتها"),n=el("button","chip2","❌ لسه");y.onclick=()=>mark(true);n.onclick=()=>mark(false);row.appendChild(y);row.appendChild(n);
+  c.appendChild(sh);c.appendChild(ans);c.appendChild(row);o.appendChild(c);setTimeout(()=>speakAt(w.t,rateLv()[1]),200);
+}
+async function pracPron(){
+  const o=$("pout");if(!ask)return needAI(o);o.innerHTML="";o.appendChild(el("div","sub","جاري تجهيز جملة..."));let s0;
+  try{s0=await pracSentence();}catch(e){o.innerHTML="";o.appendChild(el("div","card","تعذّر تجهيز الجملة، حاول مرة أخرى."));return;}
+  o.innerHTML="";const c=el("div","card");c.appendChild(el("div","gk ko",s0.ko));c.appendChild(el("div","ar",s0.ar||""));c.appendChild(speedRow(s0.ko));
+  const rb=el("button","btn block","🎤 سجّل نطقك"),res=el("div","");
+  rb.onclick=()=>{if(_wr){_wr.stop();rb.textContent="جاري التحليل...";return;}if(!canWhisper()){res.textContent="التسجيل يحتاج Chrome ومفتاح Groq.";return;}rb.textContent="⏹ إيقاف";
+    whisperStart(t=>{rb.textContent="🎤 سجّل مرة أخرى";res.innerHTML="";const r=cmpShow(s0.ko,t);res.appendChild(r.box);if(r.pct>=85){S.xp+=3;touchDay();stats();saveProgress();}},()=>{rb.textContent="🎤 سجّل نطقك";res.textContent="تعذّر التسجيل.";});};
+  const nx=el("button","btn ghost block","⏭ جملة أخرى");nx.onclick=pracPron;c.appendChild(rb);c.appendChild(res);c.appendChild(nx);o.appendChild(c);
+}
+async function pracDict(){
+  const o=$("pout");if(!ask)return needAI(o);o.innerHTML="";o.appendChild(el("div","sub","جاري تجهيز جملة..."));let s0;
+  try{s0=await pracSentence();}catch(e){o.innerHTML="";o.appendChild(el("div","card","تعذّر تجهيز الجملة، حاول مرة أخرى."));return;}
+  o.innerHTML="";const c=el("div","card");c.appendChild(el("div","sub","اسمع الجملة ثم اكتبها"));c.appendChild(speedRow(s0.ko));
+  const ta=document.createElement("textarea");ta.setAttribute("dir","auto");ta.rows=2;ta.style.cssText="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid rgba(127,127,127,.4);background:var(--card);color:inherit;font-size:16px";
+  const res=el("div",""),ck=el("button","btn block","✅ تحقّق"),nx=el("button","btn ghost block","⏭ جملة أخرى");nx.onclick=pracDict;
+  ck.onclick=()=>{res.innerHTML="";const r=cmpShow(s0.ko,ta.value);res.appendChild(r.box);res.appendChild(el("div","ar",s0.ar||""));if(r.pct>=85){S.xp+=3;touchDay();stats();saveProgress();}};
+  c.appendChild(ta);c.appendChild(ck);c.appendChild(res);c.appendChild(nx);o.appendChild(c);setTimeout(()=>speakAt(s0.ko,rateLv()[1]),300);
+}
+function pracLetters(){
+  const o=$("pout"),all=(ABC[LG.id]||[]).map(g=>[...g[1]]).flat();if(all.length<4)return;let n=0,ok=0;const total=10;
+  const q=()=>{o.innerHTML="";if(n>=total){o.appendChild(el("div","card","🏁 "+ok+" / "+total));const r=el("button","btn block","🔁 مرة أخرى");r.onclick=pracLetters;o.appendChild(r);S.xp+=ok;touchDay();stats();saveProgress();return;}
+    const ans=all[Math.random()*all.length|0],opts=[ans];while(opts.length<4){const x=all[Math.random()*all.length|0];if(!opts.includes(x))opts.push(x);}opts.sort(()=>Math.random()-.5);
+    const c=el("div","card");c.appendChild(el("div","sub",(n+1)+" / "+total+" — أي حرف سمعت؟"));const pl=el("button","btn block","🔊 استمع");pl.onclick=()=>letterSay(ans,1);c.appendChild(pl);
+    const g=el("div","chips");opts.forEach(x=>{const b=el("button","chip2 gk",x);b.onclick=()=>{if(x===ans)ok++;n++;[...g.children].forEach(y=>{if(y.textContent===ans||y===b){y.style.background=y.textContent===ans?"#2fb67c":"#e5484d";y.style.color="#fff";}y.onclick=null;});setTimeout(q,900);};g.appendChild(b);});
+    c.appendChild(g);o.appendChild(c);setTimeout(()=>letterSay(ans,1),200);};q();
+}
+async function pracStory(){
+  const o=$("pout");if(!ask)return needAI(o);o.innerHTML="";o.appendChild(el("div","sub","جاري كتابة القصة..."));let a;
+  try{a=parseJSON((await ask(`Write a very short Korean story of 5 short simple sentences for CEFR level ${S.level} about the topic: ${rndTopic()}. Return ONLY JSON {"title":"Korean title","title_ar":"Arabic title","s":[{"ko":"","ar":"Arabic translation"}]}`,{cache:false})).text);}
+  catch(e){o.innerHTML="";o.appendChild(el("div","card","تعذّر كتابة القصة، حاول مرة أخرى."));return;}
+  o.innerHTML="";const c=el("div","card");c.appendChild(el("div","gk",a.title||""));c.appendChild(el("div","sub",a.title_ar||""));
+  const all=el("button","btn block","▶ اسمع القصة كاملة");all.onclick=()=>{speechSynthesis.cancel();(a.s||[]).forEach(x=>{const u=new SpeechSynthesisUtterance(x.ko);u.lang=LG.tts;u.rate=rateLv()[1];speechSynthesis.speak(u);});};c.appendChild(all);
+  c.appendChild(el("div","sub","اضغط الجملة لإظهار ترجمتها، واضغط ضغطة طويلة على أي كلمة لسماعها."));
+  (a.s||[]).forEach(x=>{const r=el("div","ex"),k=el("div","gk ko",x.ko),t=el("div","ar hidden",x.ar||"");k.onclick=()=>t.classList.toggle("hidden");r.appendChild(k);r.appendChild(speedRow(x.ko));r.appendChild(t);c.appendChild(r);addPinyin(k,x.ko);});
+  const nx=el("button","btn ghost block","📖 قصة أخرى");nx.onclick=pracStory;c.appendChild(nx);o.appendChild(c);S.xp+=2;touchDay();stats();saveProgress();
+}
+function renderPrac(){
+  const b=$("s-prac");b.innerHTML="";b.appendChild(el("h3","","🏋️ التمارين"));
+  const g=el("div","chips");[["🃏","مراجعة كلماتي",pracCards],["🎤","تمرين النطق",pracPron],["✍️","إملاء بالسمع",pracDict],["🔤","اختبار الحروف",pracLetters],["📖","قصة قصيرة",pracStory]].forEach(([ic,t,f])=>{const x=el("button","chip2",ic+" "+t);x.onclick=f;g.appendChild(x);});
+  b.appendChild(g);const o=el("div","");o.id="pout";b.appendChild(o);b.appendChild(H("🏅 إنجازاتي"));
+  const bd=badges(),bw=el("div","chips");(bd.length?bd:["ابدأ التمرين لتحصل على أول إنجاز"]).forEach(t=>bw.appendChild(el("span","chip2",t)));b.appendChild(bw);
+}
 /* ===== القاموس ===== */
 const DICT_TOPICS=["الطعام","السفر","العمل","العائلة","الصحة","التسوّق","المشاعر","الأرقام","الوقت","البيت","الدراسة","الطقس","المواصلات","الهاتف","الأصدقاء","الهوايات"];
 let dMode="look",dKind="words",dN=15,dBusy=false;
@@ -1444,7 +1693,7 @@ function applyLang(){
   applyStatic();
   document.querySelector(".logo").textContent="🐰"; document.querySelector(".tt b").textContent="Bunny Learn Language"; document.querySelector(".tt small").textContent=LG.sub;
   swapAv(); document.body.dataset.tl=LG.id;
-  $("amsgs").innerHTML=""; AH.length=0; $("msgs").innerHTML=""; $("hints").classList.add("hidden"); $("gout").innerHTML=""; $("s-dlg").innerHTML=""; $("s-dict").innerHTML=""; DS.lv=null;
+  $("amsgs").innerHTML=""; AH.length=0; $("msgs").innerHTML=""; $("hints").classList.add("hidden"); $("gout").innerHTML=""; $("s-dlg").innerHTML=""; $("s-dict").innerHTML=""; $("s-abc").innerHTML=""; $("s-prac").innerHTML=""; DS.lv=null;
   syncTools(); renderHome();
 }
 let UID=null,LGID="ko";
@@ -1458,6 +1707,7 @@ async function loadProg(){
       S.mistakes=Array.isArray(d.mistakes)?d.mistakes:[];S.quizzes=Array.isArray(d.quizzes)?d.quizzes:[];S.sessions=Array.isArray(d.sessions)?d.sessions:[];S.lessons=Array.isArray(d.lessons)?d.lessons:[];S.notes=Array.isArray(d.notes)?d.notes:[];S.words=Array.isArray(d.words)?d.words:[];
       if(typeof d.auto==="boolean")S.auto=d.auto; if(d.level)S.level=({"مبتدئ":"A1","متوسط":"B1","متقدم":"C1"})[d.level]||d.level;}}catch(e){}
   }
+  {const _pp=prefsGet(); const _pl=_pp.lv[LGID]; if(_pl&&LVS.includes(_pl))S.level=_pl; _pp.on[LGID]=1; prefsSave(_pp);}
   $("level").value=S.level; $("auto").checked=S.auto;
 }
 async function pickLang(id){
@@ -1595,7 +1845,7 @@ async function loadModels(){
   }catch(e){$("setMsg").textContent="⚠️ "+(e&&e.message||e);}
 }
 function openSettings(){
-  $("who").textContent="👤 "+ACCT;
+  $("who").textContent="👤 "+ACCT; setDraft=null; setAdd=false; renderSetLangs(); renderSetExtra();
   $("apiKey").value=lsGet(KEYN);$("apiModel").value=lsGet(MODELN);$("apiVModel").value=lsGet(VMODELN);$("setMsg").textContent="";
   $("setBg").classList.remove("hidden");
 }
@@ -1607,9 +1857,11 @@ $("setOut").onclick=()=>{lsSet(SESS,"");location.reload();};
 $("setSave").onclick=()=>{
   const k=$("apiKey").value.trim();
   if(k&&!/^gsk_/.test(k)){$("setMsg").textContent="⚠️ مفتاح Groq لازم يبدأ بـ gsk_";return;}
+  const had=!!lsGet(KEYN);
   const ok=lsSet(KEYN,k)&&lsSet(MODELN,$("apiModel").value.trim())&&lsSet(VMODELN,$("apiVModel").value.trim());
-  $("setMsg").textContent=ok?"✅ تم الحفظ، جارٍ إعادة التحميل...":"⚠️ المتصفح لا يسمح بالحفظ هنا.";
-  if(ok)setTimeout(()=>location.reload(),500);
+  const reload=ok&&!had&&!!k;
+  $("setMsg").textContent=ok?(reload?"✅ تم الحفظ، جارٍ إعادة التحميل...":"✅ تم حفظ إعدادات Groq."):"⚠️ المتصفح لا يسمح بالحفظ هنا.";
+  if(reload)setTimeout(()=>location.reload(),500);
 };
 $("setDel").onclick=()=>{lsSet(KEYN,"");lsSet(MODELN,"");lsSet(VMODELN,"");$("apiKey").value="";$("apiModel").value="";$("apiVModel").value="";$("setMsg").textContent="تم حذف المفتاح.";setTimeout(()=>location.reload(),500);};
 /* ===== حسابات الدخول (تُحفظ على الجهاز، وتدخل تلقائياً) ===== */
@@ -1728,7 +1980,7 @@ async function init(){
   if(LGID===NAT) LGID=Object.keys(LANGS).find(k=>k!==NAT);
   LG=LANGS[LGID]; await setNative(NAT); await loadProg(); applyLang(); go("lang");
 }
-$("gotoLang").onclick=()=>go("lang");
+
 $("tsearch").oninput=renderTopics;
 
 
