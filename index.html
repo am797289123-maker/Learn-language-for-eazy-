@@ -1258,12 +1258,12 @@ async function loadDict(){
   if(db&&UID){try{const sn=await db.doc("data/users/"+UID+"/ui_"+NAT).get(); if(sn.exists) cache=(sn.data()||{}).d||{};}catch(e){}}
   try{const l=JSON.parse(localStorage.getItem("bunny_uic_"+NAT)||"{}"); Object.keys(l).forEach(k=>{if(!cache[k])cache[k]=l[k];});}catch(e){}
   Object.keys(cache).forEach(k=>{if(hasAr.test(cache[k])&&NAT!=="ar")delete cache[k];});
-  const need=uiKeys().filter(k=>!cache[k]&&!(NAT==="en"&&!hasAr.test(k)));
+  const need=uiKeys().filter(k=>!cache[k]&&!(NAT==="en"&&!hasAr.test(k))).sort((a,b)=>a.length-b.length);
   if(need.length&&rawAsk){
     LOADING=true; const ov=$("tr"); ov.classList.remove("hidden"); ov.textContent="⏳ …";
     await translateKeys(need,cache,p=>{ov.textContent="⏳ "+Math.round(p*100)+"%";},()=>saveLocal(cache));
     const left=need.filter(k=>!cache[k]); if(left.length&&!TR_STOP) await translateKeys(left,cache,null,()=>saveLocal(cache));
-    if(TR_STOP){const w=$("warn");w.textContent="⏳ تعذّرت ترجمة الواجهة كاملة (حد الاستخدام أو المفتاح). ستظهر بعض النصوص بالعربية وتُستكمل الترجمة تلقائياً عند فتح التطبيق لاحقاً.";w.classList.remove("hidden");}
+    if(TR_STOP){const w=$("warn");const o=RAW;RAW=true;w.textContent="⏳ Interface translation paused (usage limit or key). It will resume automatically next time you open the app. / تعذّرت ترجمة الواجهة كاملة، ستُستكمل تلقائياً لاحقاً.";RAW=o;w.classList.remove("hidden");}
     ov.classList.add("hidden"); LOADING=false; await saveDict(cache);
   }
   setDict(cache);
@@ -1382,7 +1382,7 @@ function makeApiAsk(){
       for(const b of imgs)content.push({type:"image_url",image_url:{url:await blobURL(b)}});
     }
     const userModel=lsGet(vis?VMODELN:MODELN);
-    const call=async model=>{
+    const call=async (model,tries=0)=>{
       let r;
       try{
         r=await fetch(GROQ+"/chat/completions",{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+lsGet(KEYN)},
@@ -1391,6 +1391,11 @@ function makeApiAsk(){
       let d=null; try{d=await r.json();}catch(e){}
       if(!r.ok){
         const msg=(d&&d.error&&d.error.message)||("HTTP "+r.status);
+        if(r.status===429&&tries<4){
+          const m=msg.match(/try again in\s+(?:(\d+)m)?\s*([\d.]+)s/i), ra=parseFloat(r.headers.get("retry-after"));
+          const sec=m?(parseInt(m[1]||0)*60+parseFloat(m[2])):(ra>0?ra:(/per minute|TPM|RPM/i.test(msg)?15:0));
+          if(sec>0&&sec<=65){ await new Promise(z=>setTimeout(z,(sec+0.7)*1000)); return call(model,tries+1); }
+        }
         const er=new Error(msg);
         er.code=r.status===429?"rate_limited":(r.status===401||r.status===403)?"invalid_key":(r.status===404||/does not exist|model_not_found|decommission/i.test(msg))?"model_missing":"api_error";
         throw er;
@@ -1553,7 +1558,7 @@ async function init(){
     };
     let limitUntil=0;
     const isLimit=e=>{const m=String((e&&e.message)||e||"");return (e&&e.code)==="rate_limited"||/usage limit|rate.?limit|quota/i.test(m);};
-    const showWarn=t=>{try{const w=$("warn");w.textContent=t;w.classList.remove("hidden");}catch(_){}};
+    const showWarn=t=>{try{const w=$("warn");const o=RAW;RAW=true;w.textContent=t;RAW=o;w.classList.remove("hidden");}catch(_){}};
     ask=async(p,o)=>{
       if(Date.now()<limitUntil){const e=new Error("usage limit");e.code="rate_limited";showWarn("⏳ وصلت للحد المسموح من الاستخدام (Groq أو Claude). انتظر قليلاً ثم جرّب من جديد.");throw e;}
       let last;
