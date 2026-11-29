@@ -194,7 +194,7 @@ nav button.on{color:var(--acc);font-weight:700}
     <span class="chip" id="stk">🔥 0</span>
     <button class="chip" id="gear" aria-label="الإعدادات" title="الإعدادات">⚙️</button>
   </div>
-  <div id="warn" class="hidden">الذكاء الاصطناعي غير مفعّل. اضغط ⚙️ وضع مفتاح Groq ليعمل التطبيق خارج Claude.</div>
+  <div id="warn" class="hidden">الذكاء الاصطناعي غير مفعّل. اضغط ⚙️ وضع مفتاح Groq ليعمل التطبيق.</div>
 
   <main>
     <section class="screen" id="s-lang"></section>
@@ -347,7 +347,7 @@ nav button.on{color:var(--acc);font-weight:700}
   <label for="apiVModel">موديل الصور (لتصوير صفحة الكتاب)</label>
   <input id="apiVModel" type="text" list="mList" placeholder="تلقائي (اتركه فارغاً)">
   <datalist id="mList"></datalist>
-  <div class="note">المفتاح يُحفظ في متصفحك فقط ولا يُرسل إلا إلى api.groq.com. يُستخدم خارج Claude، وداخل Claude يعمل التطبيق تلقائياً بدونه. الموديلات تُختار تلقائياً من المتاحة على حسابك، واتركها فارغة إلا لو أردت موديلاً معيّناً. الميكروفون خارج Claude يحتاج Chrome ويستخدم هذا المفتاح للتعرّف على الصوت.</div>
+  <div class="note">المفتاح يُحفظ في متصفحك فقط ولا يُرسل إلا إلى api.groq.com. الموديلات تُختار تلقائياً من المتاحة على حسابك، وعند وصول موديل للحد اليومي ينتقل التطبيق تلقائياً لموديل آخر. اتركها فارغة إلا لو أردت موديلاً معيّناً. الميكروفون يحتاج Chrome ويستخدم هذا المفتاح للتعرّف على الصوت.</div>
   <div id="setMsg"></div>
   <div class="acts">
     <button class="btn" id="setSave">حفظ</button>
@@ -577,7 +577,7 @@ Include 6 words.`,{cache:false})).text);
     go2.onclick=()=>startScenario({e:t.e,n:L.title_ar||t.n,ctx:t.c,...LG.prac(L.title_ko||t.n)});
     box.appendChild(go2);
     if(L.title_ar&&!S.lessons.includes(L.title_ar)){S.lessons.unshift(L.title_ar);S.lessons=S.lessons.slice(0,60);saveProgress();}
-  }catch(e){ box.appendChild(el("div","card",(e&&e.code==="rate_limited")?"وصل الحد المسموح لاستخدام Claude حالياً. انتظر حتى يتجدد ثم أعد المحاولة.":"تعذّر تحضير الدرس، حاول مرة أخرى.")); }
+  }catch(e){ box.appendChild(el("div","card",(e&&e.code==="rate_limited")?"وصل الحد المسموح للاستخدام حالياً. انتظر قليلاً ثم أعد المحاولة.":"تعذّر تحضير الدرس، حاول مرة أخرى.")); }
 }
 
 async function endAndQuiz(){
@@ -688,11 +688,7 @@ async function saveProgress(){
 }
 
 (async()=>{
-  try{ dict=await window.claude.use("dictation"); }catch(e){ dict=null; }
-  if(dict){
-    dict.onFinal(({text})=>{if(window.__rpLive)return;$("inp").value=($("inp").value+" "+text).trim();});
-    dict.onState(({state})=>{dictOn=state!=="idle"; $("mic").textContent=dictOn?"⏹":"🎤";});
-  }
+  dict=null;
 })();
 async function toggleMic(){
   if(!dict){
@@ -758,7 +754,7 @@ async function askSend(q){
   try{
     const d=parseJSON((await ask(askPrompt(q),{cache:false})).text);
     typing.remove(); askAnswer(d); AH.push({role:"assistant",text:d.answer_ar||""});
-  }catch(e){ typing.remove(); askSys((e&&e.code==="rate_limited")?"وصل الحد المسموح لاستخدام Claude حالياً، انتظر حتى يتجدد ثم أعد المحاولة.":"تعذّر الرد، حاول مرة أخرى."); }
+  }catch(e){ typing.remove(); askSys((e&&e.code==="rate_limited")?"وصل الحد المسموح للاستخدام حالياً، انتظر قليلاً ثم أعد المحاولة.":"تعذّر الرد، حاول مرة أخرى."); }
   finally{ askBusy=false; }
 }
 $("asend").onclick=()=>{const v=$("ainp").value.trim(); if(v){$("ainp").value=""; askSend(v);}};
@@ -1348,29 +1344,29 @@ function renderLang(){
   const so=el("div","card","➕ لغات أخرى قريباً"); so.style.opacity=".6"; b.appendChild(so);
 }
 
-/* ===== مفتاح Groq (للتشغيل خارج Claude) ===== */
+/* ===== مفتاح Groq ===== */
 const KEYN="bunny_groq_key",MODELN="bunny_groq_model",VMODELN="bunny_groq_vmodel";
 const DEF_MODEL="llama-3.3-70b-versatile",DEF_VMODEL="qwen/qwen3.8-27b";
 const GROQ="https://api.groq.com/openai/v1";
 const lsGet=k=>{try{return localStorage.getItem(k)||"";}catch(e){return "";}};
 const lsSet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k);return true;}catch(e){return false;}};
 const blobURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=()=>rej(new Error("read failed"));r.readAsDataURL(b);});
-const AUTON="bunny_groq_auto",AUTOV="bunny_groq_autov";
+let _mcache=null,_mcacheT=0;
 async function listModels(){
+  if(_mcache&&Date.now()-_mcacheT<600000)return _mcache;
   const r=await fetch(GROQ+"/models",{headers:{authorization:"Bearer "+lsGet(KEYN)}});
   const d=await r.json(); if(!r.ok){const e=new Error((d.error&&d.error.message)||("HTTP "+r.status));e.code=(r.status===401||r.status===403)?"invalid_key":"api_error";throw e;}
-  return (d.data||[]).map(m=>m.id).filter(id=>!/whisper|tts|guard|orpheus|embed|safeguard/i.test(id));
+  _mcache=(d.data||[]).map(m=>m.id).filter(id=>!/whisper|tts|guard|orpheus|embed|safeguard/i.test(id)); _mcacheT=Date.now();
+  return _mcache;
 }
-function chooseModel(ids,vision){
-  const prefs=vision?[/llama-4-maverick/,/llama-4-scout/,/qwen.*(vl|27b)/i,/vision|vl/i]:[/llama-3\.3-70b/,/llama-4-maverick/,/gpt-oss-120b/,/qwen/i,/kimi/,/llama-3\.1-8b/,/gpt-oss-20b/];
-  for(const re of prefs){const m=ids.find(i=>re.test(i));if(m)return m;}
-  return vision?"":ids[0];
-}
-async function autoPick(vision){
-  const ids=await listModels();
-  const m=chooseModel(ids,vision)||(vision?DEF_VMODEL:DEF_MODEL);
-  lsSet(vision?AUTOV:AUTON,m);
-  return m;
+async function candidateModels(vision,userModel){
+  let ids=[]; try{ids=await listModels();}catch(e){ if(e&&e.code==="invalid_key")throw e; }
+  const prefs=vision?[/llama-4-maverick/,/llama-4-scout/,/qwen.*(vl|27b)/i,/vision|vl/i]
+                    :[/llama-3\.3-70b/,/llama-4-maverick/,/gpt-oss-120b/,/qwen/i,/kimi/,/llama-4-scout/,/llama-3\.1-8b/,/gpt-oss-20b/];
+  const out=[]; if(userModel)out.push(userModel);
+  for(const re of prefs)ids.filter(i=>re.test(i)).forEach(i=>{if(!out.includes(i))out.push(i);});
+  if(!out.length)out.push(vision?DEF_VMODEL:DEF_MODEL);
+  return out.slice(0,5);
 }
 function makeApiAsk(){
   const f=async(prompt,opts)=>{
@@ -1386,18 +1382,18 @@ function makeApiAsk(){
       let r;
       try{
         r=await fetch(GROQ+"/chat/completions",{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+lsGet(KEYN)},
-          body:JSON.stringify({model,max_tokens:8000,temperature:0.6,messages:[{role:"user",content}]})});
+          body:JSON.stringify({model,max_tokens:6000,temperature:0.6,messages:[{role:"user",content}]})});
       }catch(e){const er=new Error("تعذّر الاتصال بالإنترنت أو تم حظر الطلب.");er.code="network";throw er;}
       let d=null; try{d=await r.json();}catch(e){}
       if(!r.ok){
         const msg=(d&&d.error&&d.error.message)||("HTTP "+r.status);
-        if(r.status===429&&tries<4){
+        if(r.status===429&&tries<2){
           const m=msg.match(/try again in\s+(?:(\d+)m)?\s*([\d.]+)s/i), ra=parseFloat(r.headers.get("retry-after"));
-          const sec=m?(parseInt(m[1]||0)*60+parseFloat(m[2])):(ra>0?ra:(/per minute|TPM|RPM/i.test(msg)?15:0));
-          if(sec>0&&sec<=65){ await new Promise(z=>setTimeout(z,(sec+0.7)*1000)); return call(model,tries+1); }
+          const sec=m?(parseInt(m[1]||0)*60+parseFloat(m[2])):(ra>0?ra:(/per minute|TPM|RPM/i.test(msg)?12:0));
+          if(sec>0&&sec<=20){ await new Promise(z=>setTimeout(z,(sec+0.7)*1000)); return call(model,tries+1); }
         }
         const er=new Error(msg);
-        er.code=r.status===429?"rate_limited":(r.status===401||r.status===403)?"invalid_key":(r.status===404||/does not exist|model_not_found|decommission/i.test(msg))?"model_missing":"api_error";
+        er.code=r.status===429?"rate_limited":(r.status===401||r.status===403)?"invalid_key":(r.status===404||/does not exist|model_not_found|decommission|not supported|no longer/i.test(msg))?"model_missing":"api_error";
         throw er;
       }
       const ch=d&&d.choices&&d.choices[0];
@@ -1405,18 +1401,18 @@ function makeApiAsk(){
       text=text.replace(/<think>[\s\S]*?<\/think>/g,"").trim();
       return {text,truncated:!!(ch&&ch.finish_reason==="length")};
     };
-    let model=userModel||lsGet(vis?AUTOV:AUTON)||await autoPick(vis);
-    try{return await call(model);}
-    catch(e){
-      if(e.code==="model_missing"&&!userModel){
-        lsSet(vis?AUTOV:AUTON,"");
-        const m2=await autoPick(vis);
-        if(m2&&m2!==model)return await call(m2);
+    const models=await candidateModels(vis,userModel);
+    let lastErr=null;
+    for(const m of models){
+      try{ return await call(m); }
+      catch(e){
+        lastErr=e;
+        if(e&&(e.code==="rate_limited"||e.code==="model_missing"||(e.code==="api_error"&&/model|context|too large|request/i.test(String(e.message)))))continue;
+        throw e;
       }
-      throw e;
     }
+    throw lastErr||new Error("api_error");
   };
-  f.limits=async()=>({images:true});
   return f;
 }
 /* ===== تسجيل الصوت عبر Whisper (لما التعرف المدمج غير متاح) ===== */
@@ -1548,8 +1544,8 @@ function localDb(){
   })};
 }
 async function init(){
-  try{ ask=await window.claude.use("sample"); }catch(e){ ask=null; }
-  if(!ask && lsGet(KEYN)){ ask=makeApiAsk(); }
+  ask=null;
+  if(lsGet(KEYN)){ ask=makeApiAsk(); }
   if(ask){
     rawAsk=ask; askRaw=ask; STRICTS="\n\nJSON rules: output strictly valid JSON only. Never use the double-quote character inside text values (use « » instead). No raw line breaks inside strings (use \\n).";
     const fix=p=>{
@@ -1560,12 +1556,12 @@ async function init(){
     const isLimit=e=>{const m=String((e&&e.message)||e||"");return (e&&e.code)==="rate_limited"||/usage limit|rate.?limit|quota/i.test(m);};
     const showWarn=t=>{try{const w=$("warn");const o=RAW;RAW=true;w.textContent=t;RAW=o;w.classList.remove("hidden");}catch(_){}};
     ask=async(p,o)=>{
-      if(Date.now()<limitUntil){const e=new Error("usage limit");e.code="rate_limited";showWarn("⏳ وصلت للحد المسموح من الاستخدام (Groq أو Claude). انتظر قليلاً ثم جرّب من جديد.");throw e;}
+      if(Date.now()<limitUntil){const e=new Error("usage limit");e.code="rate_limited";showWarn("⏳ وصلت للحد المسموح من الاستخدام (Groq). انتظر قليلاً ثم جرّب من جديد.");throw e;}
       let last;
       for(let i=0;i<2;i++){
         try{last=await rawAsk(fix(p)+STRICTS,o);}
         catch(err){
-          if(isLimit(err)){limitUntil=Date.now()+120000;showWarn("⏳ وصلت للحد المسموح من الاستخدام (Groq أو Claude). انتظر قليلاً ثم جرّب من جديد.");try{err.code="rate_limited";}catch(_){}}
+          if(isLimit(err)){limitUntil=Date.now()+45000;showWarn("⏳ وصلت للحد المسموح من الاستخدام (Groq). انتظر قليلاً ثم جرّب من جديد.");try{err.code="rate_limited";}catch(_){}}
           else if(err&&err.code==="invalid_key")showWarn("🔑 مفتاح Groq غير صحيح أو منتهي. افتح ⚙️ وصحّحه.");
           else showWarn("⚠️ خطأ من الذكاء الاصطناعي: "+((err&&err.code)||"")+" "+((err&&err.message)||err||""));
           throw err;
@@ -1576,9 +1572,8 @@ async function init(){
     };
   }
   if(!ask){ $("warn").classList.remove("hidden"); $("send").disabled=true; }
-  try{ const u=await window.claude.use("user"); UID=u?await u.id():null; db=await window.claude.use("db"); }catch(e){}
   await loginGate();
-  if(!(db&&UID)){ UID="u_"+ACCT.toLowerCase().replace(/[^a-z0-9_]/g,c=>"x"+c.charCodeAt(0).toString(16)); db=localDb(); }
+  UID="u_"+ACCT.toLowerCase().replace(/[^a-z0-9_]/g,c=>"x"+c.charCodeAt(0).toString(16)); db=localDb();
   try{
     const sn=await db.doc("data/users/"+UID+"/prefs").get(); if(sn.exists){const d=sn.data()||{}; if(LANGS[d.lang])LGID=d.lang; if(NATEN[d.nat])NAT=d.nat;}
   }catch(e){}
@@ -1693,8 +1688,6 @@ async function explainFromImage(file){
   gBusy=true;
   out.appendChild(el("div","sub","📷 جاري قراءة الصورة وتحضير الشرح... قد يستغرق حوالي دقيقة"));
   try{
-    let lim=null; try{lim=await askRaw.limits();}catch(e){}
-    if(lim&&!lim.images){out.innerHTML="";out.appendChild(el("div","card","قراءة الصور غير مفعّلة لهذه الصفحة. أعد فتح الرابط ووافق على صلاحية الصور ثم جرّب مرة أخرى."));return;}
     const {blob,thumb}=await prepImage(file);
     const g=parseJSON((await ask(gramImgPrompt(),{images:[blob],cache:false})).text);
     if(!g.error_ar){touchDay();S.xp+=3;stats();saveProgress();}
@@ -1708,9 +1701,7 @@ async function explainFromImage(file){
   }catch(e){
     out.innerHTML="";
     const c=e&&e.code;
-    out.appendChild(el("div","card",c==="not_granted"?"لازم توافق على استخدام الذكاء الاصطناعي بالصور."
-      :c==="images_unavailable"?"قراءة الصور غير مفعّلة، أعد فتح الرابط ووافق على الصلاحية الجديدة."
-      :c==="rate_limited"?"ضغط كبير حالياً، انتظر قليلاً وحاول مرة أخرى."
+    out.appendChild(el("div","card",c==="rate_limited"?"ضغط كبير حالياً، انتظر قليلاً وحاول مرة أخرى."
       :"تعذّر قراءة الصورة، صوّرها أوضح وأقرب (إضاءة جيدة، القاعدة في المنتصف) وحاول مرة أخرى."+(c?" ("+c+")":"")));
   }
   finally{gBusy=false;}
