@@ -1231,19 +1231,23 @@ function queueTr(s){
   (String(s).match(AR_RUN)||[]).forEach(p=>{p=p.trim(); if(nAr(p)>=3&&p.length<160&&!TRIED.has(p)&&!DICT[p]&&!(LG.id==="ar"&&NOK.has(p)))PEND.add(p);});
   if(PEND.size&&!PT) PT=setTimeout(flushPend,900);
 }
-async function translateKeys(keys,cache,prog){
-  const ch=[]; for(let i=0;i<keys.length;i+=25) ch.push(keys.slice(i,i+25)); let done=0;
+var TR_STOP=false;
+const isStopErr=e=>!!e&&(e.code==="rate_limited"||e.code==="invalid_key"||/usage limit|rate.?limit|quota/i.test(String(e.message||"")));
+async function translateKeys(keys,cache,prog,onChunk){
+  TR_STOP=false;
+  const ch=[]; for(let i=0;i<keys.length;i+=50) ch.push(keys.slice(i,i+50)); let done=0;
   const job=async c=>{ let todo=c;
-    for(let t=0;t<3&&todo.length;t++){ try{
+    for(let t=0;t<2&&todo.length&&!TR_STOP;t++){ try{
       const r=await rawAsk(`Translate these UI strings of a language-learning app into ${NATEN[NAT]}. They are mostly Arabic; translate every one fully (never leave Arabic words). Keep emojis, punctuation, numbers and any Latin or Korean text unchanged. Return ONLY a JSON array of strings, same order and same length: ${JSON.stringify(todo)}`+STRICTS);
       const a=parseJSON(r.text);
       if(Array.isArray(a)&&a.length===todo.length){ const rest=[]; todo.forEach((k,j)=>{const v=String(a[j]==null?"":a[j]); if(v&&v!==k&&!nAr(v))cache[k]=v; else rest.push(k);}); todo=rest; }
-    }catch(e){} }
-    done++; if(prog)prog(done/ch.length); };
-  for(let i=0;i<ch.length;i+=4) await Promise.all(ch.slice(i,i+4).map(job));
+    }catch(e){ if(isStopErr(e)){TR_STOP=true;break;} } }
+    done++; if(prog)prog(done/ch.length); if(onChunk)onChunk(); };
+  for(let i=0;i<ch.length&&!TR_STOP;i+=3) await Promise.all(ch.slice(i,i+3).map(job));
 }
 function setDict(cache){ DICT=cache; const ks=Object.keys(cache); DK=ks.filter(k=>hasAr.test(k)).sort((a,b)=>b.length-a.length); DL={}; ks.filter(k=>!hasAr.test(k)).forEach(k=>{DL[k]=cache[k];}); }
-async function saveDict(cache){ if(db&&UID){try{await db.doc("data/users/"+UID+"/ui_"+NAT).set({d:cache});}catch(e){}} }
+const saveLocal=c=>{try{localStorage.setItem("bunny_uic_"+NAT,JSON.stringify(c));}catch(e){}};
+async function saveDict(cache){ saveLocal(cache); if(db&&UID){try{await db.doc("data/users/"+UID+"/ui_"+NAT).set({d:cache});}catch(e){}} }
 async function flushPend(){
   PT=0; const need=[...PEND]; PEND=new Set(); need.forEach(k=>TRIED.add(k));
   const cache={...DICT}, n0=Object.keys(cache).length; await translateKeys(need,cache);
@@ -1252,12 +1256,14 @@ async function flushPend(){
 async function loadDict(){
   let cache={};
   if(db&&UID){try{const sn=await db.doc("data/users/"+UID+"/ui_"+NAT).get(); if(sn.exists) cache=(sn.data()||{}).d||{};}catch(e){}}
+  try{const l=JSON.parse(localStorage.getItem("bunny_uic_"+NAT)||"{}"); Object.keys(l).forEach(k=>{if(!cache[k])cache[k]=l[k];});}catch(e){}
   Object.keys(cache).forEach(k=>{if(hasAr.test(cache[k])&&NAT!=="ar")delete cache[k];});
   const need=uiKeys().filter(k=>!cache[k]&&!(NAT==="en"&&!hasAr.test(k)));
   if(need.length&&rawAsk){
     LOADING=true; const ov=$("tr"); ov.classList.remove("hidden"); ov.textContent="⏳ …";
-    await translateKeys(need,cache,p=>{ov.textContent="⏳ "+Math.round(p*100)+"%";});
-    const left=need.filter(k=>!cache[k]); if(left.length) await translateKeys(left,cache);
+    await translateKeys(need,cache,p=>{ov.textContent="⏳ "+Math.round(p*100)+"%";},()=>saveLocal(cache));
+    const left=need.filter(k=>!cache[k]); if(left.length&&!TR_STOP) await translateKeys(left,cache,null,()=>saveLocal(cache));
+    if(TR_STOP){const w=$("warn");w.textContent="⏳ تعذّرت ترجمة الواجهة كاملة (حد الاستخدام أو المفتاح). ستظهر بعض النصوص بالعربية وتُستكمل الترجمة تلقائياً عند فتح التطبيق لاحقاً.";w.classList.remove("hidden");}
     ov.classList.add("hidden"); LOADING=false; await saveDict(cache);
   }
   setDict(cache);
