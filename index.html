@@ -161,6 +161,8 @@ nav button.on{color:var(--acc);font-weight:700}
 [dir=ltr] .opt,[dir=ltr] .gh,[dir=ltr] .gk{text-align:left}
 [dir=ltr] .row.me{justify-content:flex-end}[dir=ltr] .row.tutor{justify-content:flex-start}
 .ko{unicode-bidi:plaintext}
+body[data-tl="zh"] .ko,body[data-tl="zh"] .gh,body[data-tl="zh"] .gk{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",sans-serif}
+body[data-tl="ja"] .ko,body[data-tl="ja"] .gh,body[data-tl="ja"] .gk{font-family:"Hiragino Sans","Yu Gothic","Meiryo","Noto Sans JP","Noto Sans CJK JP",sans-serif}
 
 #gear{border:0;cursor:pointer;font-size:18px;line-height:1;padding:6px 9px}
 #setBg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -247,6 +249,7 @@ nav button.on{color:var(--acc);font-weight:700}
       <button class="btn block" id="gotoDlg" style="background:linear-gradient(135deg,#34d399,#38bdf8);box-shadow:0 8px 20px rgba(56,189,248,.3)">🎭 حوارات بالأدوار (A1 – C2)</button>
       <button class="btn ghost block" id="gotoPlace">🎯 حدّد مستواي (6 أسئلة)</button>
       <div class="card" id="gday"></div>
+      <button class="btn ghost block" id="gotoDict">📘 القاموس: ابحث عن كلمات وجمل أو ولّدها</button>
       <button class="btn block" id="gotoGram">📖 شرح قواعد كتب سيجونغ</button>
       <h4 style="margin:4px 2px">ابدأ محادثة في موقف</h4>
       <div class="grid" id="scs"></div>
@@ -314,6 +317,7 @@ nav button.on{color:var(--acc);font-weight:700}
       <div id="gout"></div>
       <div class="sub">⚠️ الشرح مولَّد بالذكاء الاصطناعي وليس نصاً من الكتاب نفسه، فقارنه دائماً بكتابك ومدرّسك.</div>
     </section>
+    <section class="screen" id="s-dict"></section>
     <section class="screen" id="s-speak"></section>
     <section class="screen" id="s-dlg"></section>
     <section class="screen" id="s-quiz"></section>
@@ -332,6 +336,7 @@ nav button.on{color:var(--acc);font-weight:700}
     <button data-go="chat">💬<small>محادثة</small></button>
     <button data-go="review">🔁<small>المراجعة</small></button>
     <button data-go="gram">📖<small>قواعد</small></button>
+    <button data-go="dict">📘<small>قاموس</small></button>
     <button data-go="ask">🤖<small>اسأل</small></button>
     <button data-go="hist">📜<small>سجلّي</small></button>
   </nav>
@@ -389,7 +394,7 @@ const SRS=[1,3,7,14,30,60], DAY=864e5;
 const LVS=["A1","A2","B1","B2","C1","C2"];
 const normLv=v=>LVS.includes(v)?v:({"مبتدئ":"A1","متوسط":"B1","متقدم":"C1"}[v]||"A1");
 const S={xp:0,streak:0,lastDay:"",todayKey:"",todayMsgs:0,userTurns:0,level:"A1",scen:SC[0],cur:{turns:0,fixes:0,quiz:null,d:""},
-  msgs:[],busy:false,mistakes:[],quizzes:[],sessions:[],lessons:[],notes:[],listen:false,rate:0.85,mood:"ok",auto:true};
+  msgs:[],busy:false,mistakes:[],quizzes:[],sessions:[],lessons:[],notes:[],words:[],listen:false,rate:0.85,mood:"ok",auto:true};
 const $=id=>document.getElementById(id);
 let askRaw=null, ask=null, db=null, docRef=null, dict=null, dictOn=false, talking=false;
 
@@ -415,6 +420,7 @@ function go(name,nav){
   if(name==="hist") renderHist();
   if(name==="ask"&&!$("amsgs").childElementCount) askWelcome();
   if(name==="gram") renderGram();
+  if(name==="dict") renderDict();
   if(name==="speak") renderSpeak();
   if(name==="dlg"&&!$("s-dlg").childElementCount) dlgUI($("s-dlg"));
   if(name==="lang") renderLang();
@@ -684,7 +690,7 @@ function renderHist(){
 
 async function saveProgress(){
   if(!docRef) return;
-  try{ await docRef.set({xp:S.xp,streak:S.streak,lastDay:S.lastDay,todayKey:S.todayKey,todayMsgs:S.todayMsgs,userTurns:S.userTurns,level:S.level,auto:S.auto,mistakes:S.mistakes.slice(-300),quizzes:S.quizzes.slice(-30),sessions:S.sessions.slice(0,50),lessons:S.lessons.slice(0,60),notes:S.notes.slice(0,30)}); }catch(e){}
+  try{ await docRef.set({xp:S.xp,streak:S.streak,lastDay:S.lastDay,todayKey:S.todayKey,todayMsgs:S.todayMsgs,userTurns:S.userTurns,level:S.level,auto:S.auto,mistakes:S.mistakes.slice(-300),quizzes:S.quizzes.slice(-30),sessions:S.sessions.slice(0,50),lessons:S.lessons.slice(0,60),notes:S.notes.slice(0,30),words:(S.words||[]).slice(0,300)}); }catch(e){}
 }
 
 (async()=>{
@@ -968,6 +974,7 @@ $("ginp").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();
 $("gabtn").onclick=analyzeText;
 document.querySelectorAll("#gseg button").forEach(b=>b.onclick=()=>setGMode(b.dataset.m));
 $("gotoGram").onclick=()=>go("gram");
+$("gotoDict").onclick=()=>go("dict");
 /* ===== تحدّث + سكربتات ===== */
 let PH=[["🆘 عندما لا تفهم",[["잠시만요.","لحظة من فضلك."],["다시 한 번 말씀해 주세요.","قلها مرة أخرى من فضلك."],["천천히 말씀해 주세요.","تكلّم ببطء من فضلك."],["잘 못 알아들었어요.","لم أفهم جيداً."],["무슨 뜻이에요?","ماذا يعني هذا؟"],["이해가 안 돼요.","لا أفهم."],["이해했어요.","فهمت."],["쉬운 말로 설명해 주세요.","اشرح بكلمات أسهل."],["이거 한국어로 뭐예요?","ما هذا بالكورية؟"],["써 주실 수 있어요?","هل يمكنك كتابتها؟"],["제 발음이 맞아요?","هل نطقي صحيح؟"],["제가 틀리면 고쳐 주세요.","صحّح لي إذا أخطأت."]]],
 ["👋 عرّف بنفسك",[["안녕하세요. 만나서 반가워요.","مرحباً، سررت بلقائك."],["저는 ○○예요.","أنا ○○ (اسمك)."],["저는 이집트 사람이에요.","أنا من مصر (غيّر البلد)."],["한국어를 배우고 있어요.","أنا أتعلم الكورية."],["한국어를 잘 못해요.","لا أجيد الكورية جيداً."],["한국 문화를 좋아해요.","أحب الثقافة الكورية."],["같이 한국어를 연습해도 돼요?","هل نتمرّن على الكورية معاً؟"]]],
@@ -1200,6 +1207,137 @@ LANGS.ar={id:"ar",name:"العربية",ar:"العربية",flag:"🇸🇦",tuto
  SC:ARSC,PH:LANGS.es.PH.map(([t,l],gi)=>[t,l.map((_,i)=>[ARP[gi][i],ENP[gi][i]])]),
  SEJ:{1:["Definite article ال","Nominal sentence","Personal pronouns","Present tense verbs","Masculine and feminine"],2:["Past tense verbs","Idafa (possessive)","Adjective agreement","Dual and plural","Negation with لا and ليس"],3:["Future with سـ and سوف","Prepositions and pronoun suffixes","Verb forms I-X","Relative pronouns","Imperative"],4:["Kana and its sisters","Inna and its sisters","Subjunctive and jussive moods","Passive voice","Comparative and superlative"],5:["Conditional sentences","Question particles","Numbers and counted nouns","Hal clauses","Cognate accusative"],6:["Diptotes","Verbal nouns (masdar)","Participles","Rhetorical structures","Classical connectors"]},
  TOPICS:PTOP("🔤|Arabic alphabet|Arabic letters, connecting forms and pronunciation;🔤|Short vowels|harakat and tanwin;🔤|Sun and moon letters|definite article assimilation;🧩|Nominal sentence|mubtada and khabar;🧩|Verbal sentence|verb subject object order;🧩|Present tense verbs|present tense conjugation;🧩|Past tense verbs|past tense conjugation;🧩|Idafa|possessive construct;🧩|Adjective agreement|noun adjective agreement;🧩|Dual and plural|dual, sound and broken plurals;🧩|Negation|negation with لا ما لم لن ليس;🧩|Prepositions|prepositions and pronoun suffixes;🧩|Verb forms|verb forms I-X;🧩|Kana and sisters|kana and its sisters;🧩|Inna and sisters|inna and its sisters;🧩|Conditional|conditional sentences;👋|Greetings|greetings and introductions;🔢|Numbers|numbers and counting;⏰|Time and dates|time days and months;🍽️|Food|food and restaurant;✈️|Travel|travel and transport;💼|Work|work and office;🏥|Health|health;🛍️|Shopping|shopping;🗣️|Egyptian colloquial|Egyptian Arabic colloquial basics;🗣️|Fusha vs colloquial|Modern Standard vs dialects;🕌|Culture|Arab culture and customs;❤️|Emotions|emotions")};
+const JAP=[["ちょっと待ってください。","もう一度言ってください。","もっとゆっくり話してください。","よく聞き取れませんでした。","それはどういう意味ですか。","わかりません。","わかりました。","もっと簡単な言葉で説明してもらえますか。","これは日本語で何と言いますか。","書いてもらえますか。","発音は合っていますか。","間違えたら直してください。"],["はじめまして。よろしくお願いします。","私の名前は○○です。","エジプトから来ました。","日本語を勉強しています。","日本語は少し話せます。","日本の文化が大好きです。","一緒に練習しませんか。"],["はい、もちろん。","いいえ、結構です。","そうなんですか。","なるほど。","私もです。","よくわかりません。","ありがとうございます。","すみません。","手伝ってもらえますか。"]];
+const JAAR=[["لحظة من فضلك.","هل يمكنك إعادتها من فضلك؟","تكلّم ببطء أكثر من فضلك.","لم أسمع جيداً.","ماذا يعني هذا؟","لا أفهم.","فهمت.","هل تشرحها بكلمات أبسط؟","كيف تُقال هذه باليابانية؟","هل يمكنك كتابتها؟","هل أنطقها صحيحاً؟","صحّح لي إذا أخطأت."],["تشرفت بمعرفتك، أتمنى لنا تعاوناً طيباً.","اسمي ○○.","أنا من مصر (غيّر البلد).","أنا أتعلم اليابانية.","أتكلم القليل من اليابانية.","أحب الثقافة اليابانية كثيراً.","هل نتمرّن معاً؟"],["نعم، بالتأكيد.","لا، شكراً.","حقاً؟","آه، فهمت.","وأنا أيضاً.","لست متأكداً.","شكراً جزيلاً.","آسف / عفواً.","هل يمكنك مساعدتي؟"]];
+const JA_NOTE="\n\nJapanese writing rules (apply to every Japanese text you write): use natural Japanese script (kanji + hiragana + katakana). For levels A1-A2 write mostly in hiragana/katakana and use only very common simple kanji. Do not add romaji or furigana inside Japanese text fields. Use the polite です/ます style by default unless the situation or the user asks for casual speech. Keep every other instruction above (including JSON-only output) unchanged.";
+LANGS.ja={id:"ja",name:"日本語",ar:"اليابانية",flag:"🇯🇵",tutor:"يامادا",tutorEn:"Yamada",short:"山田",logo:"山",title:"山田 · 日本語スタジオ",sub:"تعلّم الياباني بكل جوانبه",en:"Japanese",book:"a standard Japanese course such as Genki and Minna no Nihongo (levels A1-C2)",tts:"ja-JP",dict:"ja",hello:"こんにちは",h1:"#1f2a44",h2:"#4a5d8a",hs:"#1f2a44",bg:"#e5484d",male:true,
+ map:MAPF("اليابانية","الناطقين باليابانية","يامادا","山田","〜ている  أو  〜から","الفرق بين は و が؟","متى أستخدم 〜たい؟","اشرح الهيراغانا والكاتاكانا خطوة بخطوة","ما الفرق بين الأسلوب المهذب والعادي؟"),
+ prac:n=>({ko:"こんにちは！今日は「"+n+"」について話しましょう。準備はいいですか。",ar:"مرحباً! هل نتحدث اليوم عن «"+n+"»؟ هل أنت مستعد؟"}),
+ SC:[{e:"👋",n:"تعارف",ctx:"introducing themselves",ko:"はじめまして。山田です。お名前は何ですか。",ar:"أهلاً بك! أنا يامادا. ما اسمك؟"},
+  {e:"🍽️",n:"مطعم",ctx:"ordering food at a restaurant",ko:"いらっしゃいませ。何名様ですか。",ar:"أهلاً بك! طاولة لكم شخص؟"},
+  {e:"✈️",n:"مطار",ctx:"passport control and customs at an airport",ko:"おはようございます。パスポートを見せてください。",ar:"صباح الخير. هل تُريني جواز سفرك من فضلك؟"},
+  {e:"💼",n:"العمل",ctx:"a morning chat with a coworker about the workday",ko:"おはようございます。今日のお仕事はどうですか。",ar:"صباح الخير! كيف يسير يوم عملك؟"},
+  {e:"🛍️",n:"تسوّق",ctx:"shopping for clothes in a store",ko:"いらっしゃいませ。何をお探しですか。",ar:"أهلاً! عمّ تبحث؟"},
+  {e:"☕",n:"صديق",ctx:"catching up with a close friend",ko:"久しぶり！元気だった？",ar:"مضى وقت طويل! كيف حالك؟"}],
+ PH:[["🆘 عندما لا تفهم",0],["👋 عرّف بنفسك",1],["💬 ردود سريعة",2]].map(([t,g])=>[t,JAP[g].map((x,i)=>[x,JAAR[g][i]])]),
+ SEJ:{1:["は・です（名詞文）","助詞 を・が・に・で","〜ます（動詞の丁寧形）","あります・います","〜たいです","い形容詞・な形容詞"],2:["〜ました（過去形）","〜ています（進行・状態）","〜てください","〜ないでください","〜から・ので（理由）","〜より・〜のほうが（比較）"],3:["普通形（辞書形・ない形）","〜たことがある","〜つもりです","〜と思います","〜ほうがいい","〜なければならない"],4:["受身形","使役形","条件形（〜たら・〜ば・〜と・〜なら）","〜ようにする・〜ようになる","〜そうです（様態・伝聞）","〜らしい・〜みたい"],5:["敬語（尊敬語・謙譲語）","使役受身形","〜ことになる・〜ことにする","〜わけだ・〜わけではない","〜ばかり・〜だけ","〜ながら・〜つつ"],6:["〜ざるを得ない","〜かねない","〜に違いない・〜はずだ","〜ものの・〜にもかかわらず","〜をはじめ・〜に関して","書き言葉の接続表現"]},
+ TOPICS:PTOP("🔤|الهيراغانا|hiragana characters and pronunciation;🔤|الكاتاكانا|katakana characters and loanwords;🔤|الكانجي الأساسية|basic kanji N5 with readings;🔤|النطق والنبرة|Japanese pitch accent and pronunciation;🔢|الأرقام والعدّ|numbers and counters;🧩|الأدوات は و が و を|particles wa ga wo;🧩|الأدوات に و で و へ|particles ni de e;🧩|الأفعال المهذبة ます|polite masu form verbs;🧩|صيغة الماضي|past tense;🧩|صيغة て|te-form and its uses;🧩|صيغة ない|negative forms;🧩|صيغة القاموس|dictionary form and plain style;🧩|الصفات い و な|i-adjectives and na-adjectives;🧩|الجمل الشرطية|conditional forms tara ba to nara;🧩|المبني للمجهول والسببي|passive and causative forms;🧩|الرغبة والنية|want to and intention forms;🧩|المقارنة والتفضيل|comparison and preference;🧩|الاحترام والتواضع|keigo honorific and humble speech;🗣️|العامية|casual speech and slang;👋|التحيات|greetings and introductions;⏰|الوقت والتواريخ|time, days and dates;🍜|الطعام|food and restaurant;🚆|المواصلات|trains and transport in Japan;✈️|السفر|travel;🏨|الفندق|hotel;🛍️|التسوّق|shopping;💼|العمل|work and office;🏥|الصحة|health and hospital;🌦️|الطقس والفصول|weather and seasons;📞|الهاتف|phone calls;❤️|المشاعر|emotions and feelings;🎌|الثقافة اليابانية|Japanese culture, festivals and etiquette;🎌|الأنمي والمانغا|anime and manga vocabulary;📧|الرسائل الرسمية|formal emails and business Japanese;🙏|المجاملة|polite requests and thanks")};
+const RUP=[["Подождите минутку, пожалуйста.","Повторите, пожалуйста.","Говорите, пожалуйста, медленнее.","Я не расслышал.","Что это значит?","Я не понимаю.","Теперь я понял.","Объясните, пожалуйста, проще.","Как это сказать по-русски?","Напишите, пожалуйста.","Я правильно произношу?","Поправьте меня, если я ошибаюсь."],["Здравствуйте, очень приятно.","Меня зовут ○○.","Я из Египта.","Я изучаю русский язык.","Я немного говорю по-русски.","Я люблю русскую культуру.","Давайте попрактикуемся вместе?"],["Да, конечно.","Нет, спасибо.","Правда?","Понятно.","Я тоже.","Я не уверен.","Спасибо.","Извините.","Помогите мне, пожалуйста."]];
+const RUAR=[["لحظة من فضلك.","هل يمكنك إعادتها من فضلك؟","تكلّم ببطء أكثر من فضلك.","لم أسمع جيداً.","ماذا يعني هذا؟","لا أفهم.","فهمت الآن.","هل تشرحها بكلمات أبسط؟","كيف تُقال هذه بالروسية؟","هل يمكنك كتابتها؟","هل أنطقها صحيحاً؟","صحّح لي إذا أخطأت."],["مرحباً، تشرفت بمعرفتك.","اسمي ○○.","أنا من مصر (غيّر البلد).","أنا أتعلم اللغة الروسية.","أتكلم القليل من الروسية.","أحب الثقافة الروسية.","هل نتمرّن معاً؟"],["نعم، بالتأكيد.","لا، شكراً.","حقاً؟","فهمت.","وأنا أيضاً.","لست متأكداً.","شكراً.","آسف / عفواً.","ساعدني من فضلك."]];
+const RU_NOTE="\n\nRussian writing rules (apply to every Russian text you write): write in standard Cyrillic without stress marks, use the polite formal вы form by default unless the situation or the user asks for informal ты, and keep sentences natural for the learner's level. Keep every other instruction above (including JSON-only output) unchanged.";
+LANGS.ru={id:"ru",name:"Русский",ar:"الروسية",flag:"🇷🇺",tutor:"ناتاشا",tutorEn:"Natasha",short:"Наташа",logo:"Н",title:"Наташа · Русская студия",sub:"تعلّم الروسي بكل جوانبه",en:"Russian",book:"a standard Russian course such as Poehali and Russian for Everyone (levels A1-C2)",tts:"ru-RU",dict:"ru",hello:"Здравствуйте",h1:"#c89b5a",h2:"#ecd199",hs:"#b88a45",bg:"#4a7bd0",male:false,
+ map:MAPF("الروسية","الناطقين بالروسية","ناتاشا","Наташа","родительный падеж  أو  вид глагола","الفرق بين الفعل التام وغير التام؟","متى أستخدم الحالة الجرّية؟","اشرح الأبجدية السيريلية خطوة بخطوة","ما الفرق بين ты وВы؟"),
+ prac:n=>({ko:"Здравствуйте! Сегодня поговорим на тему «"+n+"». Вы готовы?",ar:"مرحباً! هل نتحدث اليوم عن «"+n+"»؟ هل أنت مستعد؟"}),
+ SC:[{e:"👋",n:"تعارف",ctx:"introducing themselves",ko:"Здравствуйте! Меня зовут Наташа. Очень приятно. А как вас зовут?",ar:"مرحباً! اسمي ناتاشا. تشرفت بمعرفتك. ما اسمك؟"},
+  {e:"🍽️",n:"مطعم",ctx:"ordering food at a restaurant",ko:"Добро пожаловать! Столик на сколько человек?",ar:"أهلاً بك! طاولة لكم شخص؟"},
+  {e:"✈️",n:"مطار",ctx:"passport control and customs at an airport",ko:"Добрый день. Ваш паспорт, пожалуйста.",ar:"نهارك سعيد. جواز سفرك من فضلك."},
+  {e:"💼",n:"العمل",ctx:"a morning chat with a coworker about the workday",ko:"Доброе утро! Как проходит ваш рабочий день?",ar:"صباح الخير! كيف يسير يوم عملك؟"},
+  {e:"🛍️",n:"تسوّق",ctx:"shopping for clothes in a store",ko:"Добро пожаловать! Что вы ищете?",ar:"أهلاً! عمّ تبحث؟"},
+  {e:"☕",n:"صديق",ctx:"catching up with a close friend",ko:"Сколько лет, сколько зим! Как дела?",ar:"مضى وقت طويل! كيف حالك؟"}],
+ PH:[["🆘 عندما لا تفهم",0],["👋 عرّف بنفسك",1],["💬 ردود سريعة",2]].map(([t,g])=>[t,RUP[g].map((x,i)=>[x,RUAR[g][i]])]),
+ SEJ:{1:["Алфавит и произношение","Род существительных","Личные местоимения и глагол быть","Настоящее время (1 и 2 спряжение)","Именительный и винительный падеж","Вопросительные слова"],2:["Предложный падеж","Прошедшее время","Притяжательные местоимения","Прилагательные и согласование","Родительный падеж","Числительные и счёт"],3:["Дательный падеж","Творительный падеж","Будущее время","Глаголы движения","Совершенный и несовершенный вид","Повелительное наклонение"],4:["Множественное число и исключения","Сравнительная степень","Условное наклонение (бы)","Союзы что, чтобы, потому что","Возвратные глаголы","Приставочные глаголы движения"],5:["Причастия","Деепричастия","Относительное местоимение который","Страдательный залог","Падежи после предлогов","Косвенная речь"],6:["Сложные предложения и союзы","Книжный и разговорный стиль","Отглагольные существительные","Частицы и модальные слова","Фразеологизмы и идиомы","Деловой русский"]},
+ TOPICS:PTOP("🔤|الأبجدية السيريلية|Cyrillic alphabet and reading rules;🔤|النطق والنبر|Russian pronunciation, stress and vowel reduction;🔤|الصوامت الصلبة واللينة|hard and soft consonants and signs;🔢|الأرقام|numbers and counting;🧩|الجنس النحوي|noun gender;🧩|الحالات الست|the six cases overview;🧩|حالة الفاعل والمفعول|nominative and accusative cases;🧩|الحالة الجرّية|prepositional case;🧩|حالة الإضافة|genitive case;🧩|حالة الإعطاء|dative case;🧩|الحالة الأداتية|instrumental case;🧩|تصريف الأفعال|verb conjugation present tense;🧩|الماضي والمستقبل|past and future tenses;🧩|الفعل التام وغير التام|perfective and imperfective aspect;🧩|أفعال الحركة|verbs of motion;🧩|الصفات والتوافق|adjective agreement;🧩|الضمائر|pronouns and possessives;🧩|الأمر|imperative mood;🧩|الشرط وأداة бы|conditional with бы;🧩|المقارنة|comparatives and superlatives;🧩|الأفعال الانعكاسية|reflexive verbs;🧩|حروف الجر|prepositions;🗣️|العامية|colloquial speech and slang;👋|التحيات|greetings and introductions;⏰|الوقت والتواريخ|time, days and dates;🍽️|الطعام|food and restaurant;🚇|المواصلات|metro and transport;✈️|السفر|travel;🏨|الفندق|hotel;🛍️|التسوّق|shopping;💼|العمل|work and office;🏥|الصحة|health and hospital;❄️|الطقس والفصول|weather and seasons;📞|الهاتف|phone calls;🎭|الثقافة الروسية|Russian culture, literature and traditions;📧|الرسائل الرسمية|formal emails and business Russian;🙏|المجاملة|polite requests and thanks")};
+const ZHP=[["请稍等。","请再说一遍。","请说慢一点。","我没听清楚。","这是什么意思？","我不明白。","我明白了。","请用简单一点的话解释。","这个用中文怎么说？","请写下来。","我的发音对吗？","我说错了请纠正我。"],["你好，很高兴认识你。","我叫○○。","我来自埃及。","我在学中文。","我会说一点儿中文。","我很喜欢中国文化。","我们一起练习好吗？"],["好的，当然。","不用了，谢谢。","真的吗？","原来如此。","我也是。","我不太确定。","谢谢。","对不起。","请帮帮我。"]];
+const ZHAR=[["لحظة من فضلك.","هل يمكنك إعادتها من فضلك؟","تكلّم ببطء أكثر من فضلك.","لم أسمع جيداً.","ماذا يعني هذا؟","لا أفهم.","فهمت الآن.","هل تشرحها بكلمات أبسط؟","كيف تُقال هذه بالصينية؟","هل يمكنك كتابتها؟","هل أنطقها صحيحاً؟","صحّح لي إذا أخطأت."],["مرحباً، سعيد بمعرفتك.","اسمي ○○.","أنا من مصر (غيّر البلد).","أنا أتعلم الصينية.","أتكلم القليل من الصينية.","أحب الثقافة الصينية كثيراً.","هل نتمرّن معاً؟"],["نعم، بالتأكيد.","لا، شكراً.","حقاً؟","آه، هكذا إذن.","وأنا أيضاً.","لست متأكداً.","شكراً.","آسف / عفواً.","ساعدني من فضلك."]];
+const ZH_NOTE="\n\nChinese writing rules (apply to every Chinese text you write): write Mandarin in Simplified Chinese characters. Do not add pinyin inside Chinese text fields unless a field is explicitly named reading or pinyin. For levels A1-A2 use short sentences and very common words. Keep every other instruction above (including JSON-only output) unchanged.";
+LANGS.zh={id:"zh",name:"中文",ar:"الصينية",flag:"🇨🇳",tutor:"شياومي",tutorEn:"Xiaomei",short:"小美",logo:"美",title:"小美 · 中文工作室",sub:"تعلّم الصيني بكل جوانبه",en:"Chinese (Mandarin)",book:"a standard Mandarin Chinese course such as HSK Standard Course and Integrated Chinese (levels A1-C2)",tts:"zh-CN",dict:"zh",hello:"你好",h1:"#2b2433",h2:"#5b4a6e",hs:"#2b2433",bg:"#d94b3d",male:false,
+ map:MAPF("الصينية","الناطقين بالصينية","شياومي","小美","〜了  أو  把","الفرق بين 了 و 过؟","متى أستخدم 会 و 能؟","اشرح البينيين والنغمات خطوة بخطوة","ما الفرق بين 你 و 您؟"),
+ prac:n=>({ko:"你好！今天我们聊聊「"+n+"」，准备好了吗？",ar:"مرحباً! هل نتحدث اليوم عن «"+n+"»؟ هل أنت مستعد؟"}),
+ SC:[{e:"👋",n:"تعارف",ctx:"introducing themselves",ko:"你好！我叫小美。很高兴认识你。你叫什么名字？",ar:"مرحباً! اسمي شياومي. سعيدة بمعرفتك. ما اسمك؟"},
+  {e:"🍽️",n:"مطعم",ctx:"ordering food at a restaurant",ko:"欢迎光临！请问几位？",ar:"أهلاً بك! طاولة لكم شخص؟"},
+  {e:"✈️",n:"مطار",ctx:"passport control and customs at an airport",ko:"早上好。请出示您的护照。",ar:"صباح الخير. جواز سفرك من فضلك."},
+  {e:"💼",n:"العمل",ctx:"a morning chat with a coworker about the workday",ko:"早上好！今天工作怎么样？",ar:"صباح الخير! كيف يسير يوم عملك؟"},
+  {e:"🛍️",n:"تسوّق",ctx:"shopping for clothes in a store",ko:"欢迎光临！您想买点什么？",ar:"أهلاً! عمّ تبحث؟"},
+  {e:"☕",n:"صديق",ctx:"catching up with a close friend",ko:"好久不见！你最近怎么样？",ar:"مضى وقت طويل! كيف حالك؟"}],
+ PH:[["🆘 عندما لا تفهم",0],["👋 عرّف بنفسك",1],["💬 ردود سريعة",2]].map(([t,g])=>[t,ZHP[g].map((x,i)=>[x,ZHAR[g][i]])]),
+ SEJ:{1:["是字句（我是…）","人称代词与疑问词","数字与量词","在・有（存在）","喜欢・想・要","形容词谓语句（很）"],2:["了（完成）","正在・在…呢","不・没（否定）","比较句（比・没有）","因为…所以…","能・会・可以"],3:["过（经历）","把字句","结果补语","方向补语","着（持续）","虽然…但是…"],4:["被字句","可能补语","是…的（强调）","如果…就…","连动句","越来越・越…越…"],5:["程度补语","兼语句","一边…一边…","不但…而且…","即使…也…","连…也／都…"],6:["成语与固定搭配","书面语连词","倒装与省略","文言虚词","补语综合","商务汉语表达"]},
+ TOPICS:PTOP("🔤|البينيين|pinyin initials and finals;🔤|النغمات الأربع|the four tones and tone changes;🔤|الحروف الصينية|Chinese characters, strokes and radicals;🔤|الحروف الشائعة|HSK 1 characters;🔢|الأرقام|numbers and counting;🧩|ترتيب الجملة|basic word order;🧩|الفعل 是|the verb shi;🧩|الاستفهام بـ 吗|questions with ma and question words;🧩|الأداة 了|aspect particle le;🧩|الأداة 过|experiential aspect guo;🧩|وحدات العدّ|measure words;🧩|الظروف والنفي|adverbs and negation bu mei;🧩|الأفعال المساعدة|modal verbs hui neng keyi;🧩|الجملة بـ 把|ba construction;🧩|الجملة بـ 被|passive with bei;🧩|المقارنة|comparison with bi;🧩|الأدوات 的 地 得|structural particles de;🧩|المكملات|complements;🧩|الجمل الشرطية|conditionals and connectors;🗣️|العامية|colloquial speech and slang;👋|التحيات|greetings and introductions;⏰|الوقت والتواريخ|time, days and dates;🥢|الطعام|food and restaurant;🚄|المواصلات|trains and transport in China;✈️|السفر|travel;🏨|الفندق|hotel;🛍️|التسوّق|shopping and bargaining;💼|العمل|work and office;🏥|الصحة|health and hospital;🌦️|الطقس|weather and seasons;📞|الهاتف|phone calls and WeChat;❤️|المشاعر|emotions and feelings;🏮|الثقافة الصينية|Chinese culture, festivals and customs;🎬|الدراما والموسيقى|Chinese dramas and music vocabulary;📧|الرسائل الرسمية|formal emails and business Chinese;🙏|المجاملة|polite requests and thanks")};
+
+/* ===== القاموس ===== */
+const DICT_TOPICS=["الطعام","السفر","العمل","العائلة","الصحة","التسوّق","المشاعر","الأرقام","الوقت","البيت","الدراسة","الطقس","المواصلات","الهاتف","الأصدقاء","الهوايات"];
+let dMode="look",dKind="words",dN=15,dBusy=false;
+const dRead=()=>({ko:"Revised Romanization",ja:"hiragana reading of the whole text",zh:"pinyin with tone marks"})[LG.id]||"";
+const dHas=w=>(S.words||[]).some(x=>x.t===w.t);
+function dRow(w,withSave){
+  const r=el("div","ex"), top=el("div","word");
+  top.appendChild(el("div","gk",w.t||""));
+  const sp=el("button","spk","🔊"); sp.onclick=()=>speak(w.t||""); top.appendChild(sp);
+  if(withSave){
+    const sv=el("button","spk",dHas(w)?"⭐":"☆");
+    sv.onclick=()=>{ S.words=S.words||[];
+      if(dHas(w)) S.words=S.words.filter(x=>x.t!==w.t); else S.words.unshift({t:w.t,ar:w.ar||"",reading:w.reading||""});
+      S.words=S.words.slice(0,300); saveProgress(); sv.textContent=dHas(w)?"⭐":"☆"; if(dMode==="mine")renderDict(); };
+    top.appendChild(sv);
+  }
+  r.appendChild(top);
+  if(w.reading) r.appendChild(el("div","sub",w.reading));
+  if(w.ar) r.appendChild(el("div","ar",w.ar));
+  if(w.ex){ const e=el("div","ex"); e.appendChild(el("div","gk",w.ex)); if(w.exar)e.appendChild(el("div","ar",w.exar)); r.appendChild(e); }
+  return r;
+}
+async function dictLookup(q){
+  const out=$("dout"); out.innerHTML="";
+  if(!ask){out.appendChild(el("div","card","القاموس يحتاج تفعيل الذكاء الاصطناعي."));return;}
+  if(dBusy||!q) return; dBusy=true; out.appendChild(el("div","sub","جاري البحث..."));
+  const RD=dRead();
+  try{
+    const a=parseJSON((await ask(`You are a bilingual Korean-Arabic dictionary for an Arabic-speaking learner (CEFR level ${S.level}). The user typed: ${JSON.stringify(q)} — it may be an Arabic word or sentence, or a Korean one, or a short phrase. Find the Korean form and give a full dictionary entry.
+Return ONLY valid JSON, no markdown: {"kind":"word or sentence","t":"the Korean word or sentence","reading":"${RD||"empty string"}","pos_ar":"part of speech in Arabic (empty for a sentence)","ar":"clear Arabic meaning or translation","alts":[{"t":"another Korean way to say it","ar":"Arabic"}],"examples":[{"t":"Korean example sentence","ar":"Arabic translation"}],"related":[{"t":"related Korean word","ar":"Arabic"}],"note_ar":"short usage or politeness note in Arabic"}
+Give 2 alternatives, 3 examples and 4 related words (for a whole sentence: 3 alternatives, 2 examples and an empty related list).`,{cache:false})).text);
+    out.innerHTML=""; touchDay(); S.xp+=1; stats(); saveProgress();
+    const c=el("div","card"); c.appendChild(dRow({t:a.t,reading:a.reading,ar:(a.pos_ar?a.pos_ar+" · ":"")+(a.ar||"")},true));
+    if(a.note_ar) c.appendChild(el("div","exp","💡 "+a.note_ar));
+    [["alts","🔁 طرق أخرى للقول"],["examples","📝 أمثلة"],["related","🧩 كلمات مرتبطة"]].forEach(([k,h])=>{
+      if((a[k]||[]).length){ c.appendChild(H(h)); a[k].forEach(x=>c.appendChild(dRow(x,k!=="examples"))); } });
+    out.appendChild(c);
+  }catch(e){ out.innerHTML=""; out.appendChild(el("div","card",e&&e.code==="rate_limited"?"وصلت للحد المسموح حالياً، انتظر قليلاً ثم أعد المحاولة.":"تعذّر البحث، أعد المحاولة.")); }
+  finally{ dBusy=false; }
+}
+async function dictGen(topic){
+  const out=$("dout"); out.innerHTML="";
+  if(!ask){out.appendChild(el("div","card","القاموس يحتاج تفعيل الذكاء الاصطناعي."));return;}
+  if(dBusy||!topic) return; dBusy=true; out.appendChild(el("div","sub","جاري التوليد..."));
+  const RD=dRead(), W=dKind==="words";
+  try{
+    const a=parseJSON((await ask(`Create a ${W?"vocabulary list of useful words and short expressions":"list of useful, natural everyday sentences"} in Korean about the topic: ${JSON.stringify(topic)}, for an Arabic-speaking learner at CEFR level ${S.level}. Exactly ${dN} items, no duplicates, strictly suitable for this level.
+Return ONLY valid JSON, no markdown: {"items":[{"t":"Korean ${W?"word or expression":"sentence"}","reading":"${RD||"empty string"}","ar":"Arabic meaning"${W?',"ex":"short Korean example sentence","exar":"Arabic translation"':""}}]}`,{cache:false})).text);
+    out.innerHTML=""; touchDay(); S.xp+=2; stats(); saveProgress();
+    const items=(a.items||[]).filter(x=>x&&x.t);
+    out.appendChild(el("div","sub","✨ "+items.length+" — "+topic));
+    const c=el("div","card"); items.forEach(x=>c.appendChild(dRow(x,true))); out.appendChild(c);
+  }catch(e){ out.innerHTML=""; out.appendChild(el("div","card",e&&e.code==="rate_limited"?"وصلت للحد المسموح حالياً، انتظر قليلاً ثم أعد المحاولة.":"تعذّر التوليد، أعد المحاولة.")); }
+  finally{ dBusy=false; }
+}
+function renderDict(){
+  const b=$("s-dict"); b.innerHTML="";
+  b.appendChild(el("h3","","📘 القاموس"));
+  b.appendChild(el("div","sub","ابحث عن معنى أي كلمة أو جملة، أو ولّد قوائم كلمات وجمل جاهزة حسب الموضوع."));
+  const seg=el("div","seg");
+  [["look","🔎 بحث"],["gen","✨ توليد"],["mine","⭐ كلماتي"]].forEach(([m,t])=>{const x=el("button",dMode===m?"on":"",t);x.onclick=()=>{dMode=m;renderDict();};seg.appendChild(x);});
+  b.appendChild(seg);
+  if(dMode==="look"){
+    const inp=document.createElement("input"); inp.id="dq"; inp.setAttribute("dir","auto"); inp.style.cssText="padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px;width:100%;box-sizing:border-box"; inp.placeholder="اكتب كلمة أو جملة بالعربية أو بالكورية...";
+    const go1=()=>dictLookup(inp.value.trim()); inp.onkeydown=e=>{if(e.key==="Enter")go1();};
+    const btn=el("button","btn block","🔎 ابحث"); btn.onclick=go1; b.appendChild(inp); b.appendChild(btn);
+  } else if(dMode==="gen"){
+    const k=el("div","chips");
+    [["words","📝 كلمات"],["sents","💬 جمل"]].forEach(([v,t])=>{const x=el("button","chip2"+(dKind===v?" on":""),t);x.onclick=()=>{dKind=v;renderDict();};k.appendChild(x);});
+    [10,15,25].forEach(n=>{const x=el("button","chip2"+(dN===n?" on":""),String(n));x.onclick=()=>{dN=n;renderDict();};k.appendChild(x);});
+    b.appendChild(k);
+    b.appendChild(el("div","sub","اختر موضوعاً (المستوى الحالي: "+S.level+")"));
+    const tp=el("div","chips"); DICT_TOPICS.forEach(t=>{const x=el("button","chip2",t);x.onclick=()=>dictGen(t);tp.appendChild(x);}); b.appendChild(tp);
+    const inp=document.createElement("input"); inp.id="dt"; inp.setAttribute("dir","auto"); inp.style.cssText="padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px;width:100%;box-sizing:border-box"; inp.placeholder="أو اكتب موضوعك الخاص...";
+    const go2=()=>dictGen(inp.value.trim()); inp.onkeydown=e=>{if(e.key==="Enter")go2();};
+    const btn=el("button","btn block","✨ ولّد"); btn.onclick=go2; b.appendChild(inp); b.appendChild(btn);
+  } else {
+    S.words=S.words||[];
+    if(!S.words.length) b.appendChild(el("div","card","لا توجد كلمات محفوظة بعد. اضغط ☆ بجانب أي كلمة أو جملة لحفظها هنا."));
+    else { b.appendChild(el("div","sub","⭐ "+S.words.length)); const c=el("div","card"); S.words.forEach(w=>c.appendChild(dRow(w,true))); b.appendChild(c); }
+  }
+  b.appendChild(el("div","",""));
+  const o=el("div",""); o.id="dout"; b.appendChild(o);
+  b.appendChild(el("div","sub","⚠️ المحتوى مولَّد بالذكاء الاصطناعي، فتحقّق من الكلمات المهمة في مصدر آخر."));
+}
 const NOK=new Set([...ARP.flat(),...ARSC.map(x=>x.ko)]);
 (function(){
   if(typeof Node==="undefined") return;
@@ -1259,7 +1397,6 @@ async function loadDict(){
     LOADING=true; const ov=$("tr"); ov.classList.remove("hidden"); ov.textContent="⏳ …";
     await translateKeys(need,cache,p=>{ov.textContent="⏳ "+Math.round(p*100)+"%";},()=>saveLocal(cache));
     const left=need.filter(k=>!cache[k]); if(left.length&&!TR_STOP) await translateKeys(left,cache,null,()=>saveLocal(cache));
-    if(TR_STOP){const w=$("warn");const o=RAW;RAW=true;w.textContent="⏳ Interface translation paused (usage limit or key). It will resume automatically next time you open the app. / تعذّرت ترجمة الواجهة كاملة، ستُستكمل تلقائياً لاحقاً.";RAW=o;w.classList.remove("hidden");}
     ov.classList.add("hidden"); LOADING=false; await saveDict(cache);
   }
   setDict(cache);
@@ -1299,19 +1436,19 @@ function applyLang(){
   SC=LG.SC; PH=LG.PH; SEJ=LG.SEJ; TOPICS=LG.TOPICS; S.scen=SC[0]; gLv=1;
   applyStatic();
   document.querySelector(".logo").textContent="🐰"; document.querySelector(".tt b").textContent="Bunny Learn Language"; document.querySelector(".tt small").textContent=LG.sub;
-  swapAv();
-  $("amsgs").innerHTML=""; AH.length=0; $("msgs").innerHTML=""; $("hints").classList.add("hidden"); $("gout").innerHTML=""; $("s-dlg").innerHTML=""; DS.lv=null;
+  swapAv(); document.body.dataset.tl=LG.id;
+  $("amsgs").innerHTML=""; AH.length=0; $("msgs").innerHTML=""; $("hints").classList.add("hidden"); $("gout").innerHTML=""; $("s-dlg").innerHTML=""; $("s-dict").innerHTML=""; DS.lv=null;
   syncTools(); renderHome();
 }
 let UID=null,LGID="ko";
 async function loadProg(){
-  Object.assign(S,{xp:0,streak:0,lastDay:"",todayKey:"",todayMsgs:0,userTurns:0,mistakes:[],quizzes:[],sessions:[],lessons:[],notes:[],level:"A1",auto:true,msgs:[],cur:{turns:0,fixes:0,quiz:null,d:""}});
+  Object.assign(S,{xp:0,streak:0,lastDay:"",todayKey:"",todayMsgs:0,userTurns:0,mistakes:[],quizzes:[],sessions:[],lessons:[],notes:[],words:[],level:"A1",auto:true,msgs:[],cur:{turns:0,fixes:0,quiz:null,d:""}});
   docRef=null;
   if(db&&UID){
     docRef=db.doc("data/users/"+UID+"/"+(LGID==="ko"?"progress":"progress_"+LGID));
     try{const sn=await docRef.get(); if(sn.exists){const d=sn.data()||{};
       S.xp=d.xp||0;S.streak=d.streak||0;S.lastDay=d.lastDay||"";S.todayKey=d.todayKey||"";S.todayMsgs=d.todayMsgs||0;S.userTurns=d.userTurns||0;
-      S.mistakes=Array.isArray(d.mistakes)?d.mistakes:[];S.quizzes=Array.isArray(d.quizzes)?d.quizzes:[];S.sessions=Array.isArray(d.sessions)?d.sessions:[];S.lessons=Array.isArray(d.lessons)?d.lessons:[];S.notes=Array.isArray(d.notes)?d.notes:[];
+      S.mistakes=Array.isArray(d.mistakes)?d.mistakes:[];S.quizzes=Array.isArray(d.quizzes)?d.quizzes:[];S.sessions=Array.isArray(d.sessions)?d.sessions:[];S.lessons=Array.isArray(d.lessons)?d.lessons:[];S.notes=Array.isArray(d.notes)?d.notes:[];S.words=Array.isArray(d.words)?d.words:[];
       if(typeof d.auto==="boolean")S.auto=d.auto; if(d.level)S.level=({"مبتدئ":"A1","متوسط":"B1","متقدم":"C1"})[d.level]||d.level;}}catch(e){}
   }
   $("level").value=S.level; $("auto").checked=S.auto;
@@ -1472,6 +1609,9 @@ $("setDel").onclick=()=>{lsSet(KEYN,"");lsSet(MODELN,"");lsSet(VMODELN,"");$("ap
 const SESS="bunny_session",ACCTS="bunny_accts",UIK="bunny_ui";
 let ACCT="";
 const LI=JSON.parse('{"en": {"sub": "Learn languages your way", "user": "Username", "pass": "Password", "pass2": "Confirm password", "login": "Log in", "signup": "Create account", "toSignup": "New here? Create an account", "toLogin": "Already have an account? Log in", "e_empty": "Enter a username and password.", "e_short": "Password must be at least 4 characters.", "e_match": "Passwords don\'t match.", "e_exists": "This username is already taken.", "e_nouser": "No account with this username.", "e_wrong": "Wrong password.", "hint": "Your account is saved on this device. You won\'t be asked to log in again."}, "ar": {"sub": "\\u062a\\u0639\\u0644\\u0651\\u0645 \\u0627\\u0644\\u0644\\u063a\\u0627\\u062a \\u0628\\u0637\\u0631\\u064a\\u0642\\u062a\\u0643", "user": "\\u0627\\u0633\\u0645 \\u0627\\u0644\\u0645\\u0633\\u062a\\u062e\\u062f\\u0645", "pass": "\\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0645\\u0631\\u0648\\u0631", "pass2": "\\u062a\\u0623\\u0643\\u064a\\u062f \\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0645\\u0631\\u0648\\u0631", "login": "\\u062a\\u0633\\u062c\\u064a\\u0644 \\u0627\\u0644\\u062f\\u062e\\u0648\\u0644", "signup": "\\u0625\\u0646\\u0634\\u0627\\u0621 \\u062d\\u0633\\u0627\\u0628", "toSignup": "\\u0645\\u0633\\u062a\\u062e\\u062f\\u0645 \\u062c\\u062f\\u064a\\u062f\\u061f \\u0623\\u0646\\u0634\\u0626 \\u062d\\u0633\\u0627\\u0628\\u0627\\u064b", "toLogin": "\\u0644\\u062f\\u064a\\u0643 \\u062d\\u0633\\u0627\\u0628\\u061f \\u0633\\u062c\\u0651\\u0644 \\u0627\\u0644\\u062f\\u062e\\u0648\\u0644", "e_empty": "\\u0627\\u0643\\u062a\\u0628 \\u0627\\u0633\\u0645 \\u0627\\u0644\\u0645\\u0633\\u062a\\u062e\\u062f\\u0645 \\u0648\\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0645\\u0631\\u0648\\u0631.", "e_short": "\\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0645\\u0631\\u0648\\u0631 4 \\u0623\\u062d\\u0631\\u0641 \\u0639\\u0644\\u0649 \\u0627\\u0644\\u0623\\u0642\\u0644.", "e_match": "\\u0643\\u0644\\u0645\\u062a\\u0627 \\u0627\\u0644\\u0645\\u0631\\u0648\\u0631 \\u063a\\u064a\\u0631 \\u0645\\u062a\\u0637\\u0627\\u0628\\u0642\\u062a\\u064a\\u0646.", "e_exists": "\\u0627\\u0633\\u0645 \\u0627\\u0644\\u0645\\u0633\\u062a\\u062e\\u062f\\u0645 \\u0645\\u0633\\u062a\\u062e\\u062f\\u0645 \\u0628\\u0627\\u0644\\u0641\\u0639\\u0644.", "e_nouser": "\\u0644\\u0627 \\u064a\\u0648\\u062c\\u062f \\u062d\\u0633\\u0627\\u0628 \\u0628\\u0647\\u0630\\u0627 \\u0627\\u0644\\u0627\\u0633\\u0645.", "e_wrong": "\\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0645\\u0631\\u0648\\u0631 \\u063a\\u064a\\u0631 \\u0635\\u062d\\u064a\\u062d\\u0629.", "hint": "\\u064a\\u064f\\u062d\\u0641\\u0638 \\u062d\\u0633\\u0627\\u0628\\u0643 \\u0639\\u0644\\u0649 \\u0647\\u0630\\u0627 \\u0627\\u0644\\u062c\\u0647\\u0627\\u0632 \\u0648\\u0644\\u0646 \\u064a\\u064f\\u0637\\u0644\\u0628 \\u0645\\u0646\\u0643 \\u062a\\u0633\\u062c\\u064a\\u0644 \\u0627\\u0644\\u062f\\u062e\\u0648\\u0644 \\u0645\\u0631\\u0629 \\u0623\\u062e\\u0631\\u0649."}, "es": {"sub": "Aprende idiomas a tu manera", "user": "Usuario", "pass": "Contrase\\u00f1a", "pass2": "Confirmar contrase\\u00f1a", "login": "Iniciar sesi\\u00f3n", "signup": "Crear cuenta", "toSignup": "\\u00bfEres nuevo? Crea una cuenta", "toLogin": "\\u00bfYa tienes cuenta? Inicia sesi\\u00f3n", "e_empty": "Escribe un usuario y una contrase\\u00f1a.", "e_short": "La contrase\\u00f1a debe tener al menos 4 caracteres.", "e_match": "Las contrase\\u00f1as no coinciden.", "e_exists": "Este nombre de usuario ya est\\u00e1 en uso.", "e_nouser": "No existe una cuenta con ese usuario.", "e_wrong": "Contrase\\u00f1a incorrecta.", "hint": "Tu cuenta se guarda en este dispositivo. No se te pedir\\u00e1 iniciar sesi\\u00f3n de nuevo."}, "ko": {"sub": "\\ub098\\ub9cc\\uc758 \\ubc29\\uc2dd\\uc73c\\ub85c \\uc5b8\\uc5b4 \\ubc30\\uc6b0\\uae30", "user": "\\uc0ac\\uc6a9\\uc790 \\uc774\\ub984", "pass": "\\ube44\\ubc00\\ubc88\\ud638", "pass2": "\\ube44\\ubc00\\ubc88\\ud638 \\ud655\\uc778", "login": "\\ub85c\\uadf8\\uc778", "signup": "\\uacc4\\uc815 \\ub9cc\\ub4e4\\uae30", "toSignup": "\\ucc98\\uc74c\\uc774\\uc138\\uc694? \\uacc4\\uc815 \\ub9cc\\ub4e4\\uae30", "toLogin": "\\uc774\\ubbf8 \\uacc4\\uc815\\uc774 \\uc788\\ub098\\uc694? \\ub85c\\uadf8\\uc778", "e_empty": "\\uc0ac\\uc6a9\\uc790 \\uc774\\ub984\\uacfc \\ube44\\ubc00\\ubc88\\ud638\\ub97c \\uc785\\ub825\\ud558\\uc138\\uc694.", "e_short": "\\ube44\\ubc00\\ubc88\\ud638\\ub294 4\\uc790 \\uc774\\uc0c1\\uc774\\uc5b4\\uc57c \\ud574\\uc694.", "e_match": "\\ube44\\ubc00\\ubc88\\ud638\\uac00 \\uc77c\\uce58\\ud558\\uc9c0 \\uc54a\\uc544\\uc694.", "e_exists": "\\uc774\\ubbf8 \\uc0ac\\uc6a9 \\uc911\\uc778 \\uc774\\ub984\\uc774\\uc5d0\\uc694.", "e_nouser": "\\ud574\\ub2f9 \\uc774\\ub984\\uc758 \\uacc4\\uc815\\uc774 \\uc5c6\\uc5b4\\uc694.", "e_wrong": "\\ube44\\ubc00\\ubc88\\ud638\\uac00 \\ud2c0\\ub838\\uc5b4\\uc694.", "hint": "\\uacc4\\uc815\\uc740 \\uc774 \\uae30\\uae30\\uc5d0 \\uc800\\uc7a5\\ub418\\uba70 \\ub2e4\\uc2dc \\ub85c\\uadf8\\uc778\\ud558\\uc9c0 \\uc54a\\uc544\\ub3c4 \\ub3fc\\uc694."}}');
+LI.ja={sub:"あなたの方法で言語を学ぼう",user:"ユーザー名",pass:"パスワード",pass2:"パスワード（確認）",login:"ログイン",signup:"アカウント作成",toSignup:"初めてですか？アカウントを作成",toLogin:"アカウントをお持ちですか？ログイン",e_empty:"ユーザー名とパスワードを入力してください。",e_short:"パスワードは4文字以上にしてください。",e_match:"パスワードが一致しません。",e_exists:"このユーザー名は既に使われています。",e_nouser:"このユーザー名のアカウントはありません。",e_wrong:"パスワードが違います。",hint:"アカウントはこの端末に保存されます。次回からログインは不要です。"};
+LI.ru={sub:"Изучайте языки по-своему",user:"Имя пользователя",pass:"Пароль",pass2:"Подтвердите пароль",login:"Войти",signup:"Создать аккаунт",toSignup:"Впервые здесь? Создайте аккаунт",toLogin:"Уже есть аккаунт? Войти",e_empty:"Введите имя пользователя и пароль.",e_short:"Пароль должен содержать не менее 4 символов.",e_match:"Пароли не совпадают.",e_exists:"Это имя пользователя уже занято.",e_nouser:"Аккаунта с таким именем нет.",e_wrong:"Неверный пароль.",hint:"Ваш аккаунт сохранён на этом устройстве. Повторно входить не потребуется."};
+LI.zh={sub:"用你的方式学语言",user:"用户名",pass:"密码",pass2:"确认密码",login:"登录",signup:"创建账号",toSignup:"第一次来？创建账号",toLogin:"已有账号？登录",e_empty:"请输入用户名和密码。",e_short:"密码至少需要4个字符。",e_match:"两次输入的密码不一致。",e_exists:"该用户名已被使用。",e_nouser:"没有这个用户名的账号。",e_wrong:"密码错误。",hint:"账号保存在此设备上，以后无需再次登录。"};
 const readAccts=()=>{try{return JSON.parse(lsGet(ACCTS)||"{}")||{};}catch(e){return {};}};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function sha(str){
@@ -1550,7 +1690,7 @@ async function init(){
     rawAsk=ask; askRaw=ask; STRICTS="\n\nJSON rules: output strictly valid JSON only. Never use the double-quote character inside text values (use « » instead). No raw line breaks inside strings (use \\n).";
     const fix=p=>{
       p=p.replace(/Sejong Institute textbooks \(세종한국어\)/g,"@@B1@@").replace(/Sejong Korean \(세종한국어\)|Sejong Korean/g,"@@B2@@").replace(/Arabic/g,"@@N@@").replace(/Korean/g,"@@T@@").replace(/Hangul/g,"@@H@@").replace(/Minji/g,"@@M@@").replace(/\s*\(해요체\)/g,LG.id==="ko"?" (해요체)":"");
-      return p.replace(/@@B1@@/g,LG.book).replace(/@@B2@@/g,LG.id==="ko"?"Sejong Korean":LG.book).replace(/@@N@@/g,NATEN[NAT]).replace(/@@T@@/g,LG.en).replace(/@@H@@/g,LG.id==="ko"?"Hangul":LG.en).replace(/@@M@@/g,LG.tutorEn);
+      return (q=>LG.id==="ja"?q+JA_NOTE:LG.id==="ru"?q+RU_NOTE:LG.id==="zh"?q+ZH_NOTE:q)(p.replace(/@@B1@@/g,LG.book).replace(/@@B2@@/g,LG.id==="ko"?"Sejong Korean":LG.book).replace(/@@N@@/g,NATEN[NAT]).replace(/@@T@@/g,LG.en).replace(/@@H@@/g,LG.id==="ko"?"Hangul":LG.en).replace(/@@M@@/g,LG.tutorEn));
     };
     let limitUntil=0;
     const isLimit=e=>{const m=String((e&&e.message)||e||"");return (e&&e.code)==="rate_limited"||/usage limit|rate.?limit|quota/i.test(m);};
