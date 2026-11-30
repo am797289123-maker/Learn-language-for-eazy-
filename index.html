@@ -812,7 +812,7 @@ function renderGDay(){
   box.innerHTML="";
   const list=SEJ[gLv]||SEJ[1];
   const g=list[Math.floor(Date.now()/DAY)%list.length];
-  box.appendChild(el("div","sub","📅 قاعدة اليوم (سيجونغ "+gLv+")"));
+  box.appendChild(el("div","sub","📅 قاعدة اليوم ("+(LG.id==="ko"?"سيجونغ ":"المستوى ")+gLv+")"));
   const r=el("div","word");
   r.appendChild(el("b","gh",g));
   const b=el("button","btn sm","اشرحها");
@@ -821,6 +821,14 @@ function renderGDay(){
 }
 
 function gramPrompt(name){
+  if(LG.id==="ko")return gramPromptKo(name);
+  return `You are an expert Korean grammar teacher for Arabic speakers. The learner studies from Sejong Institute textbooks (세종한국어), book level ${gLv}, and wants to understand this grammar point: ${JSON.stringify(name)}.
+Explain it as a clear textbook-style grammar lesson. All explanations in simple clear Arabic; Korean only for forms and examples. Keep the vocabulary of the examples at the learner's level.
+Return ONLY valid JSON, no markdown, exactly this shape:
+{"name":"the grammar point written in Korean","type_ar":"type of this grammar point in Arabic (tense, case, particle, sentence structure, expression...)","meaning_ar":"core meaning in 1-2 sentences","form":[{"case_ar":"the pattern or situation","rule_ar":"how the form is built or used","ex":"base -> result"}],"usage_ar":["usage point"],"examples":[{"ko":"","ar":"","note_ar":"short note"}],"compare":[{"vs":"similar grammar","diff_ar":"difference"}],"mistakes_ar":["common mistake for Arabic speakers"],"tip_ar":"memory tip","exercises":[{"q":"Korean sentence with ___","opts":["a","b","c","d"],"a":0,"exp_ar":"why"}]}
+Give 3 form rows with the real patterns, conjugations or declensions of this language and its important irregular cases, 2-3 usage points, 5 examples, 1-2 comparisons, 2-3 mistakes, and 4 exercises where "a" is the index of the correct option. Use only rules that really belong to this language. If the input is not a real grammar point of this language, return {"error_ar":"short explanation in Arabic"}.`;
+}
+function gramPromptKo(name){
   return `You are an expert Korean grammar teacher for Arabic speakers. The learner studies from the Sejong Institute textbooks (세종한국어), book level ${gLv}, and wants to understand this grammar point: ${JSON.stringify(name)}.
 Explain it as a clear textbook-style grammar lesson. All explanations in simple clear Arabic; Korean only for forms and examples. Keep the vocabulary of the examples at the learner's textbook level.
 Return ONLY valid JSON, no markdown, exactly this shape:
@@ -877,7 +885,7 @@ function renderGramCard(g,saved){
   const row=el("div",""); row.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px";
   if(!saved){const sv=el("button","btn sm","📌 احفظ في دفتري");sv.onclick=()=>{saveNote(g);sv.textContent="✅ تم الحفظ";sv.disabled=true;};row.appendChild(sv);}
   const q=el("button","btn ghost sm","💬 اسأل عنها");
-  q.onclick=()=>{go("ask");askSend("اشرح لي أكثر قاعدة "+(g.name||"")+" مع الحالات الخاصة وأمثلة بمستوى سيجونغ "+(g.lv||gLv));};
+  q.onclick=()=>{go("ask");askSend("اشرح لي أكثر قاعدة "+(g.name||"")+" مع الحالات الخاصة وأمثلة بمستوى "+(LG.id==="ko"?"سيجونغ ":"")+" "+(g.lv||gLv));};
   const p=el("button","btn ghost sm","🗣️ تدرّب عليها");
   p.onclick=()=>startScenario({e:"📖",n:g.name||"قاعدة",ctx:"practice using the Korean grammar pattern "+(g.name||"")+" naturally in conversation",...LG.prac(g.name||"")});
   row.appendChild(q); row.appendChild(p); c.appendChild(row);
@@ -942,7 +950,7 @@ function renderNotes(){
   box.appendChild(el("div","sub","📒 "+S.notes.length+" قاعدة محفوظة"));
   S.notes.forEach((g,i)=>{
     const c=el("div","card"), r=el("div","word");
-    const t=el("div",""); t.appendChild(el("div","gh",g.name||"")); t.appendChild(el("div","sub","سيجونغ "+(g.lv||"?")+" · "+(g.d||"")));
+    const t=el("div",""); t.appendChild(el("div","gh",g.name||"")); t.appendChild(el("div","sub",(LG.id==="ko"?"سيجونغ ":"المستوى ")+(g.lv||"?")+" · "+(g.d||"")));
     r.appendChild(t);
     const bs=el("div",""); bs.style.cssText="display:flex;gap:6px";
     const v=el("button","btn sm","عرض"); v.onclick=()=>renderGramCard(g,true);
@@ -1363,7 +1371,7 @@ function letterSay(ch,i){ const t=(LSAY[LG.id]&&LSAY[LG.id][ch])||ch; speakAt(t,
 function renderAbc(){
   const b=$("s-abc"); b.innerHTML=""; b.appendChild(el("h3","","✍️ الحروف وطريقة كتابتها"));
   b.appendChild(el("div","sub","اضغط أي حرف لترى كتابته جزءاً جزءاً أو كاملاً، ثم جرّب الكتابة بنفسك."));
-  (ABC[LG.id]||[]).forEach(([t,str])=>{ b.appendChild(H(t)); const g=el("div","chips"); [...str].forEach(ch=>{const x=el("button","chip2 gk",ch); if(LG.id==="egy"){x.textContent="";x.appendChild(hierSvg(ch,30));x.appendChild(document.createTextNode(" "+ch));} x.onclick=()=>{openWriter(ch);letterSay(ch,1);}; g.appendChild(x);}); b.appendChild(g); });
+  (ABC[LG.id]||[]).forEach(([t,str])=>{ b.appendChild(H(t)); const g=el("div","chips"); [...str].forEach(ch=>{const x=el("button","chip2 gk",ch); if(LG.id==="egy"){x.textContent="";x.appendChild(hierSvg(ch,38));} x.onclick=()=>{openWriter(ch);letterSay(ch,1);}; g.appendChild(x);}); b.appendChild(g); });
   const w=el("div","card sheet hidden"); w.id="abcw"; b.appendChild(w);
 }
 Object.assign(LSAY.ko,{"ㄲ":"쌍기역","ㄸ":"쌍디귿","ㅃ":"쌍비읍","ㅆ":"쌍시옷","ㅉ":"쌍지읒","ㅐ":"애","ㅒ":"얘","ㅔ":"에","ㅖ":"예","ㅘ":"와","ㅙ":"왜","ㅚ":"외","ㅝ":"워","ㅞ":"웨","ㅟ":"위","ㅢ":"의"});
@@ -1410,7 +1418,7 @@ function letterInfo(ch){
   else if(id==="zh")r.push(["البينيين",ZHPY[ch]],["المعنى",ZHM[ch]]);
   else if(id==="ru")r.push(["اسم الحرف",LSAY.ru[ch]],["صوته بالعربية",RUS[ch]]);
   else if(id==="ar")r.push(["اسم الحرف",LSAY.ar[ch]],["أشكاله",arForms(ch)]);
-  else if(id==="egy")r.push(["الرمز",EGYOB[ch]],["الحرف بالعربية",ch],["التحويل الحرفي",EGYTR[ch]]);
+  else if(id==="egy")r.push(["الرمز",EGYOB[ch]],["الصوت (التحويل الحرفي)",EGYTR[ch]]);if(NAT==="ar")r.push(["النطق بالعربية",ch]);
   else r.push(["اسم الحرف بالعربية",(id==="es"?LATES:LATEN)[ch]]);
   return r.filter(x=>x[1]);
 }
@@ -1420,7 +1428,7 @@ function openWriter(ch){
   const st=(LG.id==="egy"?HIER:HSTR)[ch],NS="http://www.w3.org/2000/svg",mk=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e;};
   const top=el("div","word");if(LG.id==="egy"){const gg=el("div","gk","");gg.appendChild(hierSvg(ch,72));top.appendChild(gg);}else top.appendChild(el("div","gk",ch));w.appendChild(top);
   const sr=el("div","chips");[["🐢","بطيء"],["🚶","متوسط"],["🐇","طبيعي"]].forEach(([ic,t],i)=>{const bb=el("button","chip2","🔊 "+ic+" "+t);bb.onclick=()=>letterSay(ch,i);sr.appendChild(bb);});w.appendChild(sr);
-  letterInfo(ch).forEach(([k,v])=>{const r=el("div","wi");r.appendChild(el("b","",k+": "));r.appendChild(document.createTextNode(v));w.appendChild(r);});
+  letterInfo(ch).forEach(([k,v])=>{const r=el("div","wi");r.appendChild(el("b","",k+": "));r.appendChild(LG.id==="egy"?el("span","",v):document.createTextNode(v));w.appendChild(r);});
   const svg=mk("svg",{viewBox:"0 0 100 100"});svg.style.cssText="width:220px;height:220px;display:block;margin:8px auto;background:rgba(127,127,127,.1);border-radius:16px";
   let ps=[],len=1,dur=.9;
   if(st){st.forEach(d=>svg.appendChild(mk("path",{d,fill:"none",stroke:"rgba(127,127,127,.28)","stroke-width":7,"stroke-linecap":"round","stroke-linejoin":"round"})));
@@ -1434,18 +1442,35 @@ function openWriter(ch){
   ba.onclick=()=>{ps.forEach(hide);k=0;ps.forEach((p,i)=>setTimeout(()=>draw(p),i*(dur*1000+150)));};br.onclick=()=>{ps.forEach(hide);k=0;};
   [bs,ba,br].forEach(b=>row.appendChild(b));w.appendChild(row);
   w.appendChild(H("🖍️ جرّب بنفسك"));
-  const cv=document.createElement("canvas");cv.width=520;cv.height=520;cv.style.cssText="width:260px;height:260px;display:block;margin:6px auto;border-radius:16px;border:2px dashed rgba(127,127,127,.4);touch-action:none;background:rgba(127,127,127,.05)";
-  const c=cv.getContext("2d");let guide=true;const strokes=[];let cur=null;
-  const sty=()=>{c.lineWidth=16;c.lineCap="round";c.lineJoin="round";c.strokeStyle="#6c4ee6";};
-  const paint=()=>{c.clearRect(0,0,520,520);if(guide){c.font="340px sans-serif";c.fillStyle="rgba(127,127,127,.25)";c.textAlign="center";c.textBaseline="middle";c.fillText(ch,260,280);}
-    sty();strokes.forEach(s=>{c.beginPath();s.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));if(s.length===1)c.lineTo(s[0][0]+.1,s[0][1]);c.stroke();});};
-  paint();let dn=false;const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*520/r.width,(e.clientY-r.top)*520/r.height];};
-  cv.onpointerdown=e=>{dn=true;cv.setPointerCapture(e.pointerId);cur=[pt(e)];strokes.push(cur);};
-  cv.onpointermove=e=>{if(!dn)return;const p=pt(e),q=cur[cur.length-1];cur.push(p);sty();c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(p[0],p[1]);c.stroke();};
-  cv.onpointerup=cv.onpointercancel=()=>{if(dn){dn=false;paint();}};
-  w.appendChild(cv);const r2=el("div","chips"),un=el("button","chip2","↩️ تراجع خطوة"),g1=el("button","chip2","👁️ إظهار/إخفاء الحرف"),g2=el("button","chip2","🧽 مسح الكل");
-  un.onclick=()=>{strokes.pop();paint();};g1.onclick=()=>{guide=!guide;paint();};g2.onclick=()=>{strokes.length=0;paint();};
-  r2.appendChild(un);r2.appendChild(g1);r2.appendChild(g2);w.appendChild(r2);
+  if(!st){w.appendChild(el("div","sub","لا توجد خطوط لهذا الحرف بعد."));return;}
+  let ms=document.getElementById("msvg");if(!ms){ms=document.createElementNS(NS,"svg");ms.id="msvg";ms.style.cssText="position:absolute;width:0;height:0;visibility:hidden";document.body.appendChild(ms);}
+  const samp=(d,n=32)=>{const p=document.createElementNS(NS,"path");p.setAttribute("d",d);ms.appendChild(p);const T=p.getTotalLength()||.001,o=[];for(let i=0;i<n;i++){const q=p.getPointAtLength(T*i/(n-1));o.push([q.x,q.y]);}ms.removeChild(p);return o;};
+  const rs=(pts,n=32)=>{if(pts.length<2)return Array.from({length:n},()=>pts[0]);const d=[0];for(let i=1;i<pts.length;i++)d.push(d[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const T=d[d.length-1]||1e-6,o=[];let j=1;
+    for(let k=0;k<n;k++){const t=T*k/(n-1);while(j<d.length-1&&d[j]<t)j++;const sg=(d[j]-d[j-1])||1e-6,f=Math.min(1,Math.max(0,(t-d[j-1])/sg));o.push([pts[j-1][0]+(pts[j][0]-pts[j-1][0])*f,pts[j-1][1]+(pts[j][1]-pts[j-1][1])*f]);}return o;};
+  const exp=st.map(d=>samp(d)),P2=st.map(d=>new Path2D(d));
+  const okS=(pts,j)=>{const r=rs(pts),E=exp[j];let m=0,mx=0;for(let i=0;i<r.length;i++){const e=Math.hypot(r[i][0]-E[i][0],r[i][1]-E[i][1]);m+=e;mx=Math.max(mx,e);}const e0=Math.hypot(r[0][0]-E[0][0],r[0][1]-E[0][1]),e1=Math.hypot(r[r.length-1][0]-E[E.length-1][0],r[r.length-1][1]-E[E.length-1][1]);return m/r.length<12&&mx<24&&e0<20&&e1<20;};
+  const cv=document.createElement("canvas");cv.width=520;cv.height=520;cv.style.cssText="width:260px;height:260px;display:block;margin:6px auto;border-radius:16px;border:2px dashed rgba(127,127,127,.4);touch-action:none;background:rgba(127,127,127,.05);transition:background .15s";
+  const c=cv.getContext("2d"),msg=el("div","sub","اكتب الخط رقم 1 (ابدأ من النقطة)");let cur=0,guide=true,pts=null,dn=false,lock=false,flash=null;const ink=[];
+  const stroke=(path,col,wd)=>{c.save();c.scale(5.2,5.2);c.lineWidth=wd;c.lineCap="round";c.lineJoin="round";c.strokeStyle=col;c.stroke(path);c.restore();};
+  const inkDraw=(P,col)=>{c.strokeStyle=col;c.lineWidth=16;c.lineCap="round";c.lineJoin="round";c.beginPath();P.forEach(([x,y],i)=>i?c.lineTo(x*5.2,y*5.2):c.moveTo(x*5.2,y*5.2));if(P.length===1)c.lineTo(P[0][0]*5.2+.1,P[0][1]*5.2);c.stroke();};
+  const tint=col=>{cv.style.background=col||"rgba(127,127,127,.05)";};
+  const paint=()=>{c.clearRect(0,0,520,520);
+    if(guide)for(let i=(flash&&flash.ok?flash.i:cur);i<st.length;i++){const f=flash&&flash.i===i;stroke(P2[i],f?flash.col:(i===cur?"rgba(127,127,127,.5)":"rgba(127,127,127,.22)"),f?9:7);}
+    ink.forEach(P=>inkDraw(P,"#6c4ee6"));
+    if(cur<st.length){const q=exp[cur][0];c.fillStyle="#6c4ee6";c.beginPath();c.arc(q[0]*5.2,q[1]*5.2,13,0,7);c.fill();c.fillStyle="#fff";c.font="bold 18px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(String(cur+1),q[0]*5.2,q[1]*5.2+1);}};
+  paint();const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*100/r.width,(e.clientY-r.top)*100/r.height];};
+  cv.onpointerdown=e=>{if(lock||cur>=st.length)return;dn=true;cv.setPointerCapture(e.pointerId);pts=[pt(e)];};
+  cv.onpointermove=e=>{if(!dn)return;const p=pt(e),q=pts[pts.length-1];pts.push(p);c.strokeStyle="#6c4ee6";c.lineWidth=16;c.lineCap="round";c.beginPath();c.moveTo(q[0]*5.2,q[1]*5.2);c.lineTo(p[0]*5.2,p[1]*5.2);c.stroke();};
+  const endFlash=ms=>setTimeout(()=>{flash=null;tint();lock=false;paint();},ms);
+  cv.onpointerup=cv.onpointercancel=()=>{if(!dn)return;dn=false;lock=true;
+    if(okS(pts,cur)){ink.push(pts);flash={i:cur,col:"#2fb67c",ok:true};tint("rgba(47,182,124,.3)");cur++;msg.style.color="#2fb67c";
+      msg.textContent=cur>=st.length?"🎉 أحسنت! كتبت الحرف كاملاً بالترتيب الصحيح":"✅ ممتاز! الآن الخط رقم "+(cur+1);if(cur>=st.length){S.xp+=1;touchDay();stats();saveProgress();}paint();endFlash(500);}
+    else{let later=-1;for(let j=cur+1;j<st.length;j++)if(okS(pts,j)){later=j;break;}flash={i:cur,col:"#e5484d"};tint("rgba(229,72,94,.3)");msg.style.color="#e5484d";
+      msg.textContent=later>=0?"❌ هذا الخط رقم "+(later+1)+"، ابدأ أولاً بالخط رقم "+(cur+1):"❌ خطأ: الخط ناقص أو ليس في مكانه، أعد الخط رقم "+(cur+1);paint();endFlash(700);}};
+  w.appendChild(cv);w.appendChild(msg);const r2=el("div","chips"),un=el("button","chip2","↩️ تراجع خطوة"),rs2=el("button","chip2","🔄 من البداية"),g1=el("button","chip2","👁️ إظهار/إخفاء الخطوط");
+  un.onclick=()=>{if(lock)return;if(ink.length){ink.pop();cur=Math.max(0,cur-1);}msg.style.color="";msg.textContent="الخط رقم "+(cur+1);paint();};
+  rs2.onclick=()=>{if(lock)return;ink.length=0;cur=0;msg.style.color="";msg.textContent="اكتب الخط رقم 1";paint();};g1.onclick=()=>{guide=!guide;paint();};
+  r2.appendChild(un);r2.appendChild(rs2);r2.appendChild(g1);w.appendChild(r2);
 }
 /* ===== نسخ احتياطي + تذكير + تمارين ===== */
 function toast(m){const t=el("div","",m);t.style.cssText="position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#6c4ee6;color:#fff;padding:10px 16px;border-radius:14px;z-index:130;max-width:90vw;box-shadow:0 6px 24px rgba(0,0,0,.3)";document.body.appendChild(t);setTimeout(()=>t.remove(),6000);}
@@ -1520,7 +1545,7 @@ function pracLetters(){
   const q=()=>{o.innerHTML="";if(n>=total){o.appendChild(el("div","card","🏁 "+ok+" / "+total));const r=el("button","btn block","🔁 مرة أخرى");r.onclick=pracLetters;o.appendChild(r);S.xp+=ok;touchDay();stats();saveProgress();return;}
     const ans=all[Math.random()*all.length|0],opts=[ans];while(opts.length<4){const x=all[Math.random()*all.length|0];if(!opts.includes(x))opts.push(x);}opts.sort(()=>Math.random()-.5);
     const c=el("div","card");c.appendChild(el("div","sub",(n+1)+" / "+total+" — أي حرف سمعت؟"));const pl=el("button","btn block","🔊 استمع");pl.onclick=()=>letterSay(ans,1);c.appendChild(pl);
-    const g=el("div","chips");opts.forEach(x=>{const b=el("button","chip2 gk",x);b.onclick=()=>{if(x===ans)ok++;n++;[...g.children].forEach(y=>{if(y.textContent===ans||y===b){y.style.background=y.textContent===ans?"#2fb67c":"#e5484d";y.style.color="#fff";}y.onclick=null;});setTimeout(q,900);};g.appendChild(b);});
+    const g=el("div","chips");opts.forEach(x=>{const b=el("button","chip2 gk",x);b.dataset.k=x;if(LG.id==="egy"){b.textContent="";b.appendChild(hierSvg(x,34));}b.onclick=()=>{if(x===ans)ok++;n++;[...g.children].forEach(y=>{if(y.dataset.k===ans||y===b){y.style.background=y.dataset.k===ans?"#2fb67c":"#e5484d";y.style.color="#fff";}y.onclick=null;});setTimeout(q,900);};g.appendChild(b);});
     c.appendChild(g);o.appendChild(c);setTimeout(()=>letterSay(ans,1),200);};q();
 }
 async function pracStory(){
@@ -1533,9 +1558,28 @@ async function pracStory(){
   (a.s||[]).forEach(x=>{const r=el("div","ex"),k=el("div","gk ko",x.ko),t=el("div","ar hidden",x.ar||"");k.onclick=()=>t.classList.toggle("hidden");r.appendChild(k);r.appendChild(speedRow(x.ko));r.appendChild(t);c.appendChild(r);addPinyin(k,x.ko);});
   const nx=el("button","btn ghost block","📖 قصة أخرى");nx.onclick=pracStory;c.appendChild(nx);o.appendChild(c);S.xp+=2;touchDay();stats();saveProgress();
 }
+
+async function pracOrder(n){
+  n=n||0;const o=$("pout");if(!ask)return needAI(o);o.innerHTML="";o.appendChild(el("div","sub","جاري تجهيز جملة..."));let s0;
+  try{s0=await pracSentence();}catch(e){o.innerHTML="";o.appendChild(el("div","card","تعذّر تجهيز الجملة، حاول مرة أخرى."));return;}
+  const t=String(s0.ko||"").trim(),nosp=!/\s/.test(t);
+  const toks=nosp&&window.Intl&&Intl.Segmenter?[...new Intl.Segmenter(LG.tts,{granularity:"word"}).segment(t)].filter(g=>g.isWordLike).map(g=>g.segment):t.split(/\s+/).filter(Boolean);
+  if(toks.length<3){if(n<3)return pracOrder(n+1);o.innerHTML="";o.appendChild(el("div","card","تعذّر تجهيز جملة مناسبة."));return;}
+  const sep=nosp?"":" ";let pool=toks.map((w,i)=>({w,i})).sort(()=>Math.random()-.5),pick=[];
+  const draw=(res)=>{o.innerHTML="";const c=el("div","card");c.appendChild(el("div","sub","رتّب كلمات الجملة بالترتيب الصحيح:"));c.appendChild(el("div","ar",s0.ar||""));
+    const ans=el("div","chips");ans.style.cssText="min-height:52px;border:2px dashed rgba(127,127,127,.4);border-radius:14px;padding:8px;direction:ltr;justify-content:flex-start";
+    pick.forEach((x,k)=>{const b=el("button","chip2 gk ko",x.w);b.style.direction="ltr";if(res)b.style.cssText+=";background:"+(x.i===k?"#2fb67c":"#e5484d")+";color:#fff";b.onclick=()=>{if(res)return;pick.splice(k,1);pool.push(x);draw();};ans.appendChild(b);});
+    c.appendChild(ans);const pl=el("div","chips");pl.style.direction="ltr";
+    pool.forEach(x=>{const b=el("button","chip2 gk ko",x.w);b.onclick=()=>{if(res)return;pool.splice(pool.indexOf(x),1);pick.push(x);draw();};pl.appendChild(b);});c.appendChild(pl);
+    const row=el("div","chips"),ck=el("button","chip2","✅ تحقّق"),un=el("button","chip2","↩️ تراجع"),nx=el("button","chip2","⏭ جملة أخرى");
+    ck.onclick=()=>{if(pool.length){toast("⚠️ ضع كل الكلمات أولاً");return;}const ok=pick.every((x,k)=>x.i===k);draw(true);if(ok){S.xp+=3;touchDay();stats();saveProgress();speakAt(t,rateLv()[1]);}
+      const m=el("div","",ok?"🌟 صحيح!":"❌ الترتيب الصحيح:");m.style.cssText="margin-top:8px;font-weight:700";o.firstChild.appendChild(m);if(!ok){const g=el("div","gk ko",toks.join(sep));o.firstChild.appendChild(g);}};
+    un.onclick=()=>{if(pick.length&&!res){pool.push(pick.pop());draw();}};nx.onclick=()=>pracOrder();row.appendChild(ck);row.appendChild(un);row.appendChild(nx);c.appendChild(row);o.appendChild(c);};
+  draw();
+}
 function renderPrac(){
   const b=$("s-prac");b.innerHTML="";b.appendChild(el("h3","","🏋️ التمارين"));
-  const g=el("div","chips");[["🃏","مراجعة كلماتي",pracCards],["🎤","تمرين النطق",pracPron],["✍️","إملاء بالسمع",pracDict],["🔤","اختبار الحروف",pracLetters],["📖","قصة قصيرة",pracStory]].forEach(([ic,t,f])=>{const x=el("button","chip2",ic+" "+t);x.onclick=f;g.appendChild(x);});
+  const g=el("div","chips");[["🃏","مراجعة كلماتي",pracCards],["🎤","تمرين النطق",pracPron],["✍️","إملاء بالسمع",pracDict],["🧩","رتّب الجملة",pracOrder],["🔤","اختبار الحروف",pracLetters],["📖","قصة قصيرة",pracStory]].forEach(([ic,t,f])=>{const x=el("button","chip2",ic+" "+t);x.onclick=f;g.appendChild(x);});
   b.appendChild(g);const o=el("div","");o.id="pout";b.appendChild(o);b.appendChild(H("🏅 إنجازاتي"));
   const bd=badges(),bw=el("div","chips");(bd.length?bd:["ابدأ التمرين لتحصل على أول إنجاز"]).forEach(t=>bw.appendChild(el("span","chip2",t)));b.appendChild(bw);
 }
@@ -1903,7 +1947,7 @@ const LI=JSON.parse('{"en": {"sub": "Learn languages your way", "user": "Usernam
 LI.ja={sub:"あなたの方法で言語を学ぼう",user:"ユーザー名",pass:"パスワード",pass2:"パスワード（確認）",login:"ログイン",signup:"アカウント作成",toSignup:"初めてですか？アカウントを作成",toLogin:"アカウントをお持ちですか？ログイン",e_empty:"ユーザー名とパスワードを入力してください。",e_short:"パスワードは4文字以上にしてください。",e_match:"パスワードが一致しません。",e_exists:"このユーザー名は既に使われています。",e_nouser:"このユーザー名のアカウントはありません。",e_wrong:"パスワードが違います。",hint:"アカウントはこの端末に保存されます。次回からログインは不要です。"};
 LI.ru={sub:"Изучайте языки по-своему",user:"Имя пользователя",pass:"Пароль",pass2:"Подтвердите пароль",login:"Войти",signup:"Создать аккаунт",toSignup:"Впервые здесь? Создайте аккаунт",toLogin:"Уже есть аккаунт? Войти",e_empty:"Введите имя пользователя и пароль.",e_short:"Пароль должен содержать не менее 4 символов.",e_match:"Пароли не совпадают.",e_exists:"Это имя пользователя уже занято.",e_nouser:"Аккаунта с таким именем нет.",e_wrong:"Неверный пароль.",hint:"Ваш аккаунт сохранён на этом устройстве. Повторно входить не потребуется."};
 LI.zh={sub:"用你的方式学语言",user:"用户名",pass:"密码",pass2:"确认密码",login:"登录",signup:"创建账号",toSignup:"第一次来？创建账号",toLogin:"已有账号？登录",e_empty:"请输入用户名和密码。",e_short:"密码至少需要4个字符。",e_match:"两次输入的密码不一致。",e_exists:"该用户名已被使用。",e_nouser:"没有这个用户名的账号。",e_wrong:"密码错误。",hint:"账号保存在此设备上，以后无需再次登录。"};
-LI.egy=LI.ar;
+LI.egy=LI.ar;LI.ar.restore="📥 استعادة نسخة احتياطية";LI.en.restore="📥 Restore backup";
 const readAccts=()=>{try{return JSON.parse(lsGet(ACCTS)||"{}")||{};}catch(e){return {};}};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function sha(str){
@@ -1929,7 +1973,7 @@ function loginGate(){
   if(s&&accts[s]){ACCT=accts[s].name;return Promise.resolve();}
   return new Promise(resolve=>{
     let ui=lsGet(UIK); if(!LANGS[ui]){const nl=(navigator.language||"").slice(0,2).toLowerCase();ui=LANGS[nl]?nl:"ar";}
-    let mode=Object.keys(accts).length?"login":"signup",err="",vals={u:"",p:"",p2:""};
+    let mode=(Object.keys(accts).length||lsGet("bunny_last_user"))?"login":"signup",err="",vals={u:lsGet("bunny_last_user")||"",p:"",p2:""};
     const ov=document.createElement("div");ov.id="login";document.body.appendChild(ov);
     const keep=()=>{const g=i=>{const e=ov.querySelector("#"+i);return e?e.value:"";};vals={u:g("lu"),p:g("lp"),p2:g("lp2")};};
     const render=async()=>{
@@ -1944,9 +1988,12 @@ function loginGate(){
         +'<div class="lerr" id="lerr">'+esc(err)+'</div>'
         +'<button class="lbtn" type="submit">'+esc(su?T.signup:T.login)+'</button>'
         +'<button class="llink" type="button" id="lsw">'+esc(su?T.toLogin:T.toSignup)+'</button>'
-        +'<div class="lhint">'+esc(T.hint)+'</div></form>';
+        +'<div class="lhint">'+esc(T.hint)+'</div>'
+        +'<button class="llink" type="button" id="lrs">'+esc(T.restore||"📥 Restore backup")+'</button><input type="file" id="lrf" accept=".json,application/json" style="display:none"></form>';
       ov.querySelectorAll("[data-l]").forEach(b=>{b.onclick=()=>{keep();ui=b.dataset.l;lsSet(UIK,ui);err="";render();};});
       ov.querySelector("#lsw").onclick=()=>{keep();mode=su?"login":"signup";err="";render();};
+      ov.querySelector("#lrs").onclick=()=>ov.querySelector("#lrf").click();
+      ov.querySelector("#lrf").onchange=e=>{const f=e.target.files[0];if(f)importBackup(f);};
       ov.querySelector("#lf").onsubmit=async e=>{
         e.preventDefault();keep();
         const u=vals.u.trim(),p=vals.p,key=u.toLowerCase(),A=readAccts();
@@ -1962,10 +2009,13 @@ function loginGate(){
           if(!A[key])return fail(T.e_nouser);
           if(A[key].hash!==await sha(A[key].salt+p))return fail(T.e_wrong);
         }
-        lsSet(SESS,key);lsSet(UIK,ui);ACCT=A[key].name;ov.remove();resolve();
+        lsSet(SESS,key);lsSet(UIK,ui);lsSet("bunny_last_user",A[key].name);ACCT=A[key].name;
+        try{if(window.PasswordCredential&&navigator.credentials)Promise.resolve().then(()=>navigator.credentials.store(new PasswordCredential({id:u,password:p,name:u}))).catch(()=>{});}catch(e){}
+        ov.remove();resolve();
       };
     };
     render();
+    (async()=>{try{if(navigator.credentials&&window.PasswordCredential){const cr=await navigator.credentials.get({password:true,mediation:"optional"});if(cr&&cr.id&&!vals.p){vals.u=cr.id;vals.p=cr.password||"";render();}}}catch(e){}})();
   });
 }
 function localDb(){
