@@ -2032,7 +2032,7 @@ async function init(){
     rawAsk=ask; askRaw=ask; STRICTS="\n\nJSON rules: output strictly valid JSON only. Never use the double-quote character inside text values (use « » instead). No raw line breaks inside strings (use \\n).";
     const fix=p=>{
       p=p.replace(/Sejong Institute textbooks \(세종한국어\)/g,"@@B1@@").replace(/Sejong Korean \(세종한국어\)|Sejong Korean/g,"@@B2@@").replace(/Arabic/g,"@@N@@").replace(/Korean/g,"@@T@@").replace(/Hangul/g,"@@H@@").replace(/Minji/g,"@@M@@").replace(/\s*\(해요체\)/g,LG.id==="ko"?" (해요체)":"");
-      return (q=>LG.id==="ja"?q+JA_NOTE:LG.id==="ru"?q+RU_NOTE:LG.id==="zh"?q+ZH_NOTE:LG.id==="egy"?q+EGY_NOTE:q)((LG.id==="ko"?p:p.replace(/K-pop/g,"pop music").replace(/K-drama/g,"TV drama")).replace(/@@B1@@/g,LG.book).replace(/@@B2@@/g,LG.id==="ko"?"Sejong Korean":LG.book).replace(/@@N@@/g,NATEN[NAT]).replace(/@@T@@/g,LG.en).replace(/@@H@@/g,LG.id==="ko"?"Hangul":LG.en).replace(/@@M@@/g,LG.tutorEn));
+      return (q=>{q=LG.id==="ja"?q+JA_NOTE:LG.id==="ru"?q+RU_NOTE:LG.id==="zh"?q+ZH_NOTE:LG.id==="egy"?q+EGY_NOTE:q;return LG.id==="ko"?q:q+"\n\nIMPORTANT: every field that holds target-language text (such as \"tgt\" and \"title_tgt\") must be written ONLY in "+LG.en+", the language being taught. Never write Korean or Hangul anywhere unless the target language itself is Korean.";})((LG.id==="ko"?p:p.replace(/K-pop/g,"pop music").replace(/K-drama/g,"TV drama")).replace(/@@B1@@/g,LG.book).replace(/@@B2@@/g,LG.id==="ko"?"Sejong Korean":LG.book).replace(/@@N@@/g,NATEN[NAT]).replace(/@@T@@/g,LG.en).replace(/@@H@@/g,LG.id==="ko"?"Hangul":LG.en).replace(/@@M@@/g,LG.tutorEn));
     };
     let limitUntil=0;
     const isLimit=e=>{const m=String((e&&e.message)||e||"");return (e&&e.code)==="rate_limited"||/usage limit|rate.?limit|quota/i.test(m);};
@@ -2041,7 +2041,7 @@ async function init(){
       if(Date.now()<limitUntil){const e=new Error("usage limit");e.code="rate_limited";showWarn("⏳ وصلت للحد المسموح من الاستخدام (Groq). انتظر قليلاً ثم جرّب من جديد.");throw e;}
       let last;
       for(let i=0;i<2;i++){
-        try{last=await rawAsk(fix(p)+STRICTS,o);}
+        try{last=await rawAsk((LG.id==="ko"?fix(p):fix(p).replace(/"title_ko"/g,'"title_tgt"').replace(/"ko"/g,'"tgt"'))+STRICTS,o);if(LG.id!=="ko"&&last&&typeof last.text==="string")last.text=last.text.replace(/"title_tgt"/g,'"title_ko"').replace(/"tgt"/g,'"ko"');}
         catch(err){
           if(isLimit(err)){limitUntil=Date.now()+45000;showWarn("⏳ وصلت للحد المسموح من الاستخدام (Groq). انتظر قليلاً ثم جرّب من جديد.");try{err.code="rate_limited";}catch(_){}}
           else if(err&&err.code==="invalid_key")showWarn("🔑 مفتاح Groq غير صحيح أو منتهي. افتح ⚙️ وصحّحه.");
