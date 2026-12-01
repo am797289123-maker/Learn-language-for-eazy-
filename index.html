@@ -167,6 +167,9 @@ ruby rt{font-size:.66em;opacity:.9;font-weight:500;letter-spacing:.2px}
 #abcw.sheet{position:fixed;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;z-index:110;border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.3);margin:0}
 .wi{margin:4px 0;font-size:15px}
 #abcw.hidden{display:none}
+.hgl,.hgl2,.wg2{font-family:"Noto Sans Egyptian Hieroglyphs","Segoe UI Historic","Egyptian Text","Noto Sans Symbols",sans-serif}
+.hgl{font-size:30px;line-height:2.2;direction:ltr;text-align:left}.hgl rt{font-family:system-ui,sans-serif;font-size:11px;opacity:.9}
+.hgl2{display:block;font-size:30px;line-height:1.15}.hs2{display:block;font-size:12px;opacity:.85}.wg2{font-size:72px;line-height:1.1}
 .lrow{margin:8px 0}.lbar{display:flex;border-radius:999px;overflow:hidden;border:1px solid rgba(127,127,127,.35);margin-top:6px}
 .lseg{flex:1;padding:7px 0;border:0;background:transparent;color:inherit;font-size:11px;font-weight:700}.lseg.f{background:var(--c,#6c4ee6);color:#fff}
 body[data-tl="zh"] .ko,body[data-tl="zh"] .gh,body[data-tl="zh"] .gk{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",sans-serif}
@@ -464,7 +467,7 @@ function setMood(r){
 }
 function applyAv(){const a=$("av");a.setAttribute("class",S.mood+(talking?" talk":""));}
 function setTalk(on){talking=on;applyAv();}
-function speak(t){
+function speak(t){t=egySpeech(t);
   if(!("speechSynthesis" in window)||!t) return;
   speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(t); u.lang=LG.tts; u.rate=S.rate;
@@ -495,7 +498,7 @@ function addUser(text){
 }
 function addTutor(d){
   const r=el("div","row tutor"), b=el("div","bubble"); r.style.flexDirection="column"; r.style.alignItems="flex-end"; r.appendChild(tutorHead());
-  const kn=el("div","ko",d.ko||""); b.appendChild(kn); addPinyin(kn,d.ko||"");
+  const kn=el("div","ko",d.ko||""); b.appendChild(kn); addPinyin(kn,d.ko||"");addHier(kn,d.ko||"");
   const sp=el("button","spk","🔊"); sp.title="استمع للنطق"; sp.onclick=(ev)=>{ev.stopPropagation();speak(d.ko||"");}; b.appendChild(sp);
   if(S.listen){b.classList.add("hide");b.onclick=()=>b.classList.remove("hide");}
   b.appendChild(el("div","ar",d.ar||""));
@@ -1367,11 +1370,12 @@ const ABC={
  ar:[["الأبجدية العربية","ابتثجحخدذرزسشصضطظعغفقكلمنهوي"]]};
 const HSTR={"ㄱ":["M25 28H72V78"],"ㄴ":["M28 22V72H76"],"ㄷ":["M72 25H28","M28 25V75H72"],"ㄹ":["M28 22H72V48","M72 48H28V76H74"],"ㅁ":["M28 25V75","M28 25H72V75","M28 75H72"],"ㅂ":["M30 20V78","M70 20V78","M30 46H70","M30 78H70"],"ㅅ":["M50 25Q45 55 25 78","M42 50Q60 62 76 78"],"ㅇ":["M50 22A28 28 0 1 1 49.9 22"],"ㅈ":["M26 25H74","M50 25Q45 55 25 78","M42 50Q60 62 76 78"],"ㅊ":["M44 14H56","M26 32H74","M50 32Q45 58 25 80","M42 55Q60 66 76 80"],"ㅋ":["M28 25H72V78","M28 50H72"],"ㅌ":["M72 22H28V78H72","M28 50H68"],"ㅍ":["M26 25H74","M38 25V75","M62 25V75","M26 76H74"],"ㅎ":["M44 14H56","M26 32H74","M50 44A18 18 0 1 1 49.9 44"],"ㅏ":["M42 15V85","M42 50H65"],"ㅑ":["M42 15V85","M42 38H65","M42 62H65"],"ㅓ":["M58 15V85","M58 50H35"],"ㅕ":["M58 15V85","M58 38H35","M58 62H35"],"ㅗ":["M50 30V55","M20 58H80"],"ㅛ":["M36 30V55","M64 30V55","M20 58H80"],"ㅜ":["M20 42H80","M50 42V70"],"ㅠ":["M20 42H80","M36 42V70","M64 42V70"],"ㅡ":["M18 50H82"],"ㅣ":["M50 15V85"]};
 const LSAY={"ko": {"ㄱ": "기역", "ㄴ": "니은", "ㄷ": "디귿", "ㄹ": "리을", "ㅁ": "미음", "ㅂ": "비읍", "ㅅ": "시옷", "ㅇ": "이응", "ㅈ": "지읒", "ㅊ": "치읓", "ㅋ": "키읔", "ㅌ": "티읕", "ㅍ": "피읖", "ㅎ": "히읗", "ㅏ": "아", "ㅑ": "야", "ㅓ": "어", "ㅕ": "여", "ㅗ": "오", "ㅛ": "요", "ㅜ": "우", "ㅠ": "유", "ㅡ": "으", "ㅣ": "이"}, "ru": {"А": "а", "Б": "бэ", "В": "вэ", "Г": "гэ", "Д": "дэ", "Е": "е", "Ё": "ё", "Ж": "жэ", "З": "зэ", "И": "и", "Й": "и краткое", "К": "ка", "Л": "эль", "М": "эм", "Н": "эн", "О": "о", "П": "пэ", "Р": "эр", "С": "эс", "Т": "тэ", "У": "у", "Ф": "эф", "Х": "ха", "Ц": "цэ", "Ч": "че", "Ш": "ша", "Щ": "ща", "Ъ": "твёрдый знак", "Ы": "ы", "Ь": "мягкий знак", "Э": "э", "Ю": "ю", "Я": "я"}, "ar": {"ا": "ألف", "ب": "باء", "ت": "تاء", "ث": "ثاء", "ج": "جيم", "ح": "حاء", "خ": "خاء", "د": "دال", "ذ": "ذال", "ر": "راء", "ز": "زاي", "س": "سين", "ش": "شين", "ص": "صاد", "ض": "ضاد", "ط": "طاء", "ظ": "ظاء", "ع": "عين", "غ": "غين", "ف": "فاء", "ق": "قاف", "ك": "كاف", "ل": "لام", "م": "ميم", "ن": "نون", "ه": "هاء", "و": "واو", "ي": "ياء"}, "es": {"A": "a", "B": "be", "C": "ce", "D": "de", "E": "e", "F": "efe", "G": "ge", "H": "hache", "I": "i", "J": "jota", "K": "ka", "L": "ele", "M": "eme", "N": "ene", "Ñ": "eñe", "O": "o", "P": "pe", "Q": "cu", "R": "erre", "S": "ese", "T": "te", "U": "u", "V": "uve", "W": "doble ve", "X": "equis", "Y": "ye", "Z": "zeta"}};
-function letterSay(ch,i){ const t=(LSAY[LG.id]&&LSAY[LG.id][ch])||ch; speakAt(t,rateLv()[i]); }
+function letterSay(ch,i){ if(LG.id==="egy"){const d=EGYDB[ch];if(d&&d.t)speakAt(d.t,rateLv()[i]);else toast("لا يوجد نطق ثابت لهذا الرمز");return;} const t=(LSAY[LG.id]&&LSAY[LG.id][ch])||ch; speakAt(t,rateLv()[i]); }
 function renderAbc(){
   const b=$("s-abc"); b.innerHTML=""; b.appendChild(el("h3","","✍️ الحروف وطريقة كتابتها"));
   b.appendChild(el("div","sub","اضغط أي حرف لترى كتابته جزءاً جزءاً أو كاملاً، ثم جرّب الكتابة بنفسك."));
-  (ABC[LG.id]||[]).forEach(([t,str])=>{ b.appendChild(H(t)); const g=el("div","chips"); [...str].forEach(ch=>{const x=el("button","chip2 gk",ch); if(LG.id==="egy"){x.textContent="";x.appendChild(hierSvg(ch,38));} x.onclick=()=>{openWriter(ch);letterSay(ch,1);}; g.appendChild(x);}); b.appendChild(g); });
+  (ABC[LG.id]||[]).forEach(([t,str])=>{ b.appendChild(H(t)); const g=el("div","chips"); [...str].forEach(ch=>{const x=LG.id==="egy"?eChip(ch,eSub(ch)):(()=>{const y=el("button","chip2 gk",ch);y.onclick=()=>{openWriter(ch);letterSay(ch,1);};return y;})(); g.appendChild(x);}); b.appendChild(g); });
+  if(LG.id==="egy")eBrowse(b);
   const w=el("div","card sheet hidden"); w.id="abcw"; b.appendChild(w);
 }
 Object.assign(LSAY.ko,{"ㄲ":"쌍기역","ㄸ":"쌍디귿","ㅃ":"쌍비읍","ㅆ":"쌍시옷","ㅉ":"쌍지읒","ㅐ":"애","ㅒ":"얘","ㅔ":"에","ㅖ":"예","ㅘ":"와","ㅙ":"왜","ㅚ":"외","ㅝ":"워","ㅞ":"웨","ㅟ":"위","ㅢ":"의"});
@@ -1392,22 +1396,128 @@ Object.assign(HSTR,{"A":["M30 64L32 54L45 21L50 17L55 21L67 54L69 64","M30 64L70
 const HIER={"أ / ء":["M20 62C30 40 58 36 76 50","M76 50L84 40","M30 66H70","M44 66L40 80M58 66L58 80"],"إ":["M50 88V20","M50 40Q64 34 66 22","M50 56Q36 50 34 38"],"ي":["M38 88V22","M38 44Q50 38 52 28","M62 88V22","M62 44Q74 38 76 28"],"ي ٢":["M40 36L56 66","M58 36L74 66"],"و":["M30 70Q30 44 52 40Q74 38 74 60Q74 74 56 74H34","M64 42L72 30L78 34","M44 74V86M58 74V86"],"ضمة U":["M38 62Q38 42 54 42Q70 42 70 56Q70 66 58 68","M58 68L44 82"],"ب":["M28 24V66H74","M28 66L20 78","M46 66V54H64V66"],"پ":["M32 32H68V68H32Z","M44 44H56V56H44Z"],"ف":["M16 66Q34 54 52 66T86 66","M18 62L12 48","M26 58L24 44"],"م":["M30 44Q50 26 70 44V70Q50 84 30 70Z","M42 52H44M56 52H58","M50 56V62"],"م ٢":["M14 60H70Q84 60 84 48","M14 60V72H84V60"],"ن":["M16 40L30 28L44 40L58 28L72 40L86 28","M16 62L30 50L44 62L58 50L72 62L86 50"],"ن ٢":["M28 82H72","M36 82V54L46 40Q44 28 54 22Q50 36 58 44L68 56V82"],"ر":["M16 56Q50 30 84 56","M16 56Q50 82 84 56","M30 56H70"],"ع":["M12 72H60","M60 72Q74 66 80 54","M60 72Q74 80 82 84"],"هـ":["M26 26H74V74H26V44H60V62H42"],"ح":["M50 20Q76 24 74 46Q72 66 50 66Q30 66 30 48Q30 32 48 32","M50 66V82"],"خ":["M50 24A26 26 0 1 1 49.9 24","M26 42H74","M24 52H76","M26 62H74"],"غ":["M18 56H60","M60 56Q70 48 80 56Q70 66 60 56","M30 48V64"],"س":["M16 56H40","M60 56H84","M40 56Q50 44 60 56Q50 68 40 56"],"س / ص":["M40 20V74","M40 20H52","M40 74Q40 84 52 84"],"ش":["M18 40H82V66H18Z","M28 53H72"],"ق":["M22 78L44 36Q50 26 60 30L74 78","M22 78H74"],"ج":["M26 74H74","M32 74V58Q32 42 50 42Q68 42 68 58V74","M50 54V64"],"ت":["M20 70Q50 24 80 70","M20 70H80"],"ث":["M14 56H86","M14 56Q22 44 30 56Q22 68 14 56","M86 56Q78 44 70 56Q78 68 86 56"],"د":["M20 60H58Q70 56 78 44","M58 60Q68 66 80 70","M20 60V70"],"دچ / چ":["M20 82H64","M32 82Q22 60 40 50Q56 42 52 28Q52 14 66 16Q74 18 70 30"],"ل / رو":["M18 66H78","M78 66Q86 54 78 46Q70 42 66 50","M30 66L26 78M62 66L66 78","M18 66Q10 58 16 50"],"ك":["M24 36H76","M24 36Q28 70 50 72Q72 70 76 36","M30 54H70"]};
 ABC.zh[0][1]+="不了有在个来去上下女子手心目田王天年她们这那的是";
 Object.assign(ZHPY,zip("不了有在个来去上下女子手心目田王天年她们这那的是","bù|le|yǒu|zài|gè|lái|qù|shàng|xià|nǚ|zǐ|shǒu|xīn|mù|tián|wáng|tiān|nián|tā|men|zhè|nà|de|shì"));Object.assign(ZHM,zip("不了有在个来去上下女子手心目田王天年她们这那的是","لا / ليس|أداة إتمام الفعل|يوجد / يملك|في / موجود في|وحدة عدّ عامة|يأتي|يذهب|فوق / أعلى|تحت / أسفل|أنثى / امرأة|ابن / طفل|يد|قلب|عين|حقل|ملك|سماء / يوم|سنة|هي|علامة الجمع|هذا|ذلك|أداة الملكية|يكون"));
-ABC.egy=[["الحروف الفرعونية (الهيروغليفية)",["أ / ء", "إ", "ي", "ي ٢", "و", "ضمة U", "ب", "پ", "ف", "م", "م ٢", "ن", "ن ٢", "ر", "ع", "هـ", "ح", "خ", "غ", "س", "س / ص", "ش", "ق", "ج", "ت", "ث", "د", "دچ / چ", "ل / رو", "ك"]]];
+ABC.egy=[["الأبجدية (علامات الحرف الواحد)",["𓄿", "𓇋", "𓇍", "𓇌", "𓂝", "𓅱", "𓃀", "𓊪", "𓆑", "𓅓", "𓈖", "𓂋", "𓉔", "𓎛", "𓐍", "𓄡", "𓋴", "𓊃", "𓈙", "𓈎", "𓎡", "𓎼", "𓏏", "𓍿", "𓂧", "𓆓", "𓃭"]],["علامات شائعة",["𓁹", "𓂀", "𓋹", "𓇳", "𓊹", "𓆣", "𓌀", "𓉐", "𓊖", "𓇿", "𓅃", "𓇯", "𓊽", "𓂓", "𓏤", "𓏥", "𓀀", "𓁐", "𓂻"]]];
+const EGYDB={"𓄿":{"n":"نسر مصري","t":"ꜣ","a":"أ"},"𓇋":{"n":"ورقة غاب","t":"j","a":"ي"},"𓇍":{"n":"ورقتا غاب","t":"y","a":"ي"},"𓇌":{"n":"خطّان مائلان (نهاية الكلمة)","t":"y","a":"ي"},"𓂝":{"n":"ذراع","t":"ꜥ","a":"ع"},"𓅱":{"n":"فرخ السمان","t":"w","a":"و"},"𓃀":{"n":"قدم","t":"b","a":"ب"},"𓊪":{"n":"حصيرة","t":"p","a":"پ"},"𓆑":{"n":"أفعى ذات قرنين","t":"f","a":"ف"},"𓅓":{"n":"بومة","t":"m","a":"م"},"𓈖":{"n":"ماء","t":"n","a":"ن"},"𓂋":{"n":"فم","t":"r","a":"ر"},"𓉔":{"n":"مأوى من القصب","t":"h","a":"هـ"},"𓎛":{"n":"فتيلة","t":"ḥ","a":"ح"},"𓐍":{"n":"مشيمة","t":"ḫ","a":"خ"},"𓄡":{"n":"بطن حيوان","t":"ẖ","a":"غ"},"𓋴":{"n":"قماش مطوي","t":"s","a":"س"},"𓊃":{"n":"مزلاج الباب","t":"z","a":"س / ص"},"𓈙":{"n":"بركة ماء","t":"š","a":"ش"},"𓈎":{"n":"تل","t":"q","a":"ق"},"𓎡":{"n":"سلة","t":"k","a":"ك"},"𓎼":{"n":"حامل جرّة","t":"g","a":"ج"},"𓏏":{"n":"رغيف خبز","t":"t","a":"ت"},"𓍿":{"n":"حبل ربط","t":"ṯ","a":"ث"},"𓂧":{"n":"يد","t":"d","a":"د"},"𓆓":{"n":"كوبرا","t":"ḏ","a":"چ"},"𓃭":{"n":"أسد","t":"rw","a":"ل / رو"},"𓁹":{"n":"عين (يفعل)","t":"jr"},"𓂀":{"n":"عين حورس","t":"wḏꜣt"},"𓋹":{"n":"حياة (عنخ)","t":"ꜥnḫ"},"𓇳":{"n":"شمس / الإله رع","t":"rꜥ"},"𓊹":{"n":"إله","t":"nṯr"},"𓆣":{"n":"جعران / يصير","t":"ḫpr"},"𓌀":{"n":"صولجان (سلطة)","t":"wꜣs"},"𓉐":{"n":"بيت","t":"pr"},"𓊖":{"n":"مدينة","t":"niwt"},"𓇿":{"n":"أرض","t":"tꜣ"},"𓅃":{"n":"حورس / وجه","t":"ḥr"},"𓇯":{"n":"سماء","t":"pt"},"𓊽":{"n":"عمود الجد (ثبات)","t":"ḏd"},"𓂓":{"n":"روح (كا)","t":"kꜣ"},"𓏤":{"n":"خط واحد (مفرد / محدِّد)"},"𓏥":{"n":"ثلاثة خطوط (جمع)"},"𓀀":{"n":"رجل (محدِّد للإنسان)"},"𓁐":{"n":"امرأة"},"𓂻":{"n":"مشي (محدِّد للحركة)"}};
+const EGYCODES="A001 A002 A003 A004 A005 A005A A006 A006A A006B A007 A008 A009 A010 A011 A012 A013 A014 A014A A015 A016 A017 A017A A018 A019 A020 A021 A022 A023 A024 A025 A026 A027 A028 A029 A030 A031 A032 A032A A033 A034 A035 A036 A037 A038 A039 A040 A040A A041 A042 A042A A043 A043A A044 A045 A045A A046 A047 A048 A049 A050 A051 A052 A053 A054 A055 A056 A057 A058 A059 A060 A061 A062 A063 A064 A065 A066 A067 A068 A069 A070 B001 B002 B003 B004 B005 B005A B006 B007 B008 B009 C001 C002 C002A C002B C002C C003 C004 C005 C006 C007 C008 C009 C010 C010A C011 C012 C013 C014 C015 C016 C017 C018 C019 C020 C021 C022 C023 C024 D001 D002 D003 D004 D005 D006 D007 D008 D008A D009 D010 D011 D012 D013 D014 D015 D016 D017 D018 D019 D020 D021 D022 D023 D024 D025 D026 D027 D027A D028 D029 D030 D031 D031A D032 D033 D034 D034A D035 D036 D037 D038 D039 D040 D041 D042 D043 D044 D045 D046 D046A D047 D048 D048A D049 D050 D050A D050B D050C D050D D050E D050F D050G D050H D050I D051 D052 D052A D053 D054 D054A D055 D056 D057 D058 D059 D060 D061 D062 D063 D064 D065 D066 D067 D067A D067B D067C D067D D067E D067F D067G D067H E001 E002 E003 E004 E005 E006 E007 E008 E008A E009 E009A E010 E011 E012 E013 E014 E015 E016 E016A E017 E017A E018 E019 E020 E020A E021 E022 E023 E024 E025 E026 E027 E028 E028A E029 E030 E031 E032 E033 E034 E034A E036 E037 E038 F001 F001A F002 F003 F004 F005 F006 F007 F008 F009 F010 F011 F012 F013 F013A F014 F015 F016 F017 F018 F019 F020 F021 F021A F022 F023 F024 F025 F026 F027 F028 F029 F030 F031 F031A F032 F033 F034 F035 F036 F037 F037A F038 F038A F039 F040 F041 F042 F043 F044 F045 F045A F046 F046A F047 F047A F048 F049 F050 F051 F051A F051B F051C F052 F053 G001 G002 G003 G004 G005 G006 G006A G007 G007A G007B G008 G009 G010 G011 G011A G012 G013 G014 G015 G016 G017 G018 G019 G020 G020A G021 G022 G023 G024 G025 G026 G026A G027 G028 G029 G030 G031 G032 G033 G034 G035 G036 G036A G037 G037A G038 G039 G040 G041 G042 G043 G043A G044 G045 G045A G046 G047 G048 G049 G050 G051 G052 G053 G054 H001 H002 H003 H004 H005 H006 H006A H007 H008 I001 I002 I003 I004 I005 I005A I006 I007 I008 I009 I009A I010 I010A I011 I011A I012 I013 I014 I015 K001 K002 K003 K004 K005 K006 K007 K008 L001 L002 L002A L003 L004 L005 L006 L006A L007 L008 M001 M001A M001B M002 M003 M003A M004 M005 M006 M007 M008 M009 M010 M010A M011 M012 M012A M012B M012C M012D M012E M012F M012G M012H M013 M014 M015 M015A M016 M016A M017 M017A M018 M019 M020 M021 M022 M022A M023 M024 M024A M025 M026 M027 M028 M028A M029 M030 M031 M031A M032 M033 M033A M033B M034 M035 M036 M037 M038 M039 M040 M040A M041 M042 M043 M044 N001 N002 N003 N004 N005 N006 N007 N008 N009 N010 N011 N012 N013 N014 N015 N016 N017 N018 N018A N018B N019 N020 N021 N022 N023 N024 N025 N025A N026 N027 N028 N029 N030 N031 N032 N033 N033A N034 N034A N035 N035A N036 N037 N037A N038 N039 N040 N041 N042 NL001 NL002 NL003 NL004 NL005 NL005A NL006 NL007 NL008 NL009 NL010 NL011 NL012 NL013 NL014 NL015 NL016 NL017 NL017A NL018 NL019 NL020 NU001 NU002 NU003 NU004 NU005 NU006 NU007 NU008 NU009 NU010 NU010A NU011 NU011A NU012 NU013 NU014 NU015 NU016 NU017 NU018 NU018A NU019 NU020 NU021 NU022 NU022A O001 O001A O002 O003 O004 O005 O005A O006 O006A O006B O006C O006D O006E O006F O007 O008 O009 O010 O010A O010B O010C O011 O012 O013 O014 O015 O016 O017 O018 O019 O019A O020 O020A O021 O022 O023 O024 O024A O025 O025A O026 O027 O028 O029 O029A O030 O030A O031 O032 O033 O033A O034 O035 O036 O036A O036B O036C O036D O037 O038 O039 O040 O041 O042 O043 O044 O045 O046 O047 O048 O049 O050 O050A O050B O051 P001 P001A P002 P003 P003A P004 P005 P006 P007 P008 P009 P010 P011 Q001 Q002 Q003 Q004 Q005 Q006 Q007 R001 R002 R002A R003 R003A R003B R004 R005 R006 R007 R008 R009 R010 R010A R011 R012 R013 R014 R015 R016 R016A R017 R018 R019 R020 R021 R022 R023 R024 R025 R026 R027 R028 R029 S001 S002 S002A S003 S004 S005 S006 S006A S007 S008 S009 S010 S011 S012 S013 S014 S014A S014B S015 S016 S017 S017A S018 S019 S020 S021 S022 S023 S024 S025 S026 S026A S026B S027 S028 S029 S030 S031 S032 S033 S034 S035 S035A S036 S037 S038 S039 S040 S041 S042 S043 S044 S045 S046 T001 T002 T003 T003A T004 T005 T006 T007 T007A T008 T008A T009 T009A T010 T011 T011A T012 T013 T014 T015 T016 T016A T017 T018 T019 T020 T021 T022 T023 T024 T025 T026 T027 T028 T029 T030 T031 T032 T032A T033 T033A T034 T035 T036 U001 U002 U003 U004 U005 U006 U006A U006B U007 U008 U009 U010 U011 U012 U013 U014 U015 U016 U017 U018 U019 U020 U021 U022 U023 U023A U024 U025 U026 U027 U028 U029 U029A U030 U031 U032 U032A U033 U034 U035 U036 U037 U038 U039 U040 U041 U042 V001 V001A V001B V001C V001D V001E V001F V001G V001H V001I V002 V002A V003 V004 V005 V006 V007 V007A V007B V008 V009 V010 V011 V011A V011B V011C V012 V012A V012B V013 V014 V015 V016 V017 V018 V019 V020 V020A V020B V020C V020D V020E V020F V020G V020H V020I V020J V020K V020L V021 V022 V023 V023A V024 V025 V026 V027 V028 V028A V029 V029A V030 V030A V031 V031A V032 V033 V033A V034 V035 V036 V037 V037A V038 V039 V040 V040A W001 W002 W003 W003A W004 W005 W006 W007 W008 W009 W009A W010 W010A W011 W012 W013 W014 W014A W015 W016 W017 W017A W018 W018A W019 W020 W021 W022 W023 W024 W024A W025 X001 X002 X003 X004 X004A X004B X005 X006 X006A X007 X008 X008A Y001 Y001A Y002 Y003 Y004 Y005 Y006 Y007 Y008 Z001 Z002 Z002A Z002B Z002C Z002D Z003 Z003A Z003B Z004 Z004A Z005 Z005A Z006 Z007 Z008 Z009 Z010 Z011 Z012 Z013 Z014 Z015 Z015A Z015B Z015C Z015D Z015E Z015F Z015G Z015H Z015I Z016 Z016A Z016B Z016C Z016D Z016E Z016F Z016G Z016H AA001 AA002 AA003 AA004 AA005 AA006 AA007 AA007A AA007B AA008 AA009 AA010 AA011 AA012 AA013 AA014 AA015 AA016 AA017 AA018 AA019 AA020 AA021 AA022 AA023 AA024 AA025 AA026 AA027 AA028 AA029 AA030 AA031 AA032".split(" "),EGYCODE={};EGYCODES.forEach((c,i)=>{EGYCODE[String.fromCodePoint(0x13000+i)]=c;});
+const EGYCAT={A:"رجال",B:"نساء",C:"آلهة برؤوس",D:"أجزاء جسم الإنسان",E:"حيوانات",F:"أجزاء حيوانات",G:"طيور",H:"أجزاء طيور",I:"زواحف وبرمائيات",K:"أسماك",L:"حشرات",M:"أشجار ونباتات",N:"سماء وأرض وماء",O:"مبانٍ",P:"سفن",Q:"أثاث",R:"معابد وأدوات دينية",S:"تيجان وملابس",T:"حرب وصيد",U:"زراعة وحرف",V:"حبال وسلال",W:"أوانٍ",X:"أرغفة",Y:"كتابة وألعاب",Z:"خطوط وأشكال",AA:"متفرقة"};
+const TL2G={};Object.keys(EGYDB).forEach(g=>{const d=EGYDB[g];if(d.t&&d.t.length===1&&!TL2G[d.t])TL2G[d.t]=g;});
+const ASCX={A:"ꜣ",H:"ḥ",S:"š",T:"ṯ",D:"ḏ",i:"j",x:"ḫ",X:"ẖ",a:"ꜥ"};
+function egyToks(text){const o=[];for(const c of String(text).normalize("NFC").replace(/ỉ|ı͗|ï|ꞽ/g,"j").replace(/ʾ|ʼ/g,"ꜣ").replace(/ʿ|ʻ|ʽ/g,"ꜥ")){let k=TL2G[c]?c:(ASCX[c]||c);if(TL2G[k])o.push({g:TL2G[k],t:k});else if(/\s/.test(c))o.push({sp:1});else if(/[-.=]/.test(c))o.push({gap:1});else o.push({p:c});}return o;}
+function egySpeech(t){if(!LG||LG.id!=="egy")return t;const tk=egyToks(t);if(!tk.some(x=>x.g))return t;return tk.map(x=>x.g?String(EGYDB[x.g].a||x.t).split(" / ")[0].replace("پ","ب").replace("چ","ج").replace("هـ","ه")+"َ":x.sp?" ":(x.p||"")).join("");}
+function addHier(node,text){
+  if(LG.id!=="egy"||!text)return;const tk=egyToks(text);if(!tk.some(x=>x.g))return;node.innerHTML="";node.classList.add("hgl");
+  tk.forEach(x=>{if(x.sp){node.appendChild(document.createTextNode(" "));return;}if(x.gap)return;if(x.p){node.appendChild(document.createTextNode(x.p));return;}
+    const r=document.createElement("ruby");r.className="hg";r.appendChild(document.createTextNode(x.g));const rt=document.createElement("rt");rt.textContent=NAT==="ar"?(EGYDB[x.g].a||x.t):x.t;r.appendChild(rt);node.appendChild(r);});
+}
+const eSub=g=>{const d=EGYDB[g]||{};return NAT==="ar"?(d.a||d.t||""):(d.t||"");};
+function eChip(ch,sub){const x=el("button","chip2","");x.textContent="";const g=document.createElement("span");g.className="hgl2";g.textContent=ch;const t=document.createElement("span");t.className="hs2";t.textContent=sub||"";x.appendChild(g);x.appendChild(t);x.onclick=()=>{openWriter(ch);letterSay(ch,1);};return x;}
+
+function eTrace(w,ch){
+  w.appendChild(H("🖍️ ارسم الرمز بنفسك (تتبّع شكله الحقيقي)"));
+  const N=520,T=26,FF='"Noto Sans Egyptian Hieroglyphs","Segoe UI Historic","Egyptian Text",sans-serif';
+  const mkc=()=>{const c=document.createElement("canvas");c.width=c.height=N;return c;};
+  const t0=mkc(),x0=t0.getContext("2d");x0.font="400px "+FF;x0.textAlign="center";x0.textBaseline="middle";x0.fillText(ch,N/2,N/2);
+  const d0=x0.getImageData(0,0,N,N).data;let x1=N,y1=N,x2=0,y2=0;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(d0[(y*N+x)*4+3]>40){if(x<x1)x1=x;if(x>x2)x2=x;if(y<y1)y1=y;if(y>y2)y2=y;}
+  const bw=Math.max(8,x2-x1),bh=Math.max(8,y2-y1),sc=Math.min(400/bw,400/bh),tx=N/2-((x1+x2)/2)*sc,ty=N/2-((y1+y2)/2)*sc;
+  const glyph=(x,mode,col)=>{x.save();x.setTransform(sc,0,0,sc,tx,ty);x.font="400px "+FF;x.textAlign="center";x.textBaseline="middle";x.fillStyle=col||"#000";
+    if(mode==="wide"){x.lineWidth=2*T/sc;x.lineJoin="round";x.strokeStyle="#000";x.strokeText(ch,N/2,N/2);}x.fillText(ch,N/2,N/2);x.restore();};
+  const px=f=>{const c=mkc(),x=c.getContext("2d");f(x);return x.getImageData(0,0,N,N).data;};
+  const cnt=a=>{let n=0;for(let i=3;i<a.length;i+=4)if(a[i]>40)n++;return n;};
+  const inter=(a,b)=>{let n=0;for(let i=3;i<a.length;i+=4)if(a[i]>40&&b[i]>40)n++;return n;};
+  const G0=px(x=>glyph(x,"thin")),Gd=px(x=>glyph(x,"wide")),nG=Math.max(1,cnt(G0));
+  const line=(x,P,wd,col)=>{x.strokeStyle=col;x.lineWidth=wd;x.lineCap="round";x.lineJoin="round";x.beginPath();P.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));if(P.length===1)x.lineTo(P[0][0]+.1,P[0][1]);x.stroke();};
+  const cv=document.createElement("canvas");cv.width=cv.height=N;cv.style.cssText="width:280px;height:280px;display:block;margin:6px auto;border-radius:16px;border:2px dashed rgba(127,127,127,.4);touch-action:none;background:rgba(127,127,127,.05);transition:background .15s";
+  const c=cv.getContext("2d"),msg=el("div","sub","تتبّع الرمز بأصبعك، ثم اضغط تحقّق");let ink=[],guide=true,pts=null,dn=false,lock=false;
+  const paint=()=>{c.clearRect(0,0,N,N);if(guide)glyph(c,"thin","rgba(127,127,127,.38)");ink.forEach(P=>line(c,P,16,"#6c4ee6"));};
+  const tint=col=>{cv.style.background=col||"rgba(127,127,127,.05)";};
+  const flash=(col,ms)=>{tint(col);lock=true;setTimeout(()=>{tint();lock=false;paint();},ms);};
+  paint();const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*N/r.width,(e.clientY-r.top)*N/r.height];};
+  cv.onpointerdown=e=>{if(lock)return;dn=true;cv.setPointerCapture(e.pointerId);pts=[pt(e)];};
+  cv.onpointermove=e=>{if(!dn)return;const p=pt(e),q=pts[pts.length-1];pts.push(p);line(c,[q,p],16,"#6c4ee6");};
+  cv.onpointerup=cv.onpointercancel=()=>{if(!dn)return;dn=false;const U=px(x=>line(x,pts,16,"#000")),n=Math.max(1,cnt(U)),prec=inter(U,Gd)/n;
+    if(prec>=.7){ink.push(pts);msg.style.color="#2fb67c";msg.textContent="✅ خط صحيح، كمّل الرمز ثم اضغط تحقّق";paint();flash("rgba(47,182,124,.3)",450);}
+    else{msg.style.color="#e5484d";msg.textContent="❌ هذا الخط خارج شكل الرمز، أعد المحاولة";paint();flash("rgba(229,72,94,.3)",650);}};
+  w.appendChild(cv);w.appendChild(msg);
+  const r2=el("div","chips"),ck=el("button","chip2","✅ تحقّق"),un=el("button","chip2","↩️ تراجع خطوة"),cl=el("button","chip2","🔄 مسح الكل"),g1=el("button","chip2","👁️ إظهار/إخفاء الرمز");
+  ck.onclick=()=>{if(lock)return;if(!ink.length){msg.style.color="#e5484d";msg.textContent="ارسم أولاً";return;}
+    const W=px(x=>{ink.forEach(P=>line(x,P,2*T+16,"#000"));}),cov=inter(G0,W)/nG;
+    if(cov>=.6){msg.style.color="#2fb67c";msg.textContent="🎉 أحسنت! رسمت الرمز كاملاً";S.xp+=1;touchDay();stats();saveProgress();flash("rgba(47,182,124,.3)",900);}
+    else{msg.style.color="#e5484d";msg.textContent="❌ الرمز ناقص، لم تغطِّ كل أجزائه ("+Math.round(cov*100)+"%)";flash("rgba(229,72,94,.3)",900);}};
+  un.onclick=()=>{if(lock)return;ink.pop();msg.style.color="";msg.textContent="تم التراجع عن آخر خط";paint();};
+  cl.onclick=()=>{if(lock)return;ink=[];msg.style.color="";msg.textContent="تتبّع الرمز بأصبعك، ثم اضغط تحقّق";paint();};g1.onclick=()=>{guide=!guide;paint();};
+  [ck,un,cl,g1].forEach(b=>r2.appendChild(b));w.appendChild(r2);
+}
+
+const EGYSK={};
+function eStrokes(ch,ff){
+  if(EGYSK[ch])return EGYSK[ch].length?EGYSK[ch]:null;
+  const FF=ff||'"Noto Sans Egyptian Hieroglyphs","Segoe UI Historic","Egyptian Text",sans-serif',M=520,W=220;
+  const t0=document.createElement("canvas");t0.width=t0.height=M;const g0=t0.getContext("2d");g0.font="400px "+FF;g0.textAlign="center";g0.textBaseline="middle";g0.fillText(ch,M/2,M/2);
+  const d0=g0.getImageData(0,0,M,M).data;let x1=M,y1=M,x2=0,y2=0;
+  for(let y=0;y<M;y++)for(let x=0;x<M;x++)if(d0[(y*M+x)*4+3]>40){if(x<x1)x1=x;if(x>x2)x2=x;if(y<y1)y1=y;if(y>y2)y2=y;}
+  if(x2<=x1||y2<=y1){EGYSK[ch]=[];return null;}
+  const bw=x2-x1+1,bh=y2-y1+1,sc=Math.min(190/bw,190/bh),c1=document.createElement("canvas");c1.width=c1.height=W;const g1=c1.getContext("2d");
+  g1.drawImage(t0,x1,y1,bw,bh,(W-bw*sc)/2,(W-bh*sc)/2,bw*sc,bh*sc);
+  const d1=g1.getImageData(0,0,W,W).data,a=new Uint8Array(W*W);for(let i=0;i<W*W;i++)a[i]=d1[i*4+3]>90?1:0;
+  // Zhang-Suen thinning
+  let chg=true,it=0;while(chg&&it++<40){chg=false;for(let pass=0;pass<2;pass++){const del=[];
+    for(let y=1;y<W-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!a[i])continue;const p2=a[i-W],p3=a[i-W+1],p4=a[i+1],p5=a[i+W+1],p6=a[i+W],p7=a[i+W-1],p8=a[i-1],p9=a[i-W-1],B=p2+p3+p4+p5+p6+p7+p8+p9;if(B<2||B>6)continue;
+      const A=(!p2&&p3)+(!p3&&p4)+(!p4&&p5)+(!p5&&p6)+(!p6&&p7)+(!p7&&p8)+(!p8&&p9)+(!p9&&p2);if(A!==1)continue;
+      if(pass===0){if(p2*p4*p6||p4*p6*p8)continue;}else{if(p2*p4*p8||p2*p6*p8)continue;}del.push(i);}
+    if(del.length){chg=true;del.forEach(i=>a[i]=0);}}}
+  const nb=i=>{const r=[],x=i%W,y=(i/W)|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<W&&Y<W&&a[Y*W+X])r.push(Y*W+X);}return r;};
+  const pix=[];for(let i=0;i<W*W;i++)if(a[i])pix.push(i);if(!pix.length){EGYSK[ch]=[];return null;}
+  const deg={};pix.forEach(i=>{deg[i]=nb(i).length;});const isN=i=>deg[i]!==2;
+  const edges=[],seen=new Set();
+  const walk=(n,q)=>{const p=[n,q];let prev=n,cur=q;while(!isN(cur)){const nx=nb(cur).filter(k=>k!==prev&&!p.slice(-3).includes(k));if(!nx.length)break;prev=cur;cur=nx[0];p.push(cur);if(cur===n)break;}return p;};
+  pix.filter(isN).forEach(n=>nb(n).forEach(q=>{const k=n+"_"+q;if(seen.has(k))return;const p=walk(n,q);seen.add(n+"_"+p[1]);seen.add(p[p.length-1]+"_"+p[p.length-2]);edges.push({p,a:p[0],b:p[p.length-1],u:0});}));
+  const inE=new Set();edges.forEach(e=>e.p.forEach(i=>inE.add(i)));
+  pix.forEach(i=>{if(inE.has(i))return;const p=[i];let prev=-1,cur=i;while(true){const nx=nb(cur).filter(k=>k!==prev&&!p.includes(k)&&!inE.has(k));if(!nx.length)break;prev=cur;cur=nx[0];p.push(cur);}p.forEach(k=>inE.add(k));edges.push({p,a:p[0],b:p[p.length-1],u:0});});
+  const at={};edges.forEach((e,j)=>{(at[e.a]=at[e.a]||[]).push(j);if(e.b!==e.a)(at[e.b]=at[e.b]||[]).push(j);});
+  const xy=i=>[i%W,(i/W)|0],dirv=(p,k)=>{const A=xy(p[0]),B=xy(p[Math.min(k,p.length-1)]),dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1;return [dx/L,dy/L];};
+  const out=[];
+  while(true){
+    let best=-1,bs=1e9;edges.forEach((e,j)=>{if(e.u)return;const t=Math.min(xy(e.a)[1],xy(e.b)[1])+(deg[e.a]===1||deg[e.b]===1?0:30);if(t<bs){bs=t;best=j;}});
+    if(best<0)break;let e=edges[best];e.u=1;let p=e.p.slice();
+    if(!(deg[p[0]]===1)&&deg[p[p.length-1]]===1)p.reverse();else if(deg[p[0]]!==1&&xy(p[p.length-1])[1]<xy(p[0])[1])p.reverse();
+    let stroke=p.slice();
+    for(let g=0;g<60;g++){const n=stroke[stroke.length-1],dv=dirv(stroke.slice().reverse(),8),d=[-dv[0],-dv[1]];let bj=-1,bc=-2,bp=null;
+      (at[n]||[]).forEach(j=>{const f=edges[j];if(f.u)return;const pp=f.a===n?f.p:f.p.slice().reverse(),o=dirv(pp,8),c=d[0]*o[0]+d[1]*o[1];if(c>bc){bc=c;bj=j;bp=pp;}});
+      if(bj<0||bc<.5)break;edges[bj].u=1;stroke=stroke.concat(bp.slice(1));}
+    out.push(stroke.map(xy));
+  }
+  const dp=(P,e)=>{if(P.length<3)return P;let m=0,k=0;const A=P[0],B=P[P.length-1],L=Math.hypot(B[0]-A[0],B[1]-A[1])||1;
+    for(let i=1;i<P.length-1;i++){const d=Math.abs((B[0]-A[0])*(A[1]-P[i][1])-(A[0]-P[i][0])*(B[1]-A[1]))/L;if(d>m){m=d;k=i;}}
+    return m>e?dp(P.slice(0,k+1),e).slice(0,-1).concat(dp(P.slice(k),e)):[A,B];};
+  const sm=P=>P.map((p,i)=>{if(i===0||i===P.length-1)return p;const q=P.slice(Math.max(0,i-2),i+3);return [q.reduce((s,v)=>s+v[0],0)/q.length,q.reduce((s,v)=>s+v[1],0)/q.length];});
+  let res=out.map(P=>dp(sm(P),2.2).map(p=>[p[0]*100/W,p[1]*100/W])).filter(P=>{let L=0;for(let i=1;i<P.length;i++)L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);P.L=L;return L>4||out.length===1;});
+  if(res.length>16){const thr=res.map(P=>P.L).sort((u,v)=>v-u)[15];res=res.filter(P=>P.L>=thr);}
+  const paths=res.map(P=>"M"+P.map(p=>Math.round(p[0])+" "+Math.round(p[1])).join("L"));
+  EGYSK[ch]=paths;return paths.length?paths:null;
+}
+function eBrowse(b){
+  b.appendChild(H("🔠 كل الرموز الهيروغليفية (حسب تصنيف جاردينر)"));const cats={};
+  EGYCODES.forEach((c,i)=>{const p=((c.match(/^[A-Za-z]+/)||["?"])[0]).toUpperCase();(cats[p]=cats[p]||[]).push(i);});
+  const bar=el("div","chips"),box=el("div","chips");
+  Object.keys(cats).forEach(p=>{const x=el("button","chip2",(EGYCAT[p]||p)+" · "+cats[p].length);x.onclick=()=>{box.innerHTML="";cats[p].forEach(i=>box.appendChild(eChip(String.fromCodePoint(0x13000+i),EGYCODES[i])));box.scrollIntoView({block:"nearest"});};bar.appendChild(x);});
+  b.appendChild(bar);b.appendChild(box);
+}
 const EGYOB={"أ / ء":"نسر مصري","إ":"ورقة غاب","ي":"ورقتا غاب","ي ٢":"خطّان مائلان (نهاية الكلمة)","و":"فرخ السمان","ضمة U":"علامة الضمة (حرف علة)","ب":"قدم","پ":"حصيرة / مقعد","ف":"أفعى ذات قرنين","م":"بومة","م ٢":"علامة م (بديلة)","ن":"ماء (موجات)","ن ٢":"التاج الأحمر","ر":"فم","ع":"ذراع","هـ":"مأوى من القصب","ح":"فتيلة ملفوفة","خ":"دائرة مخططة (مشيمة)","غ":"بطن حيوان","س":"حبل معقود","س / ص":"مزلاج الباب","ش":"بركة ماء","ق":"تل / منحدر","ج":"حامل جرّة","ت":"رغيف خبز","ث":"حبل ربط","د":"يد","دچ / چ":"كوبرا","ل / رو":"أسد","ك":"سلة"},EGYTR={"أ / ء":"ꜣ","إ":"j","ي":"y","ي ٢":"y","و":"w","ضمة U":"u","ب":"b","پ":"p","ف":"f","م":"m","م ٢":"m","ن":"n","ن ٢":"n","ر":"r","ع":"ꜥ","هـ":"h","ح":"ḥ","خ":"ḫ","غ":"ẖ","س":"s","س / ص":"z","ش":"š","ق":"q","ج":"g","ت":"t","ث":"ṯ","د":"d","دچ / چ":"ḏ","ل / رو":"rw","ك":"k"};
-LSAY.egy={"أ / ء":"ألف","إ":"همزة","ي":"ياء","ي ٢":"ياء","و":"واو","ضمة U":"ضمة","ب":"باء","پ":"باء","ف":"فاء","م":"ميم","م ٢":"ميم","ن":"نون","ن ٢":"نون","ر":"راء","ع":"عين","هـ":"هاء","ح":"حاء","خ":"خاء","غ":"غين","س":"سين","س / ص":"سين","ش":"شين","ق":"قاف","ج":"جيم","ت":"تاء","ث":"ثاء","د":"دال","دچ / چ":"دال","ل / رو":"لام","ك":"كاف"};
+LSAY.egy={};const HIERT={};Object.keys(EGYTR).forEach(k=>{if(!HIERT[EGYTR[k]])HIERT[EGYTR[k]]=HIER[k];});
 function hierSvg(ch,px){const NS="http://www.w3.org/2000/svg",v=document.createElementNS(NS,"svg");v.setAttribute("viewBox","0 0 100 100");v.style.cssText="width:"+px+"px;height:"+px+"px;vertical-align:middle";
   (HIER[ch]||[]).forEach(d=>{const p=document.createElementNS(NS,"path");p.setAttribute("d",d);p.setAttribute("fill","none");p.setAttribute("stroke","currentColor");p.setAttribute("stroke-width","7");p.setAttribute("stroke-linecap","round");p.setAttribute("stroke-linejoin","round");v.appendChild(p);});return v;}
 const EGY_NOTE="\n\nAncient Egyptian rules (apply to every Egyptian text you write): use Middle Egyptian, written in standard Egyptological transliteration (ꜣ j y ꜥ w b p f m n r h ḥ ḫ ẖ s š q k g t ṯ d ḏ). Keep sentences very short and simple and only use words and forms you are certain are attested; never invent grammar. Explain in Arabic. Keep every other instruction above (including JSON-only output) unchanged.";
-LANGS.egy={id:"egy",name:"المصرية القديمة",ar:"المصرية القديمة",flag:"𓂀",tutor:"إيمحوتب",tutorEn:"Imhotep",short:"Imhotep",logo:"𓂀",title:"إيمحوتب · لغة الفراعنة",sub:"تعلّم لغة الفراعنة بكل جوانبها",en:"Ancient Egyptian (Middle Egyptian)",book:"Middle Egyptian by James Allen and Gardiner's Egyptian Grammar (levels A1-C2)",tts:"ar-EG",dict:"ar",hello:"nfr",h1:"#2b2b2b",h2:"#4a4a4a",hs:"#222",bg:"#d4a017",male:true,
+LANGS.egy={id:"egy",name:"المصرية القديمة",ar:"المصرية القديمة",flag:"𓂀",tutor:"إيمحوتب",tutorEn:"Imhotep",short:"Imhotep",logo:"𓂀",title:"إيمحوتب · لغة الفراعنة",sub:"تعلّم لغة الفراعنة بكل جوانبها",en:"Ancient Egyptian (Middle Egyptian)",book:"Middle Egyptian by James Allen and Gardiner's Egyptian Grammar (levels A1-C2)",tts:"ar-EG",dict:"ar",hello:"ỉnḏ-ḥr.t",h1:"#2b2b2b",h2:"#4a4a4a",hs:"#222",bg:"#d4a017",male:true,
  map:MAPF("المصرية القديمة","الناطقين بالمصرية القديمة","إيمحوتب","Imhotep","ꜥnḫ  أو  nfr","ما الفرق بين العلامة الأحادية والثنائية؟","كيف أقرأ الاسم الملكي؟","اشرح الأبجدية الهيروغليفية خطوة بخطوة","ما هي المحدِّدات؟"),
  prac:n=>({ko:"ꜥnḫ wḏꜣ snb!",ar:"حياة، ازدهار، صحة! هل نتحدث اليوم عن «"+n+"»؟"}),
- SC:[{e:"👋",n:"تحية",ctx:"a scribe greets the learner in Ancient Egyptian",ko:"ꜥnḫ wḏꜣ snb!",ar:"حياة، ازدهار، صحة! أنا إيمحوتب، الكاتب."},
+ SC:[{e:"👋",n:"تحية",ctx:"a scribe greets the learner in Ancient Egyptian",ko:"ỉnḏ-ḥr.t!",ar:"أهلاً! أنا إيمحوتب، الكاتب."},
   {e:"🏛️",n:"المعبد",ctx:"visiting a temple and learning its words",ko:"ḥwt-nṯr",ar:"«بيت الإله» أي المعبد. هل تدخل معي؟"},
   {e:"🌊",n:"النيل",ctx:"talking about the Nile and the inundation",ko:"jtrw",ar:"النهر (النيل) هو الحياة لمصر."},
   {e:"📜",n:"الكاتب",ctx:"a scribe teaching writing with hieroglyphs",ko:"sš",ar:"الكاتب. تعالَ أعلّمك الكتابة بالهيروغليفية."},
   {e:"🔺",n:"الأهرام",ctx:"talking about the pyramids",ko:"mr",ar:"الهرم. هل تعرف من بناه؟"},
   {e:"𓂀",n:"الآلهة",ctx:"talking about the gods of Egypt",ko:"nṯrw",ar:"الآلهة. أخبرني بأي إله تريد أن نبدأ؟"}],
- PH:[["📜 كلمات وعبارات شهيرة",[["ꜥnḫ wḏꜣ snb","حياة، ازدهار، صحة (عبارة تحية)"],["nfr","جميل / جيد"],["kmt","مصر (الأرض السوداء)"],["ḥtp","سلام / رضا / قربان"],["jmn-rꜥ","آمون-رع"],["ꜥnḫ","حياة"],["rꜥ","رع (إله الشمس)"],["pr","بيت"],["mw","ماء"],["rn","اسم"]]]],
+ PH:[["📜 كلمات وعبارات شهيرة",[["ỉnḏ-ḥr.t","أهلاً (تحية)"],["ꜥnḫ wḏꜣ snb","حياة، ازدهار، صحة (عبارة تحية)"],["nfr","جميل / جيد"],["kmt","مصر (الأرض السوداء)"],["ḥtp","سلام / رضا / قربان"],["jmn-rꜥ","آمون-رع"],["ꜥnḫ","حياة"],["rꜥ","رع (إله الشمس)"],["pr","بيت"],["mw","ماء"],["rn","اسم"]]]],
  SEJ:{1:["العلامات الأحادية (الأبجدية)","اتجاه الكتابة والقراءة","المحدِّدات","الأسماء المذكر والمؤنث","المفرد والمثنى والجمع","الأرقام الأولى"],2:["الضمائر المتصلة","الجملة الاسمية","حروف الجر الأساسية","النفي","الصفات","أسماء الإشارة"],3:["الجملة الفعلية","صيغة sDm.f","الملكية","العلامات الثنائية","الجملة الظرفية","الأسماء الملكية والخراطيش"],4:["الأفعال الناقصة","الصيغ الفعلية المتقدمة","المبني للمجهول","الجمل الشرطية","الأوامر","المركبات الإضافية"],5:["نصوص القرابين","نصوص المقابر","القصص (حكاية سنوحي)","الجمل الموصولة","الأساليب الأدبية","القراءة من النصوص"],6:["نصوص الأهرام","النصوص الدينية","النصوص الملكية","التطور نحو القبطية","قراءة نقوش كاملة","مفردات متخصصة"]},
  TOPICS:PTOP("🔤|الأبجدية الهيروغليفية|uniliteral hieroglyphic signs and transliteration;🔤|اتجاه القراءة|reading direction and layout of hieroglyphs;🔤|المحدِّدات|determinatives;🧩|الضمائر|suffix pronouns;🧩|الجملة الاسمية|nominal sentences;🧩|الجملة الفعلية|verbal sentences;🧩|المفرد والمثنى والجمع|singular dual plural;🧩|حروف الجر|prepositions;🧩|النفي|negation;🔢|الأرقام|numbers;📜|الأسماء الملكية|royal names and cartouches;🏺|الآلهة|gods and goddesses;⚰️|صيغة القربان|offering formula;🌾|النيل والحياة|Nile, agriculture and daily life;🏛️|المعابد|temples and priests;📖|قراءة نقوش قصيرة|reading short inscriptions")};
 
@@ -1418,25 +1528,26 @@ function letterInfo(ch){
   else if(id==="zh")r.push(["البينيين",ZHPY[ch]],["المعنى",ZHM[ch]]);
   else if(id==="ru")r.push(["اسم الحرف",LSAY.ru[ch]],["صوته بالعربية",RUS[ch]]);
   else if(id==="ar")r.push(["اسم الحرف",LSAY.ar[ch]],["أشكاله",arForms(ch)]);
-  else if(id==="egy")r.push(["الرمز",EGYOB[ch]],["الصوت (التحويل الحرفي)",EGYTR[ch]]);if(NAT==="ar")r.push(["النطق بالعربية",ch]);
+  else if(id==="egy"){const d=EGYDB[ch]||{};r.push(["الرمز",d.n||"علامة هيروغليفية"],["كود جاردينر",EGYCODE[ch]]);if(d.t)r.push(["الصوت (التحويل الحرفي)",d.t]);if(d.t&&NAT==="ar"&&d.a)r.push(["النطق بالعربية",d.a]);if(!d.t)r.push(["القيمة الصوتية","لا يوجد صوت ثابت مسجَّل لهذا الرمز؛ يُقرأ حسب الكلمة أو يُستخدم محدِّداً للمعنى."]);}
   else r.push(["اسم الحرف بالعربية",(id==="es"?LATES:LATEN)[ch]]);
   return r.filter(x=>x[1]);
 }
 function openWriter(ch){
   const w=$("abcw");w.innerHTML="";w.classList.remove("hidden");
   {const cl=el("button","btn ghost sm","✕ إغلاق");cl.onclick=()=>w.classList.add("hidden");w.appendChild(cl);}
-  const st=(LG.id==="egy"?HIER:HSTR)[ch],NS="http://www.w3.org/2000/svg",mk=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e;};
-  const top=el("div","word");if(LG.id==="egy"){const gg=el("div","gk","");gg.appendChild(hierSvg(ch,72));top.appendChild(gg);}else top.appendChild(el("div","gk",ch));w.appendChild(top);
-  const sr=el("div","chips");[["🐢","بطيء"],["🚶","متوسط"],["🐇","طبيعي"]].forEach(([ic,t],i)=>{const bb=el("button","chip2","🔊 "+ic+" "+t);bb.onclick=()=>letterSay(ch,i);sr.appendChild(bb);});w.appendChild(sr);
+  const SW=LG.id==="egy"?3.5:7,st=(LG.id==="egy"?eStrokes(ch):HSTR[ch]),NS="http://www.w3.org/2000/svg",mk=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e;};
+  const top=el("div","word");if(LG.id==="egy"){const gg=el("div","wg2","");gg.textContent=ch;top.appendChild(gg);}else top.appendChild(el("div","gk",ch));w.appendChild(top);
+  const sr=el("div","chips");[["🐢","بطيء"],["🚶","متوسط"],["🐇","طبيعي"]].forEach(([ic,t],i)=>{const bb=el("button","chip2","🔊 "+ic+" "+t);bb.onclick=()=>letterSay(ch,i);sr.appendChild(bb);});if(!(LG.id==="egy"&&!(EGYDB[ch]&&EGYDB[ch].t)))w.appendChild(sr);
   letterInfo(ch).forEach(([k,v])=>{const r=el("div","wi");r.appendChild(el("b","",k+": "));r.appendChild(LG.id==="egy"?el("span","",v):document.createTextNode(v));w.appendChild(r);});
+  if(LG.id==="egy"&&!st){eTrace(w,ch);return;}
   const svg=mk("svg",{viewBox:"0 0 100 100"});svg.style.cssText="width:220px;height:220px;display:block;margin:8px auto;background:rgba(127,127,127,.1);border-radius:16px";
   let ps=[],len=1,dur=.9;
-  if(st){st.forEach(d=>svg.appendChild(mk("path",{d,fill:"none",stroke:"rgba(127,127,127,.28)","stroke-width":7,"stroke-linecap":"round","stroke-linejoin":"round"})));
-    ps=st.map(d=>{const p=mk("path",{d,fill:"none",stroke:"#6c4ee6","stroke-width":7,"stroke-linecap":"round","stroke-linejoin":"round",pathLength:1});svg.appendChild(p);return p;});}
+  if(st){st.forEach(d=>svg.appendChild(mk("path",{d,fill:"none",stroke:"rgba(127,127,127,.28)","stroke-width":SW,"stroke-linecap":"round","stroke-linejoin":"round"})));
+    ps=st.map(d=>{const p=mk("path",{d,fill:"none",stroke:"#6c4ee6","stroke-width":SW,"stroke-linecap":"round","stroke-linejoin":"round",pathLength:1});svg.appendChild(p);return p;});}
   else{const t=mk("text",{x:50,y:72,"text-anchor":"middle","font-size":68,fill:"rgba(127,127,127,.35)"});t.textContent=ch;svg.appendChild(t);}
   const hide=p=>{p.style.transition="none";p.style.strokeDasharray=len;p.style.strokeDashoffset=len;},draw=p=>{hide(p);p.getBoundingClientRect();p.style.transition="stroke-dashoffset "+dur+"s linear";p.style.strokeDashoffset=0;};
   ps.forEach(hide);w.appendChild(svg);
-  const info=el("div","sub",st?"عدد الخطوط: "+st.length:"لا تتوفر خطوط الكتابة لهذا الحرف بعد.");w.appendChild(info);
+  const info=el("div","sub",st?"عدد الخطوط: "+st.length+(LG.id==="egy"?" (مأخوذة من شكل الرمز الحقيقي وترتيبها تقريبي من الأعلى للأسفل)":""):"لا تتوفر خطوط الكتابة لهذا الحرف بعد.");w.appendChild(info);
   let k=0;const row=el("div","chips"),bs=el("button","chip2","👣 جزء جزء"),ba=el("button","chip2","✍️ كاملة مرة واحدة"),br=el("button","chip2","🔄 إعادة");
   bs.onclick=()=>{if(!st){ps.forEach(draw);return;}if(k>=ps.length){ps.forEach(hide);k=0;}draw(ps[k]);k++;info.textContent="الخط "+k+" / "+ps.length;};
   ba.onclick=()=>{ps.forEach(hide);k=0;ps.forEach((p,i)=>setTimeout(()=>draw(p),i*(dur*1000+150)));};br.onclick=()=>{ps.forEach(hide);k=0;};
@@ -1455,7 +1566,7 @@ function openWriter(ch){
   const inkDraw=(P,col)=>{c.strokeStyle=col;c.lineWidth=16;c.lineCap="round";c.lineJoin="round";c.beginPath();P.forEach(([x,y],i)=>i?c.lineTo(x*5.2,y*5.2):c.moveTo(x*5.2,y*5.2));if(P.length===1)c.lineTo(P[0][0]*5.2+.1,P[0][1]*5.2);c.stroke();};
   const tint=col=>{cv.style.background=col||"rgba(127,127,127,.05)";};
   const paint=()=>{c.clearRect(0,0,520,520);
-    if(guide)for(let i=(flash&&flash.ok?flash.i:cur);i<st.length;i++){const f=flash&&flash.i===i;stroke(P2[i],f?flash.col:(i===cur?"rgba(127,127,127,.5)":"rgba(127,127,127,.22)"),f?9:7);}
+    if(guide)for(let i=(flash&&flash.ok?flash.i:cur);i<st.length;i++){const f=flash&&flash.i===i;stroke(P2[i],f?flash.col:(i===cur?"rgba(127,127,127,.5)":"rgba(127,127,127,.22)"),f?SW+2:SW);}
     ink.forEach(P=>inkDraw(P,"#6c4ee6"));
     if(cur<st.length){const q=exp[cur][0];c.fillStyle="#6c4ee6";c.beginPath();c.arc(q[0]*5.2,q[1]*5.2,13,0,7);c.fill();c.fillStyle="#fff";c.font="bold 18px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(String(cur+1),q[0]*5.2,q[1]*5.2+1);}};
   paint();const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*100/r.width,(e.clientY-r.top)*100/r.height];};
@@ -1541,11 +1652,11 @@ async function pracDict(){
   c.appendChild(ta);c.appendChild(hb);c.appendChild(hp);c.appendChild(ck);c.appendChild(res);c.appendChild(nx);o.appendChild(c);setTimeout(()=>speakAt(s0.ko,rateLv()[1]),300);
 }
 function pracLetters(){
-  const o=$("pout"),all=(ABC[LG.id]||[]).map(g=>[...g[1]]).flat();if(all.length<4)return;let n=0,ok=0;const total=10;
+  const o=$("pout"),all=(LG.id==="egy"?[...ABC.egy[0][1]]:(ABC[LG.id]||[]).map(g=>[...g[1]]).flat());if(all.length<4)return;let n=0,ok=0;const total=10;
   const q=()=>{o.innerHTML="";if(n>=total){o.appendChild(el("div","card","🏁 "+ok+" / "+total));const r=el("button","btn block","🔁 مرة أخرى");r.onclick=pracLetters;o.appendChild(r);S.xp+=ok;touchDay();stats();saveProgress();return;}
     const ans=all[Math.random()*all.length|0],opts=[ans];while(opts.length<4){const x=all[Math.random()*all.length|0];if(!opts.includes(x))opts.push(x);}opts.sort(()=>Math.random()-.5);
     const c=el("div","card");c.appendChild(el("div","sub",(n+1)+" / "+total+" — أي حرف سمعت؟"));const pl=el("button","btn block","🔊 استمع");pl.onclick=()=>letterSay(ans,1);c.appendChild(pl);
-    const g=el("div","chips");opts.forEach(x=>{const b=el("button","chip2 gk",x);b.dataset.k=x;if(LG.id==="egy"){b.textContent="";b.appendChild(hierSvg(x,34));}b.onclick=()=>{if(x===ans)ok++;n++;[...g.children].forEach(y=>{if(y.dataset.k===ans||y===b){y.style.background=y.dataset.k===ans?"#2fb67c":"#e5484d";y.style.color="#fff";}y.onclick=null;});setTimeout(q,900);};g.appendChild(b);});
+    const g=el("div","chips");opts.forEach(x=>{const b=el("button","chip2 gk",x);b.dataset.k=x;if(LG.id==="egy"){b.style.fontFamily='"Noto Sans Egyptian Hieroglyphs","Segoe UI Historic","Egyptian Text",sans-serif';b.style.fontSize="28px";}b.onclick=()=>{if(x===ans)ok++;n++;[...g.children].forEach(y=>{if(y.dataset.k===ans||y===b){y.style.background=y.dataset.k===ans?"#2fb67c":"#e5484d";y.style.color="#fff";}y.onclick=null;});setTimeout(q,900);};g.appendChild(b);});
     c.appendChild(g);o.appendChild(c);setTimeout(()=>letterSay(ans,1),200);};q();
 }
 async function pracStory(){
