@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#6c4ee6"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap" rel="stylesheet">
 <title>Bunny Learn Language</title>
 <style>
 :root{--bg:#f4f2fa;--card:#fff;--ink:#1d1b26;--mut:#6b6880;--acc:#6c4cf0;--acc2:#ff7ab6;--ok:#16a34a;--bad:#dc2626;--line:#e6e2f2;--ko:#eef0ff}
@@ -167,7 +170,10 @@ ruby rt{font-size:.66em;opacity:.9;font-weight:500;letter-spacing:.2px}
 #abcw.sheet{position:fixed;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;z-index:110;border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.3);margin:0}
 .wi{margin:4px 0;font-size:15px}
 #abcw.hidden{display:none}
-.hgl,.hgl2,.wg2{font-family:"Noto Sans Egyptian Hieroglyphs","Segoe UI Historic","Egyptian Text","Noto Sans Symbols",sans-serif}
+@font-face{font-family:EgyHier;src:local("Noto Sans Egyptian Hieroglyphs"),local("NotoSansEgyptianHieroglyphs-Regular"),url("fonts/NotoSansEgyptianHieroglyphs-Regular.ttf");font-display:swap}
+#offb{margin:8px 12px;padding:10px 14px;border-radius:14px;background:#e7f0ff;color:#1b3a7a;font-size:14px}
+.accb{margin:4px 0}
+.hgl,.hgl2,.wg2{font-family:EgyHier,"Noto Sans Egyptian Hieroglyphs","Segoe UI Historic","Egyptian Text","Noto Sans Symbols",sans-serif}
 .hgl{font-size:30px;line-height:2.2;direction:ltr;text-align:left}.hgl rt{font-family:system-ui,sans-serif;font-size:11px;opacity:.9}
 .hgl2{display:block;font-size:30px;line-height:1.15}.hs2{display:block;font-size:12px;opacity:.85}.wg2{font-size:72px;line-height:1.1}
 .lrow{margin:8px 0}.lbar{display:flex;border-radius:999px;overflow:hidden;border:1px solid rgba(127,127,127,.35);margin-top:6px}
@@ -207,7 +213,8 @@ body[data-tl="ja"] .ko,body[data-tl="ja"] .gh,body[data-tl="ja"] .gk{font-family
     <span class="chip" id="stk">🔥 0</span>
     <button class="chip" id="gear" aria-label="الإعدادات" title="الإعدادات">⚙️</button>
   </div>
-  <div id="warn" class="hidden">الذكاء الاصطناعي غير مفعّل. اضغط ⚙️ وضع مفتاح Groq ليعمل التطبيق.</div>
+  <div id="offb" class="hidden">📴 وضع بدون إنترنت — الدروس المحفوظة والتمارين المحلية متاحة</div>
+<div id="warn" class="hidden">الذكاء الاصطناعي غير متصل بعد. افتح ⚙️ وأدخل رابط الخادم (مرة واحدة فقط).</div>
 
   <main>
     <section class="screen" id="s-lang"></section>
@@ -359,6 +366,7 @@ body[data-tl="ja"] .ko,body[data-tl="ja"] .gh,body[data-tl="ja"] .gk{font-family
 <div id="setBg" class="hidden"><div id="setBox">
   <h3>⚙️ الإعدادات</h3>
   <div id="who" class="note" style="margin:0 0 6px"></div>
+  <div id="setBE"></div>
   <div id="setLangs"></div>
   <div id="setExtra"></div>
   <label for="apiKey">مفتاح Groq API</label>
@@ -1374,6 +1382,7 @@ function letterSay(ch,i){ if(LG.id==="egy"){const d=EGYDB[ch];if(d&&d.t)speakAt(
 function renderAbc(){
   const b=$("s-abc"); b.innerHTML=""; b.appendChild(el("h3","","✍️ الحروف وطريقة كتابتها"));
   b.appendChild(el("div","sub","اضغط أي حرف لترى كتابته جزءاً جزءاً أو كاملاً، ثم جرّب الكتابة بنفسك."));
+  if(LG.id==="egy")b.appendChild(el("div","sub",egyFontOK()?"✅ خط الهيروغليفية يعمل على جهازك":"⚠️ جهازك لا يدعم خط الهيروغليفية الآن: استُخدمت رسومات بديلة للأبجدية وأكواد جاردينر لباقي الرموز. شغّل الإنترنت لمرة واحدة لتحميل الخط (انظر SETUP.md)."));
   (ABC[LG.id]||[]).forEach(([t,str])=>{ b.appendChild(H(t)); const g=el("div","chips"); [...str].forEach(ch=>{const x=LG.id==="egy"?eChip(ch,eSub(ch)):(()=>{const y=el("button","chip2 gk",ch);y.onclick=()=>{openWriter(ch);letterSay(ch,1);};return y;})(); g.appendChild(x);}); b.appendChild(g); });
   if(LG.id==="egy")eBrowse(b);
   const w=el("div","card sheet hidden"); w.id="abcw"; b.appendChild(w);
@@ -1407,14 +1416,14 @@ function egySpeech(t){if(!LG||LG.id!=="egy")return t;const tk=egyToks(t);if(!tk.
 function addHier(node,text){
   if(LG.id!=="egy"||!text)return;const tk=egyToks(text);if(!tk.some(x=>x.g))return;node.innerHTML="";node.classList.add("hgl");
   tk.forEach(x=>{if(x.sp){node.appendChild(document.createTextNode(" "));return;}if(x.gap)return;if(x.p){node.appendChild(document.createTextNode(x.p));return;}
-    const r=document.createElement("ruby");r.className="hg";r.appendChild(document.createTextNode(x.g));const rt=document.createElement("rt");rt.textContent=NAT==="ar"?(EGYDB[x.g].a||x.t):x.t;r.appendChild(rt);node.appendChild(r);});
+    const r=document.createElement("ruby");r.className="hg";r.appendChild(hieroNode(x.g,30));const rt=document.createElement("rt");rt.textContent=x.t;r.appendChild(rt);node.appendChild(r);});
 }
-const eSub=g=>{const d=EGYDB[g]||{};return NAT==="ar"?(d.a||d.t||""):(d.t||"");};
-function eChip(ch,sub){const x=el("button","chip2","");x.textContent="";const g=document.createElement("span");g.className="hgl2";g.textContent=ch;const t=document.createElement("span");t.className="hs2";t.textContent=sub||"";x.appendChild(g);x.appendChild(t);x.onclick=()=>{openWriter(ch);letterSay(ch,1);};return x;}
+const eSub=g=>{const d=EGYDB[g]||{};return d.t||"";};
+function eChip(ch,sub){const x=el("button","chip2","");x.textContent="";const g=document.createElement("span");g.className="hgl2";g.appendChild(hieroNode(ch,30));const t=document.createElement("span");t.className="hs2";t.textContent=sub||"";x.appendChild(g);x.appendChild(t);x.onclick=()=>{openWriter(ch);letterSay(ch,1);};return x;}
 
 function eTrace(w,ch){
   w.appendChild(H("🖍️ ارسم الرمز بنفسك (تتبّع شكله الحقيقي)"));
-  const N=520,T=26,FF='"Noto Sans Egyptian Hieroglyphs","Segoe UI Historic","Egyptian Text",sans-serif';
+  const N=520,T=26,FF='EgyHier,"Noto Sans Egyptian Hieroglyphs","Segoe UI Historic","Egyptian Text",sans-serif';
   const mkc=()=>{const c=document.createElement("canvas");c.width=c.height=N;return c;};
   const t0=mkc(),x0=t0.getContext("2d");x0.font="400px "+FF;x0.textAlign="center";x0.textBaseline="middle";x0.fillText(ch,N/2,N/2);
   const d0=x0.getImageData(0,0,N,N).data;let x1=N,y1=N,x2=0,y2=0;
@@ -1449,10 +1458,28 @@ function eTrace(w,ch){
   [ck,un,cl,g1].forEach(b=>r2.appendChild(b));w.appendChild(r2);
 }
 
+
+let EGYOKC=null;
+const EGYFF='EgyHier,"Noto Sans Egyptian Hieroglyphs","Segoe UI Historic","Egyptian Text",sans-serif';
+function egyFontOK(){
+  if(EGYOKC!==null)return EGYOKC;
+  try{const f=n=>{const c=document.createElement("canvas");c.width=c.height=48;const x=c.getContext("2d");x.font="36px "+EGYFF;x.textBaseline="top";x.fillText(n,4,4);return x.getImageData(0,0,48,48).data;};
+    const a=f("\u{13000}"),b=f("\u{13080}");let ink=0,diff=0;for(let i=3;i<a.length;i+=4){if(a[i]>40||b[i]>40)ink++;if(Math.abs(a[i]-b[i])>40)diff++;}EGYOKC=ink>30&&diff>30;}catch(e){EGYOKC=false;}
+  return EGYOKC;
+}
+try{if(document.fonts&&document.fonts.load)document.fonts.load('30px EgyHier','\u{13000}').then(()=>{EGYOKC=null;}).catch(()=>{});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{EGYOKC=null;});}catch(e){}
+function hierPaths(paths,px){const NS="http://www.w3.org/2000/svg",v=document.createElementNS(NS,"svg");v.setAttribute("viewBox","0 0 100 100");v.style.cssText="width:"+px+"px;height:"+px+"px;vertical-align:middle";
+  paths.forEach(d=>{const p=document.createElementNS(NS,"path");p.setAttribute("d",d);p.setAttribute("fill","none");p.setAttribute("stroke","currentColor");p.setAttribute("stroke-width","6");p.setAttribute("stroke-linecap","round");p.setAttribute("stroke-linejoin","round");v.appendChild(p);});return v;}
+function hieroNode(g,px){
+  if(egyFontOK())return document.createTextNode(g);
+  const d=EGYDB[g],st=d&&d.t&&HIERT[d.t];if(st)return hierPaths(st,px);
+  const sp=document.createElement("span");sp.style.cssText="display:inline-block;border:1px solid currentColor;border-radius:6px;padding:1px 4px;font:600 "+Math.max(10,Math.round(px*.38))+"px system-ui";sp.textContent=EGYCODE[g]||"?";return sp;
+}
 const EGYSK={};
 function eStrokes(ch,ff){
+  if(!ff&&!egyFontOK()){const d=EGYDB[ch];return (d&&d.t&&HIERT[d.t])||null;}
   if(EGYSK[ch])return EGYSK[ch].length?EGYSK[ch]:null;
-  const FF=ff||'"Noto Sans Egyptian Hieroglyphs","Segoe UI Historic","Egyptian Text",sans-serif',M=520,W=220;
+  const FF=ff||'EgyHier,"Noto Sans Egyptian Hieroglyphs","Segoe UI Historic","Egyptian Text",sans-serif',M=520,W=220;
   const t0=document.createElement("canvas");t0.width=t0.height=M;const g0=t0.getContext("2d");g0.font="400px "+FF;g0.textAlign="center";g0.textBaseline="middle";g0.fillText(ch,M/2,M/2);
   const d0=g0.getImageData(0,0,M,M).data;let x1=M,y1=M,x2=0,y2=0;
   for(let y=0;y<M;y++)for(let x=0;x<M;x++)if(d0[(y*M+x)*4+3]>40){if(x<x1)x1=x;if(x>x2)x2=x;if(y<y1)y1=y;if(y>y2)y2=y;}
@@ -1521,6 +1548,13 @@ LANGS.egy={id:"egy",name:"المصرية القديمة",ar:"المصرية ال
  SEJ:{1:["العلامات الأحادية (الأبجدية)","اتجاه الكتابة والقراءة","المحدِّدات","الأسماء المذكر والمؤنث","المفرد والمثنى والجمع","الأرقام الأولى"],2:["الضمائر المتصلة","الجملة الاسمية","حروف الجر الأساسية","النفي","الصفات","أسماء الإشارة"],3:["الجملة الفعلية","صيغة sDm.f","الملكية","العلامات الثنائية","الجملة الظرفية","الأسماء الملكية والخراطيش"],4:["الأفعال الناقصة","الصيغ الفعلية المتقدمة","المبني للمجهول","الجمل الشرطية","الأوامر","المركبات الإضافية"],5:["نصوص القرابين","نصوص المقابر","القصص (حكاية سنوحي)","الجمل الموصولة","الأساليب الأدبية","القراءة من النصوص"],6:["نصوص الأهرام","النصوص الدينية","النصوص الملكية","التطور نحو القبطية","قراءة نقوش كاملة","مفردات متخصصة"]},
  TOPICS:PTOP("🔤|الأبجدية الهيروغليفية|uniliteral hieroglyphic signs and transliteration;🔤|اتجاه القراءة|reading direction and layout of hieroglyphs;🔤|المحدِّدات|determinatives;🧩|الضمائر|suffix pronouns;🧩|الجملة الاسمية|nominal sentences;🧩|الجملة الفعلية|verbal sentences;🧩|المفرد والمثنى والجمع|singular dual plural;🧩|حروف الجر|prepositions;🧩|النفي|negation;🔢|الأرقام|numbers;📜|الأسماء الملكية|royal names and cartouches;🏺|الآلهة|gods and goddesses;⚰️|صيغة القربان|offering formula;🌾|النيل والحياة|Nile, agriculture and daily life;🏛️|المعابد|temples and priests;📖|قراءة نقوش قصيرة|reading short inscriptions")};
 
+
+ABC.fr=[["الحروف الفرنسية","ABCDEFGHIJKLMNOPQRSTUVWXYZ"],["الحروف الخاصة والمشكَّلة","éèêëàâùûüîïôçœæÿ"]];
+ABC.de=[["الحروف الألمانية","ABCDEFGHIJKLMNOPQRSTUVWXYZ"],["الحروف الخاصة","ÄÖÜß"]];
+const FRA=Object.assign(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ","آ|بي|سي|دي|إيه خفيفة (ə)|إف|جي|آش (صامتة)|إي|جي|كا|إل|إم|إن|أو|بي|كو|إير|إس|تي|يو (ü)|في|دوبل في|إيكس|إيغريك|زيد"),zip("éèêëàâùûüîïôçœæÿ","إي مغلقة (é)|إيه مفتوحة (è)|إيه مفتوحة (ê)|إي منفصلة (ë)|آ مفتوحة (à)|آ (â)|يو (ù للتمييز فقط)|يو (û)|يو منفصلة (ü)|إي (î)|إي منفصلة (ï)|أو مغلقة (ô)|س (ç)|أو مفتوحة (œ)|أي (æ)|إي (ÿ)"));
+const DEA=Object.assign(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ","آ|بيه|تسيه|ديه|إيه|إف|غيه|ها|إي|يوت|كا|إل|إم|إن|أو|بيه|كو|إر|إس|تيه|أو|فاو|فيه|إكس|إبسيلون|تسيت"),zip("ÄÖÜß","إيه مفتوحة (ä)|أو بشفتين مضمومتين (ö)|يو بشفتين مضمومتين (ü)|س مضاعفة (ss)"));
+function accentBar(inp){const bar=el("div","chips");bar.className="chips accb";for(const c of LG.chars||""){const b=el("button","chip2",c);b.type="button";b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const a=inp.selectionStart==null?inp.value.length:inp.selectionStart,z=inp.selectionEnd==null?a:inp.selectionEnd;inp.value=inp.value.slice(0,a)+c+inp.value.slice(z);inp.focus();try{inp.setSelectionRange(a+1,a+1);}catch(e){}inp.dispatchEvent(new Event("input"));};bar.appendChild(b);}return bar;}
+function setupAccents(){const old=document.getElementById("accb");if(old)old.remove();const i=$("inp");if(i)i.lang=LG.id;if(!LG.chars||!i||!i.parentElement)return;const bar=accentBar(i);bar.id="accb";i.parentElement.parentElement.insertBefore(bar,i.parentElement);}
 function letterInfo(ch){
   const id=LG.id,r=[];
   if(id==="ko")r.push(["اسم الحرف",LSAY.ko[ch]],["صوته بالعربية",KOS[ch]]);
@@ -1529,17 +1563,17 @@ function letterInfo(ch){
   else if(id==="ru")r.push(["اسم الحرف",LSAY.ru[ch]],["صوته بالعربية",RUS[ch]]);
   else if(id==="ar")r.push(["اسم الحرف",LSAY.ar[ch]],["أشكاله",arForms(ch)]);
   else if(id==="egy"){const d=EGYDB[ch]||{};r.push(["الرمز",d.n||"علامة هيروغليفية"],["كود جاردينر",EGYCODE[ch]]);if(d.t)r.push(["الصوت (التحويل الحرفي)",d.t]);if(d.t&&NAT==="ar"&&d.a)r.push(["النطق بالعربية",d.a]);if(!d.t)r.push(["القيمة الصوتية","لا يوجد صوت ثابت مسجَّل لهذا الرمز؛ يُقرأ حسب الكلمة أو يُستخدم محدِّداً للمعنى."]);}
-  else r.push(["اسم الحرف بالعربية",(id==="es"?LATES:LATEN)[ch]]);
+  else r.push(["اسم الحرف بالعربية",(({es:LATES,fr:FRA,de:DEA})[id]||LATEN)[ch]]);
   return r.filter(x=>x[1]);
 }
 function openWriter(ch){
   const w=$("abcw");w.innerHTML="";w.classList.remove("hidden");
   {const cl=el("button","btn ghost sm","✕ إغلاق");cl.onclick=()=>w.classList.add("hidden");w.appendChild(cl);}
-  const SW=LG.id==="egy"?3.5:7,st=(LG.id==="egy"?eStrokes(ch):HSTR[ch]),NS="http://www.w3.org/2000/svg",mk=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e;};
-  const top=el("div","word");if(LG.id==="egy"){const gg=el("div","wg2","");gg.textContent=ch;top.appendChild(gg);}else top.appendChild(el("div","gk",ch));w.appendChild(top);
+  const SW=LG.id==="egy"?3.5:7,st=(LG.id==="egy"?eStrokes(ch):(HSTR[ch]||eStrokes(ch,"system-ui, sans-serif"))),NS="http://www.w3.org/2000/svg",mk=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e;};
+  const top=el("div","word");if(LG.id==="egy"){const gg=el("div","wg2","");gg.appendChild(hieroNode(ch,72));top.appendChild(gg);}else top.appendChild(el("div","gk",ch));w.appendChild(top);
   const sr=el("div","chips");[["🐢","بطيء"],["🚶","متوسط"],["🐇","طبيعي"]].forEach(([ic,t],i)=>{const bb=el("button","chip2","🔊 "+ic+" "+t);bb.onclick=()=>letterSay(ch,i);sr.appendChild(bb);});if(!(LG.id==="egy"&&!(EGYDB[ch]&&EGYDB[ch].t)))w.appendChild(sr);
   letterInfo(ch).forEach(([k,v])=>{const r=el("div","wi");r.appendChild(el("b","",k+": "));r.appendChild(LG.id==="egy"?el("span","",v):document.createTextNode(v));w.appendChild(r);});
-  if(LG.id==="egy"&&!st){eTrace(w,ch);return;}
+  if(LG.id==="egy"&&!st){if(!egyFontOK()){w.appendChild(el("div","sub","خط الهيروغليفية غير متوفر على جهازك فلا يمكن تتبّع هذا الرمز. شغّل الإنترنت لتحميل الخط أو ضع ملف الخط (انظر SETUP.md)."));return;}eTrace(w,ch);return;}
   const svg=mk("svg",{viewBox:"0 0 100 100"});svg.style.cssText="width:220px;height:220px;display:block;margin:8px auto;background:rgba(127,127,127,.1);border-radius:16px";
   let ps=[],len=1,dur=.9;
   if(st){st.forEach(d=>svg.appendChild(mk("path",{d,fill:"none",stroke:"rgba(127,127,127,.28)","stroke-width":SW,"stroke-linecap":"round","stroke-linejoin":"round"})));
@@ -1605,6 +1639,7 @@ function renderSetExtra(){
   ti.onchange=()=>remSet({on:remGet().on,time:ti.value||"20:00"});
   tg.onclick=async()=>{const c=remGet();c.on=!c.on;if(c.on&&window.Notification&&Notification.permission==="default"){try{await Notification.requestPermission();}catch(e){}}remSet(c);renderSetExtra();};
   rr.appendChild(tg);rr.appendChild(ti);b.appendChild(rr);b.appendChild(el("div","sub","التذكير يعمل أثناء فتح التطبيق أو تشغيله في الخلفية."));
+  if(window.__pwaPrompt){const ib=el("button","chip2","📲 تثبيت التطبيق على الهاتف");ib.onclick=()=>{window.__pwaPrompt.prompt();};b.appendChild(ib);}
 }
 function badges(){const w=(S.words||[]).length;return [[S.streak>=3,"🔥 3 أيام متتالية"],[S.streak>=7,"🔥🔥 أسبوع متواصل"],[S.streak>=30,"🏆 شهر متواصل"],[w>=10,"📝 10 كلمات"],[w>=50,"📚 50 كلمة"],[w>=100,"🎓 100 كلمة"],[S.xp>=100,"⭐ 100 نقطة"],[S.xp>=500,"🌟 500 نقطة"],[S.xp>=1000,"👑 1000 نقطة"]].filter(x=>x[0]).map(x=>x[1]);}
 const nrm=t=>String(t).toLowerCase().replace(/[\s.,!?;:'"“”‘’«»。，！？、…\-—()（）]/g,"");
@@ -1616,8 +1651,13 @@ function cmpShow(target,said){
   [...target].forEach(ch=>{const sp=document.createElement("span");sp.textContent=ch;if(nrm(ch)){if(!mk[k])sp.style.color="#e5484d";k++;}line.appendChild(sp);});
   box.appendChild(line);box.appendChild(el("div","sub","✍️ "+said));return {box,pct};}
 const rndTopic=()=>DICT_TOPICS[Math.random()*DICT_TOPICS.length|0];
-async function pracSentence(){return parseJSON((await ask(`Write one natural Korean sentence (6 to 12 words) suitable for CEFR level ${S.level}, about the topic: ${rndTopic()}. Return ONLY JSON {"ko":"","ar":"Arabic translation"}`,{cache:false})).text);}
-const needAI=o=>{o.innerHTML="";o.appendChild(el("div","card","هذا التمرين يحتاج تفعيل الذكاء الاصطناعي بمفتاح Groq."));};
+async function pracSentence(){
+  const key="bunny_sent:"+LG.id+":"+S.level;let list=[];try{list=JSON.parse(MEM[key]||"[]");}catch(e){}
+  if(navigator.onLine!==false&&ask){try{const a=parseJSON((await ask(`Write one natural Korean sentence (6 to 12 words) suitable for CEFR level ${S.level}, about the topic: ${rndTopic()}. Return ONLY JSON {"ko":"","ar":"Arabic translation"}`,{cache:false})).text);
+    if(a&&a.ko){list.unshift(a);list=list.slice(0,40);MEM[key]=JSON.stringify(list);idbPut(key,MEM[key]);return a;}}catch(e){}}
+  if(list.length)return list[Math.random()*list.length|0];throw new Error("no sentence");
+}
+const needAI=o=>{o.innerHTML="";o.appendChild(el("div","card","هذا التمرين يحتاج الذكاء الاصطناعي (اتصال بالإنترنت وخادم مربوط)."));};
 const BOXD=[0,1,3,7,14];
 function pracCards(){
   const o=$("pout");o.innerHTML="";S.words=S.words||[];const now=Date.now(),due=S.words.filter(w=>!w.due||w.due<=now);
@@ -1634,7 +1674,7 @@ async function pracPron(){
   try{s0=await pracSentence();}catch(e){o.innerHTML="";o.appendChild(el("div","card","تعذّر تجهيز الجملة، حاول مرة أخرى."));return;}
   o.innerHTML="";const c=el("div","card");c.appendChild(el("div","gk ko",s0.ko));c.appendChild(el("div","ar",s0.ar||""));c.appendChild(speedRow(s0.ko));
   const rb=el("button","btn block","🎤 سجّل نطقك"),res=el("div","");
-  rb.onclick=()=>{if(_wr){_wr.stop();rb.textContent="جاري التحليل...";return;}if(!canWhisper()){res.textContent="التسجيل يحتاج Chrome ومفتاح Groq.";return;}rb.textContent="⏹ إيقاف";
+  rb.onclick=()=>{if(_wr){_wr.stop();rb.textContent="جاري التحليل...";return;}if(!canWhisper()){res.textContent="التسجيل يحتاج Chrome واتصال الخادم.";return;}rb.textContent="⏹ إيقاف";
     whisperStart(t=>{rb.textContent="🎤 سجّل مرة أخرى";res.innerHTML="";const r=cmpShow(s0.ko,t);res.appendChild(r.box);if(r.pct>=85){S.xp+=3;touchDay();stats();saveProgress();}},()=>{rb.textContent="🎤 سجّل نطقك";res.textContent="تعذّر التسجيل.";});};
   const nx=el("button","btn ghost block","⏭ جملة أخرى");nx.onclick=pracPron;c.appendChild(rb);c.appendChild(res);c.appendChild(nx);o.appendChild(c);
 }
@@ -1649,14 +1689,14 @@ async function pracDict(){
   hb.onclick=()=>{hl=Math.min(3,hl+1);const t=s0.ko,sp=/\s/.test(t);
     hp.textContent=hl===1?(sp?t.split(/\s+/).map(x=>[...x][0]+"…").join("  "):[...t].map((c,i)=>i%2?"＿":c).join("")):hl===2?(s0.ar||""):t;
     hb.textContent="💡 مساعدة ("+hl+"/3)";};
-  c.appendChild(ta);c.appendChild(hb);c.appendChild(hp);c.appendChild(ck);c.appendChild(res);c.appendChild(nx);o.appendChild(c);setTimeout(()=>speakAt(s0.ko,rateLv()[1]),300);
+  c.appendChild(ta);if(LG.chars)c.appendChild(accentBar(ta));ta.lang=LG.id;c.appendChild(hb);c.appendChild(hp);c.appendChild(ck);c.appendChild(res);c.appendChild(nx);o.appendChild(c);setTimeout(()=>speakAt(s0.ko,rateLv()[1]),300);
 }
 function pracLetters(){
   const o=$("pout"),all=(LG.id==="egy"?[...ABC.egy[0][1]]:(ABC[LG.id]||[]).map(g=>[...g[1]]).flat());if(all.length<4)return;let n=0,ok=0;const total=10;
   const q=()=>{o.innerHTML="";if(n>=total){o.appendChild(el("div","card","🏁 "+ok+" / "+total));const r=el("button","btn block","🔁 مرة أخرى");r.onclick=pracLetters;o.appendChild(r);S.xp+=ok;touchDay();stats();saveProgress();return;}
     const ans=all[Math.random()*all.length|0],opts=[ans];while(opts.length<4){const x=all[Math.random()*all.length|0];if(!opts.includes(x))opts.push(x);}opts.sort(()=>Math.random()-.5);
     const c=el("div","card");c.appendChild(el("div","sub",(n+1)+" / "+total+" — أي حرف سمعت؟"));const pl=el("button","btn block","🔊 استمع");pl.onclick=()=>letterSay(ans,1);c.appendChild(pl);
-    const g=el("div","chips");opts.forEach(x=>{const b=el("button","chip2 gk",x);b.dataset.k=x;if(LG.id==="egy"){b.style.fontFamily='"Noto Sans Egyptian Hieroglyphs","Segoe UI Historic","Egyptian Text",sans-serif';b.style.fontSize="28px";}b.onclick=()=>{if(x===ans)ok++;n++;[...g.children].forEach(y=>{if(y.dataset.k===ans||y===b){y.style.background=y.dataset.k===ans?"#2fb67c":"#e5484d";y.style.color="#fff";}y.onclick=null;});setTimeout(q,900);};g.appendChild(b);});
+    const g=el("div","chips");opts.forEach(x=>{const b=el("button","chip2 gk",x);b.dataset.k=x;if(LG.id==="egy"){b.style.fontFamily='EgyHier,"Noto Sans Egyptian Hieroglyphs","Segoe UI Historic","Egyptian Text",sans-serif';b.style.fontSize="28px";}b.onclick=()=>{if(x===ans)ok++;n++;[...g.children].forEach(y=>{if(y.dataset.k===ans||y===b){y.style.background=y.dataset.k===ans?"#2fb67c":"#e5484d";y.style.color="#fff";}y.onclick=null;});setTimeout(q,900);};g.appendChild(b);});
     c.appendChild(g);o.appendChild(c);setTimeout(()=>letterSay(ans,1),200);};q();
 }
 async function pracStory(){
@@ -1701,7 +1741,7 @@ const dRead=()=>({ko:"Revised Romanization",ja:"hiragana reading of the whole te
 const dHas=w=>(S.words||[]).some(x=>x.t===w.t);
 function dRow(w,withSave){
   const r=el("div","ex"), top=el("div","word");
-  top.appendChild(el("div","gk",w.t||""));
+  {const gk=el("div","gk",w.t||"");top.appendChild(gk);addHier(gk,w.t||"");}
   const sp=el("button","spk","🔊"); sp.onclick=()=>speak(w.t||""); top.appendChild(sp);
   if(withSave){
     const sv=el("button","spk",dHas(w)?"⭐":"☆");
@@ -1722,10 +1762,12 @@ async function dictLookup(q){
   if(dBusy||!q) return; dBusy=true; out.appendChild(el("div","sub","جاري البحث..."));
   const RD=dRead();
   try{
-    const a=parseJSON((await ask(`You are a bilingual Korean-Arabic dictionary for an Arabic-speaking learner (CEFR level ${S.level}). The user typed: ${JSON.stringify(q)} — it may be an Arabic word or sentence, or a Korean one, or a short phrase. Find the Korean form and give a full dictionary entry.
+    const a=parseJSON((await ask(`You are a bilingual Korean-Arabic dictionary for an Arabic-speaking learner (CEFR level ${S.level}). The user typed: ${JSON.stringify(q)} — it may be an Arabic word or sentence, or a Korean one, or a short phrase. Find the Korean form and give a full dictionary entry.${LG.id==="egy"?" IMPORTANT for Ancient Egyptian: give only words that are securely attested in Middle Egyptian. If the typed word is a modern or Islamic-era name, or has no securely attested Egyptian equivalent, do NOT invent one: return only {\"error_ar\":\"short Arabic explanation that there is no Egyptian equivalent\"}.":""}
 Return ONLY valid JSON, no markdown: {"kind":"word or sentence","t":"the Korean word or sentence","reading":"${RD||"empty string"}","pos_ar":"part of speech in Arabic (empty for a sentence)","ar":"clear Arabic meaning or translation","alts":[{"t":"another Korean way to say it","ar":"Arabic"}],"examples":[{"t":"Korean example sentence","ar":"Arabic translation"}],"related":[{"t":"related Korean word","ar":"Arabic"}],"note_ar":"short usage or politeness note in Arabic"}
 Give 2 alternatives, 3 examples and 4 related words (for a whole sentence: 3 alternatives, 2 examples and an empty related list).`,{cache:false})).text);
-    out.innerHTML=""; touchDay(); S.xp+=1; stats(); saveProgress();
+    out.innerHTML="";{const pc=egyPhonCard(q);if(pc)out.appendChild(pc);}
+    if(a.error_ar){out.appendChild(el("div","card","ℹ️ "+a.error_ar));return;}
+    touchDay(); S.xp+=1; stats(); saveProgress();
     const c=el("div","card"); c.appendChild(dRow({t:a.t,reading:a.reading,ar:(a.pos_ar?a.pos_ar+" · ":"")+(a.ar||"")},true));
     if(a.note_ar) c.appendChild(el("div","exp","💡 "+a.note_ar));
     [["alts","🔁 طرق أخرى للقول"],["examples","📝 أمثلة"],["related","🧩 كلمات مرتبطة"]].forEach(([k,h])=>{
@@ -1749,17 +1791,68 @@ Return ONLY valid JSON, no markdown: {"items":[{"t":"Korean ${W?"word or express
   }catch(e){ out.innerHTML=""; out.appendChild(el("div","card",e&&e.code==="rate_limited"?"وصلت للحد المسموح حالياً، انتظر قليلاً ثم أعد المحاولة.":"تعذّر التوليد، أعد المحاولة.")); }
   finally{ dBusy=false; }
 }
+
+const AR2E={"ا":"ꜣ","أ":"ꜣ","آ":"ꜣ","ء":"ꜣ","إ":"j","ؤ":"w","ئ":"j","ب":"b","ت":"t","ث":"ṯ","ج":"g","ح":"ḥ","خ":"ḫ","د":"d","ذ":"ḏ","ر":"r","ز":"z","س":"s","ش":"š","ص":"s","ض":"d","ط":"t","ظ":"ḏ","ع":"ꜥ","غ":"g","ف":"f","ق":"q","ك":"k","ل":"r","م":"m","ن":"n","ه":"h","ة":"t","و":"w","ي":"y","ى":"y"};
+function egyPhonCard(q){
+  if(LG.id!=="egy"||!/[\u0600-\u06FF]/.test(q))return null;
+  const tr=[...q].map(c=>AR2E[c]||(/\s/.test(c)?" ":"")).join("").trim();if(!tr)return null;
+  const c=el("div","card");c.appendChild(el("div","sub","✍️ الكتابة الصوتية بالهيروغليفية (نقل أصوات الحروف)"));
+  const n=el("div","gk");n.textContent=tr;c.appendChild(n);addHier(n,tr);
+  c.appendChild(el("div","sub","هذا نقل صوتي تقريبي لحروف الكلمة بعلامات الأبجدية، وليس ترجمة؛ فالأسماء الحديثة ليس لها مقابل في لغة الفراعنة."));
+  return c;
+}
+
+function renderTr(b){
+  b.appendChild(el("div","sub","اكتب نصاً، أو صوّر/اختر صورة فيها نص، وسيُترجم إلى لغتك وإلى اللغة التي تتعلمها."));
+  const ta=document.createElement("textarea");ta.id="dtr";ta.setAttribute("dir","auto");ta.rows=3;ta.placeholder="اكتب النص الذي تريد ترجمته...";
+  ta.style.cssText="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid rgba(127,127,127,.4);background:var(--card);color:inherit;font-size:16px";
+  const go=el("button","btn block","🌐 ترجم");go.onclick=()=>dictTrText(ta.value.trim());
+  const row=el("div","chips"),cam=el("button","chip2","📷 تصوير"),gal=el("button","chip2","🖼️ صورة من المعرض");
+  const mk=cap=>{const f=document.createElement("input");f.type="file";f.accept="image/*";if(cap)f.setAttribute("capture","environment");f.style.display="none";f.onchange=()=>{if(f.files[0])dictTrImage(f.files[0]);f.value="";};return f;};
+  const f1=mk(true),f2=mk(false);cam.onclick=()=>f1.click();gal.onclick=()=>f2.click();
+  row.appendChild(cam);row.appendChild(gal);row.appendChild(f1);row.appendChild(f2);b.appendChild(ta);if(LG.chars)b.appendChild(accentBar(ta));ta.lang=LG.id;b.appendChild(go);b.appendChild(row);
+}
+function trShow(a,thumb){
+  const out=$("dout");out.innerHTML="";
+  if(a.error_ar){out.appendChild(el("div","card","ℹ️ "+a.error_ar));return;}
+  touchDay();S.xp+=1;stats();saveProgress();
+  const c=el("div","card");
+  if(thumb){const im=document.createElement("img");im.src=thumb;im.style.cssText="max-width:100%;border-radius:12px;display:block;margin:0 auto 8px";c.appendChild(im);}
+  if(a.original){c.appendChild(el("div","sub","📄 النص المقروء من الصورة:"));const o=document.createElement("div");o.setAttribute("dir","auto");o.style.cssText="margin:4px 0 8px;white-space:pre-wrap";o.textContent=a.original;c.appendChild(o);}
+  if(a.src_lang)c.appendChild(el("div","sub","اللغة المكتشفة: "+a.src_lang));
+  c.appendChild(H("🌐 الترجمة"));c.appendChild(dRow({t:a.ko,reading:a.reading,ar:a.ar},true));out.appendChild(c);
+}
+async function dictTrText(q){
+  const out=$("dout");out.innerHTML="";if(!ask){out.appendChild(el("div","card","الترجمة تحتاج تفعيل الذكاء الاصطناعي."));return;}
+  if(dBusy||!q)return;dBusy=true;out.appendChild(el("div","sub","جاري الترجمة..."));const RD=dRead();
+  try{
+    const a=parseJSON((await ask(`Translate this text for an Arabic-speaking learner: ${JSON.stringify(q)}. Detect its language. Return ONLY valid JSON, no markdown: {"src_lang":"name of the detected language, in Arabic","ko":"the text translated into Korean (if it is already Korean, give it unchanged)","reading":"${RD||"empty string"}","ar":"the text translated into Arabic (if it is already Arabic, copy it)"}. Keep the translation faithful, natural and complete.`,{cache:false})).text);
+    trShow(a);
+  }catch(e){out.innerHTML="";out.appendChild(el("div","card",e&&e.code==="rate_limited"?"وصلت للحد المسموح حالياً، انتظر قليلاً ثم أعد المحاولة.":"تعذّرت الترجمة، أعد المحاولة."));}
+  finally{dBusy=false;}
+}
+async function dictTrImage(file){
+  const out=$("dout");out.innerHTML="";if(!ask){out.appendChild(el("div","card","الترجمة تحتاج تفعيل الذكاء الاصطناعي."));return;}
+  if(dBusy)return;dBusy=true;out.appendChild(el("div","sub","📷 جاري قراءة الصورة وترجمتها... قد يستغرق حوالي دقيقة"));const RD=dRead();
+  try{
+    const {blob,thumb}=await prepImage(file);
+    const a=parseJSON((await ask(`Read all the text visible in this photo and translate it. Return ONLY valid JSON, no markdown: {"original":"the exact text read from the image, line breaks as spaces","src_lang":"language of that text, in Arabic","ko":"the text translated into Korean (unchanged if it is already Korean)","reading":"${RD||"empty string"}","ar":"the text translated into Arabic"}. If the image has no readable text return only {"error_ar":"short Arabic explanation"}. Keep the translation faithful and complete.`,{images:[blob],cache:false})).text);
+    trShow(a,thumb);
+  }catch(e){out.innerHTML="";out.appendChild(el("div","card",e&&e.code==="rate_limited"?"وصلت للحد المسموح حالياً، انتظر قليلاً ثم أعد المحاولة.":"تعذّرت قراءة الصورة، تأكد أن النص واضح وأعد المحاولة."));}
+  finally{dBusy=false;}
+}
 function renderDict(){
   const b=$("s-dict"); b.innerHTML="";
   b.appendChild(el("h3","","📘 القاموس"));
   b.appendChild(el("div","sub","ابحث عن معنى أي كلمة أو جملة، أو ولّد قوائم كلمات وجمل جاهزة حسب الموضوع."));
   const seg=el("div","seg");
-  [["look","🔎 بحث"],["gen","✨ توليد"],["mine","⭐ كلماتي"]].forEach(([m,t])=>{const x=el("button",dMode===m?"on":"",t);x.onclick=()=>{dMode=m;renderDict();};seg.appendChild(x);});
+  [["look","🔎 بحث"],["tr","🌐 ترجمة"],["gen","✨ توليد"],["mine","⭐ كلماتي"]].forEach(([m,t])=>{const x=el("button",dMode===m?"on":"",t);x.onclick=()=>{dMode=m;renderDict();};seg.appendChild(x);});
   b.appendChild(seg);
   if(dMode==="look"){
     const inp=document.createElement("input"); inp.id="dq"; inp.setAttribute("dir","auto"); inp.style.cssText="padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px;width:100%;box-sizing:border-box"; inp.placeholder="اكتب كلمة أو جملة بالعربية أو بالكورية...";
     const go1=()=>dictLookup(inp.value.trim()); inp.onkeydown=e=>{if(e.key==="Enter")go1();};
-    const btn=el("button","btn block","🔎 ابحث"); btn.onclick=go1; b.appendChild(inp); b.appendChild(btn);
+    const btn=el("button","btn block","🔎 ابحث"); btn.onclick=go1; b.appendChild(inp); if(LG.chars)b.appendChild(accentBar(inp)); inp.lang=LG.id; b.appendChild(btn);
+  } else if(dMode==="tr"){ renderTr(b);
   } else if(dMode==="gen"){
     const k=el("div","chips");
     [["words","📝 كلمات"],["sents","💬 جمل"]].forEach(([v,t])=>{const x=el("button","chip2"+(dKind===v?" on":""),t);x.onclick=()=>{dKind=v;renderDict();};k.appendChild(x);});
@@ -1777,8 +1870,18 @@ function renderDict(){
   }
   b.appendChild(el("div","",""));
   const o=el("div",""); o.id="dout"; b.appendChild(o);
-  b.appendChild(el("div","sub","⚠️ المحتوى مولَّد بالذكاء الاصطناعي، فتحقّق من الكلمات المهمة في مصدر آخر."));
+  b.appendChild(el("div","sub",(LG.id==="egy"?"⚠️ المصرية القديمة لغة مندثرة، والذكاء الاصطناعي كثيراً ما يخطئ في معاني كلماتها. تحقّق من قاموس متخصص قبل الاعتماد على أي كلمة.":"⚠️ المحتوى مولَّد بالذكاء الاصطناعي، فتحقّق من الكلمات المهمة في مصدر آخر.")));
 }
+
+LANGS.fr={id:"fr",name:"Français",ar:"الفرنسية",flag:"🇫🇷",tutor:"ماري",tutorEn:"Marie",short:"Marie",logo:"M",title:"Marie · Atelier de français",sub:"تعلّم الفرنسي بكل جوانبه",en:"French",book:"a standard French course such as Alter Ego+ and Édito (levels A1-C2)",tts:"fr-FR",dict:"fr",hello:"Bonjour",h1:"#8a5a3c",h2:"#c28a5e",hs:"#7a4a2e",bg:"#2b5fd9",male:false,chars:"éèêëàâùûüîïôçœæÿ",
+ map:MAPF("الفرنسية","الناطقين بالفرنسية","ماري","Marie","passé composé  أو  subjonctif","الفرق بين le و la؟","متى أستخدم passé composé؟","اشرح الحروف الفرنسية والنطق خطوة بخطوة","ما الفرق بين tu و vous؟"),
+ prac:n=>({ko:"Bonjour ! Aujourd'hui, parlons de « "+n+" ». Prêt(e) ?",ar:"مرحباً! هل نتحدث اليوم عن «"+n+"»؟ هل أنت مستعد؟"}),
+ SC:[{"e": "👋", "n": "تعارف", "ctx": "introducing themselves", "ko": "Bonjour ! Je m'appelle Marie. Enchantée. Et vous, comment vous appelez-vous ?", "ar": "مرحباً! اسمي ماري. تشرفت بمعرفتك. وأنت، ما اسمك؟"}, {"e": "🍽️", "n": "مطعم", "ctx": "ordering food at a restaurant", "ko": "Bonsoir ! Une table pour combien de personnes ?", "ar": "مساء الخير! طاولة لكم شخص؟"}, {"e": "✈️", "n": "مطار", "ctx": "passport control and customs at an airport", "ko": "Bonjour. Votre passeport, s'il vous plaît.", "ar": "مرحباً. جواز سفرك من فضلك."}, {"e": "💼", "n": "العمل", "ctx": "a morning chat with a coworker about the workday", "ko": "Bonjour ! Comment se passe votre journée de travail ?", "ar": "صباح الخير! كيف يسير يوم عملك؟"}, {"e": "🛍️", "n": "تسوّق", "ctx": "shopping for clothes in a store", "ko": "Bienvenue ! Que cherchez-vous aujourd'hui ?", "ar": "أهلاً بك! عمّ تبحث اليوم؟"}, {"e": "☕", "n": "صديق", "ctx": "catching up with a close friend", "ko": "Ça fait longtemps ! Comment vas-tu ?", "ar": "مضى وقت طويل! كيف حالك؟"}],PH:[["🆘 عندما لا تفهم", [["Un instant, s'il vous plaît.", "لحظة من فضلك."], ["Pouvez-vous répéter, s'il vous plaît ?", "هل يمكنك الإعادة من فضلك؟"], ["Parlez plus lentement, s'il vous plaît.", "تكلّم ببطء أكثر من فضلك."], ["Je n'ai pas bien entendu.", "لم أسمع جيداً."], ["Qu'est-ce que ça veut dire ?", "ماذا يعني هذا؟"], ["Je ne comprends pas.", "لا أفهم."], ["J'ai compris.", "فهمت."], ["Pouvez-vous expliquer plus simplement ?", "هل تشرحها بكلمات أبسط؟"], ["Comment dit-on ça en français ?", "كيف تُقال هذه بالفرنسية؟"], ["Pouvez-vous l'écrire ?", "هل يمكنك كتابتها؟"], ["Est-ce que je prononce bien ?", "هل أنطقها صحيحاً؟"], ["Corrigez-moi si je me trompe.", "صحّح لي إذا أخطأت."]]], ["👋 عرّف بنفسك", [["Enchanté(e).", "تشرفت بمعرفتك."], ["Je m'appelle ○○.", "اسمي ○○."], ["Je viens d'Égypte.", "أنا من مصر (غيّر البلد)."], ["J'apprends le français.", "أنا أتعلم الفرنسية."], ["Je parle un peu français.", "أتكلم القليل من الفرنسية."], ["J'adore la culture française.", "أحب الثقافة الفرنسية كثيراً."], ["On pratique ensemble ?", "هل نتمرّن معاً؟"]]], ["💬 ردود سريعة", [["Oui, bien sûr.", "نعم، بالتأكيد."], ["Non, merci.", "لا، شكراً."], ["Vraiment ?", "حقاً؟"], ["Je vois.", "فهمت."], ["Moi aussi.", "وأنا أيضاً."], ["Je ne suis pas sûr(e).", "لست متأكداً."], ["Merci beaucoup.", "شكراً جزيلاً."], ["Excusez-moi.", "عفواً / آسف."], ["Pouvez-vous m'aider ?", "هل يمكنك مساعدتي؟"]]]],SEJ:{"1": ["Articles définis et indéfinis", "Être et avoir au présent", "Verbes en -er au présent", "Genre et nombre des noms", "Négation ne … pas", "Questions simples (est-ce que, qui, où)"], "2": ["Passé composé", "Adjectifs possessifs et démonstratifs", "Aller + infinitif (futur proche)", "Prépositions de lieu", "Pronoms COD et COI", "Comparatif et superlatif"], "3": ["Imparfait", "Futur simple", "Impératif", "Pronoms y et en", "Conditionnel présent", "Cause et conséquence"], "4": ["Plus-que-parfait", "Subjonctif présent", "Pronoms relatifs (qui, que, dont, où)", "Discours indirect", "Hypothèses avec si", "Voix passive"], "5": ["Subjonctif passé", "Gérondif et participe présent", "Concordance des temps", "Pronoms relatifs composés", "Conditionnel passé", "Mise en relief"], "6": ["Passé simple (lecture)", "Registres de langue", "Connecteurs logiques avancés", "Expressions idiomatiques", "Style soutenu et nominalisation", "Subtilités du subjonctif"]},TOPICS:PTOP("\ud83d\udd24|\u0627\u0644\u062d\u0631\u0648\u0641 \u0648\u0627\u0644\u0646\u0637\u0642|French alphabet, special letters and pronunciation;\ud83e\udde9|\u0627\u0644\u0645\u0630\u0643\u0631 \u0648\u0627\u0644\u0645\u0624\u0646\u062b|noun gender and articles;\ud83e\udde9|\u0627\u0644\u0645\u0636\u0627\u0631\u0639|present tense verbs;\ud83e\udde9|\u0627\u0644\u0645\u0627\u0636\u064a \u0627\u0644\u0645\u0631\u0643\u0628|pass\u00e9 compos\u00e9;\ud83e\udde9|\u0627\u0644\u0645\u0627\u0636\u064a \u0627\u0644\u0646\u0627\u0642\u0635|imparfait vs pass\u00e9 compos\u00e9;\ud83e\udde9|\u0627\u0644\u0645\u0633\u062a\u0642\u0628\u0644|future tenses;\ud83e\udde9|\u0627\u0644\u0636\u0645\u0627\u0626\u0631|pronouns COD COI y en;\ud83e\udde9|\u0627\u0644\u0634\u0631\u0637|conditional and si clauses;\ud83e\udde9|\u0627\u0644\u0645\u0646\u0635\u0648\u0628 subjonctif|subjonctif;\ud83d\udd22|\u0627\u0644\u0623\u0631\u0642\u0627\u0645|numbers and counting;\ud83d\udc4b|\u0627\u0644\u062a\u062d\u064a\u0627\u062a|greetings and introductions;\ud83d\udde3\ufe0f|\u0627\u0644\u0639\u0627\u0645\u064a\u0629|colloquial speech and slang;\u23f0|\u0627\u0644\u0648\u0642\u062a \u0648\u0627\u0644\u062a\u0648\u0627\u0631\u064a\u062e|time, days and dates;\ud83e\udd56|\u0627\u0644\u0637\u0639\u0627\u0645|food and restaurant;\ud83d\ude87|\u0627\u0644\u0645\u0648\u0627\u0635\u0644\u0627\u062a|transport;\u2708\ufe0f|\u0627\u0644\u0633\u0641\u0631|travel;\ud83c\udfe8|\u0627\u0644\u0641\u0646\u062f\u0642|hotel;\ud83d\udecd\ufe0f|\u0627\u0644\u062a\u0633\u0648\u0651\u0642|shopping;\ud83d\udcbc|\u0627\u0644\u0639\u0645\u0644|work and office;\ud83c\udfe5|\u0627\u0644\u0635\u062d\u0629|health and hospital;\ud83c\udf26\ufe0f|\u0627\u0644\u0637\u0642\u0633|weather and seasons;\ud83d\udcde|\u0627\u0644\u0647\u0627\u062a\u0641|phone calls;\u2764\ufe0f|\u0627\u0644\u0645\u0634\u0627\u0639\u0631|emotions and feelings;\ud83c\udfad|\u0627\u0644\u062b\u0642\u0627\u0641\u0629|French culture and traditions;\ud83d\udce7|\u0627\u0644\u0631\u0633\u0627\u0626\u0644 \u0627\u0644\u0631\u0633\u0645\u064a\u0629|formal emails;\ud83d\ude4f|\u0627\u0644\u0645\u062c\u0627\u0645\u0644\u0629|polite requests and thanks")};
+LANGS.de={id:"de",name:"Deutsch",ar:"الألمانية",flag:"🇩🇪",tutor:"هانس",tutorEn:"Hans",short:"Hans",logo:"H",title:"Hans · Deutsch-Studio",sub:"تعلّم الألماني بكل جوانبه",en:"German",book:"a standard German course such as Menschen, Netzwerk neu and Aspekte (levels A1-C2)",tts:"de-DE",dict:"de",hello:"Hallo",h1:"#d9b25a",h2:"#f0d58c",hs:"#c89f3f",bg:"#e0a800",male:true,chars:"äöüßÄÖÜ",
+ map:MAPF("الألمانية","الناطقين بالألمانية","هانس","Hans","Akkusativ  أو  Dativ","الفرق بين der و die و das؟","متى أستخدم Akkusativ و Dativ؟","اشرح الحروف الألمانية والنطق خطوة بخطوة","ما الفرق بين du و Sie؟"),
+ prac:n=>({ko:"Hallo! Heute sprechen wir über „"+n+"“. Bereit?",ar:"مرحباً! هل نتحدث اليوم عن «"+n+"»؟ هل أنت مستعد؟"}),
+ SC:[{"e": "👋", "n": "تعارف", "ctx": "introducing themselves", "ko": "Hallo! Ich heiße Hans. Freut mich. Und wie heißen Sie?", "ar": "مرحباً! اسمي هانس. تشرفت بمعرفتك. وأنت، ما اسمك؟"}, {"e": "🍽️", "n": "مطعم", "ctx": "ordering food at a restaurant", "ko": "Guten Abend! Einen Tisch für wie viele Personen?", "ar": "مساء الخير! طاولة لكم شخص؟"}, {"e": "✈️", "n": "مطار", "ctx": "passport control and customs at an airport", "ko": "Guten Tag. Ihren Reisepass, bitte.", "ar": "مرحباً. جواز سفرك من فضلك."}, {"e": "💼", "n": "العمل", "ctx": "a morning chat with a coworker about the workday", "ko": "Guten Morgen! Wie läuft dein Arbeitstag?", "ar": "صباح الخير! كيف يسير يوم عملك؟"}, {"e": "🛍️", "n": "تسوّق", "ctx": "shopping for clothes in a store", "ko": "Willkommen! Was suchen Sie heute?", "ar": "أهلاً بك! عمّ تبحث اليوم؟"}, {"e": "☕", "n": "صديق", "ctx": "catching up with a close friend", "ko": "Lange nicht gesehen! Wie geht's dir?", "ar": "مضى وقت طويل! كيف حالك؟"}],PH:[["🆘 عندما لا تفهم", [["Einen Moment, bitte.", "لحظة من فضلك."], ["Können Sie das bitte wiederholen?", "هل يمكنك الإعادة من فضلك؟"], ["Sprechen Sie bitte langsamer.", "تكلّم ببطء أكثر من فضلك."], ["Ich habe das nicht gut verstanden.", "لم أسمع جيداً."], ["Was bedeutet das?", "ماذا يعني هذا؟"], ["Ich verstehe nicht.", "لا أفهم."], ["Ich habe verstanden.", "فهمت."], ["Können Sie das einfacher erklären?", "هل تشرحها بكلمات أبسط؟"], ["Wie sagt man das auf Deutsch?", "كيف تُقال هذه بالألمانية؟"], ["Können Sie das aufschreiben?", "هل يمكنك كتابتها؟"], ["Spreche ich das richtig aus?", "هل أنطقها صحيحاً؟"], ["Bitte korrigieren Sie mich.", "صحّح لي إذا أخطأت."]]], ["👋 عرّف بنفسك", [["Freut mich.", "تشرفت بمعرفتك."], ["Ich heiße ○○.", "اسمي ○○."], ["Ich komme aus Ägypten.", "أنا من مصر (غيّر البلد)."], ["Ich lerne Deutsch.", "أنا أتعلم الألمانية."], ["Ich spreche ein bisschen Deutsch.", "أتكلم القليل من الألمانية."], ["Ich mag die deutsche Kultur sehr.", "أحب الثقافة الألمانية كثيراً."], ["Üben wir zusammen?", "هل نتمرّن معاً؟"]]], ["💬 ردود سريعة", [["Ja, natürlich.", "نعم، بالتأكيد."], ["Nein, danke.", "لا، شكراً."], ["Wirklich?", "حقاً؟"], ["Ich verstehe.", "فهمت."], ["Ich auch.", "وأنا أيضاً."], ["Ich bin nicht sicher.", "لست متأكداً."], ["Vielen Dank.", "شكراً جزيلاً."], ["Entschuldigung.", "عفواً / آسف."], ["Können Sie mir helfen?", "هل يمكنك مساعدتي؟"]]]],SEJ:{"1": ["Artikel der, die, das", "Verben sein und haben", "Präsens regelmäßiger Verben", "Nominativ und Akkusativ", "Negation mit nicht und kein", "W-Fragen und Ja/Nein-Fragen"], "2": ["Perfekt", "Dativ und Präpositionen", "Modalverben", "Trennbare Verben", "Possessivartikel", "Komparativ und Superlativ"], "3": ["Präteritum", "Nebensätze mit weil und dass", "Wechselpräpositionen", "Reflexive Verben", "Futur I", "Adjektivdeklination"], "4": ["Konjunktiv II", "Relativsätze", "Passiv Präsens", "Infinitiv mit zu", "Genitiv", "Konnektoren (obwohl, damit)"], "5": ["Plusquamperfekt", "Passiv Perfekt und Präteritum", "Indirekte Rede (Konjunktiv I)", "Partizipialattribute", "Nominalisierung", "Futur II"], "6": ["Funktionsverbgefüge", "Stilregister und Idiome", "Komplexe Satzgefüge", "Textkohäsion", "Fachsprache", "Modalpartikeln"]},TOPICS:PTOP("\ud83d\udd24|\u0627\u0644\u062d\u0631\u0648\u0641 \u0648\u0627\u0644\u0646\u0637\u0642|German alphabet, special letters and pronunciation;\ud83e\udde9|\u0623\u062f\u0648\u0627\u062a \u0627\u0644\u062a\u0639\u0631\u064a\u0641|articles and noun gender;\ud83e\udde9|\u0627\u0644\u062d\u0627\u0644\u0627\u062a \u0627\u0644\u0625\u0639\u0631\u0627\u0628\u064a\u0629|nominative accusative dative genitive;\ud83e\udde9|\u0627\u0644\u0645\u0636\u0627\u0631\u0639|present tense verbs;\ud83e\udde9|\u0627\u0644\u0645\u0627\u0636\u064a Perfekt|Perfekt and Pr\u00e4teritum;\ud83e\udde9|\u0627\u0644\u0623\u0641\u0639\u0627\u0644 \u0627\u0644\u0645\u0633\u0627\u0639\u062f\u0629|modal verbs;\ud83e\udde9|\u062a\u0631\u062a\u064a\u0628 \u0627\u0644\u062c\u0645\u0644\u0629|word order and verb position;\ud83e\udde9|\u0627\u0644\u062c\u0645\u0644 \u0627\u0644\u0641\u0631\u0639\u064a\u0629|subordinate clauses;\ud83e\udde9|\u062a\u0635\u0631\u064a\u0641 \u0627\u0644\u0635\u0641\u0627\u062a|adjective declension;\ud83d\udd22|\u0627\u0644\u0623\u0631\u0642\u0627\u0645|numbers and counting;\ud83d\udc4b|\u0627\u0644\u062a\u062d\u064a\u0627\u062a|greetings and introductions;\ud83d\udde3\ufe0f|\u0627\u0644\u0639\u0627\u0645\u064a\u0629|colloquial speech and slang;\u23f0|\u0627\u0644\u0648\u0642\u062a \u0648\u0627\u0644\u062a\u0648\u0627\u0631\u064a\u062e|time, days and dates;\ud83e\udd68|\u0627\u0644\u0637\u0639\u0627\u0645|food and restaurant;\ud83d\ude87|\u0627\u0644\u0645\u0648\u0627\u0635\u0644\u0627\u062a|transport;\u2708\ufe0f|\u0627\u0644\u0633\u0641\u0631|travel;\ud83c\udfe8|\u0627\u0644\u0641\u0646\u062f\u0642|hotel;\ud83d\udecd\ufe0f|\u0627\u0644\u062a\u0633\u0648\u0651\u0642|shopping;\ud83d\udcbc|\u0627\u0644\u0639\u0645\u0644|work and office;\ud83c\udfe5|\u0627\u0644\u0635\u062d\u0629|health and hospital;\ud83c\udf26\ufe0f|\u0627\u0644\u0637\u0642\u0633|weather and seasons;\ud83d\udcde|\u0627\u0644\u0647\u0627\u062a\u0641|phone calls;\u2764\ufe0f|\u0627\u0644\u0645\u0634\u0627\u0639\u0631|emotions and feelings;\ud83c\udfad|\u0627\u0644\u062b\u0642\u0627\u0641\u0629|German culture and traditions;\ud83d\udce7|\u0627\u0644\u0631\u0633\u0627\u0626\u0644 \u0627\u0644\u0631\u0633\u0645\u064a\u0629|formal emails;\ud83d\ude4f|\u0627\u0644\u0645\u062c\u0627\u0645\u0644\u0629|polite requests and thanks")};
+LANGS.es.chars="áéíóúüñ¿¡";
 const NOK=new Set([...ARP.flat(),...ARSC.map(x=>x.ko)]);
 (function(){
   if(typeof Node==="undefined") return;
@@ -1877,7 +1980,7 @@ function applyLang(){
   SC=LG.SC; PH=LG.PH; SEJ=LG.SEJ; TOPICS=LG.TOPICS; S.scen=SC[0]; gLv=1;
   applyStatic();
   document.querySelector(".logo").textContent="🐰"; document.querySelector(".tt b").textContent="Bunny Learn Language"; document.querySelector(".tt small").textContent=LG.sub;
-  swapAv(); document.body.dataset.tl=LG.id; {const hb=document.querySelector("#s-home .av-card>b"); if(hb)hb.textContent=LG.tutor;}
+  swapAv(); document.body.dataset.tl=LG.id; {const hb=document.querySelector("#s-home .av-card>b"); if(hb)hb.textContent=LG.tutor;} setupAccents();
   $("amsgs").innerHTML=""; AH.length=0; $("msgs").innerHTML=""; $("hints").classList.add("hidden"); $("gout").innerHTML=""; $("s-dlg").innerHTML=""; $("s-dict").innerHTML=""; $("s-abc").innerHTML=""; $("s-prac").innerHTML=""; DS.lv=null;
   syncTools(); renderHome();
 }
@@ -1925,6 +2028,43 @@ function renderLang(){
 
 /* ===== مفتاح Groq ===== */
 const KEYN="bunny_groq_key",MODELN="bunny_groq_model",VMODELN="bunny_groq_vmodel";
+/* ===== خادم الذكاء الاصطناعي (Supabase Edge Function) ===== */
+const BACKEND={url:"https://jykjgfvvzkwtoponumun.supabase.co/functions/v1/ai-proxy",anon:"sb_publishable_lt9qK6C1rfoqrkIMBjMUWA_A77-rVX_"}; // قيم عامة (publishable) وليست سرية
+const BK=()=>({url:lsGet("bunny_be_url")||BACKEND.url||"",anon:lsGet("bunny_be_anon")||BACKEND.anon||""});
+const hasBE=()=>{const k=BK();return !!(k.url&&k.anon);};
+// المفتاح الجديد sb_publishable_ ليس JWT، فيُرسل في apikey فقط؛ مفتاح anon القديم (eyJ...) يُرسل أيضاً كـ Bearer
+const hdrFor=k=>{const h={"content-type":"application/json",apikey:k};if(/^eyJ/.test(k))h.authorization="Bearer "+k;return h;};
+const beHeaders=()=>hdrFor(BK().anon);
+function makeBackendAsk(){
+  return async(prompt,opts)=>{
+    opts=opts||{};const imgs=opts.images||[];let content=String(prompt);
+    if(imgs.length){content=[{type:"text",text:String(prompt)}];for(const b of imgs)content.push({type:"image_url",image_url:{url:await blobURL(b)}});}
+    if(navigator.onLine===false){const e=new Error("offline");e.code="network";throw e;}
+    let r;try{r=await fetch(BK().url,{method:"POST",headers:beHeaders(),body:JSON.stringify({action:"chat",vision:imgs.length>0,max_tokens:6000,messages:[{role:"user",content}]})});}
+    catch(e){const er=new Error("network");er.code="network";throw er;}
+    const d=await r.json().catch(()=>null);
+    if(!r.ok){const er=new Error((d&&(d.detail||d.error||d.message))||("HTTP "+r.status));er.code=r.status===429||(d&&d.error==="rate_limited")?"rate_limited":(r.status===401||r.status===403)?"invalid_key":"api_error";throw er;}
+    return {text:String(d.text||"").replace(/<think>[\s\S]*?<\/think>/g,"").trim(),truncated:!!d.truncated};
+  };
+}
+/* ===== التخزين: IndexedDB + ذاكرة + نسخة في localStorage ===== */
+const MEM={};let IDBH=null;
+async function idbInit(){
+  try{IDBH=await new Promise(res=>{const r=indexedDB.open("bunny",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);});}catch(e){IDBH=null;}
+  if(!IDBH)return;
+  await new Promise(res=>{try{const q=IDBH.transaction("kv").objectStore("kv").openCursor();q.onsuccess=()=>{const c=q.result;if(c){MEM[c.key]=c.value;c.continue();}else res();};q.onerror=()=>res();}catch(e){res();}});
+}
+const idbPut=(k,v)=>{if(!IDBH)return;try{IDBH.transaction("kv","readwrite").objectStore("kv").put(v,k);}catch(e){}};
+const idbDel=k=>{if(!IDBH)return;try{IDBH.transaction("kv","readwrite").objectStore("kv").delete(k);}catch(e){}};
+const hash32=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+t.length.toString(36);};
+const aiKey=p=>"bunny_ai:"+(window.LG?LG.id:"")+":"+hash32(p);
+function aiCacheGet(p){try{const v=MEM[aiKey(p)];return v?JSON.parse(v):null;}catch(e){return null;}}
+function aiCacheSet(p,r){
+  if(!r||!r.text||!IDBH)return;const k=aiKey(p);MEM[k]=JSON.stringify({text:r.text});idbPut(k,MEM[k]);
+  let ix=[];try{ix=JSON.parse(MEM.bunny_ai_ix||"[]");}catch(e){}ix=ix.filter(x=>x!==k);ix.unshift(k);
+  while(ix.length>200){const d=ix.pop();delete MEM[d];idbDel(d);}MEM.bunny_ai_ix=JSON.stringify(ix);idbPut("bunny_ai_ix",MEM.bunny_ai_ix);
+}
+
 const DEF_MODEL="llama-3.3-70b-versatile",DEF_VMODEL="qwen/qwen3.8-27b";
 const GROQ="https://api.groq.com/openai/v1";
 const lsGet=k=>{try{return localStorage.getItem(k)||"";}catch(e){return "";}};
@@ -1996,7 +2136,7 @@ function makeApiAsk(){
   return f;
 }
 /* ===== تسجيل الصوت عبر Whisper (لما التعرف المدمج غير متاح) ===== */
-const canWhisper=()=>!!(lsGet(KEYN)&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+const canWhisper=()=>!!((hasBE()||lsGet(KEYN))&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 let _wr=null;
 async function whisperStart(onDone,onErr){
   try{
@@ -2007,6 +2147,8 @@ async function whisperStart(onDone,onErr){
       st.getTracks().forEach(t=>t.stop()); _wr=null;
       try{
         const blob=new Blob(chunks,{type:mr.mimeType||"audio/webm"});
+        if(hasBE()){const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]);fr.onerror=rej;fr.readAsDataURL(blob);});
+          const r0=await fetch(BK().url,{method:"POST",headers:beHeaders(),body:JSON.stringify({action:"stt",audio:b64,mime:blob.type,language:LG.dict})});const d0=await r0.json();if(!r0.ok)throw new Error(d0.detail||d0.error||r0.status);onDone((d0.text||"").trim());return;}
         const fd=new FormData(); fd.append("file",blob,"a.webm"); fd.append("model","whisper-large-v3-turbo"); fd.append("language",LG.dict); fd.append("response_format","json");
         const r=await fetch(GROQ+"/audio/transcriptions",{method:"POST",headers:{authorization:"Bearer "+lsGet(KEYN)},body:fd});
         const d=await r.json(); if(!r.ok)throw new Error((d.error&&d.error.message)||r.status);
@@ -2030,8 +2172,24 @@ async function loadModels(){
     $("setMsg").textContent="✅ تم جلب "+ids.length+" موديل. اختر من القائمة بالضغط على الخانة.";
   }catch(e){$("setMsg").textContent="⚠️ "+(e&&e.message||e);}
 }
+
+
+function renderSetBE(){
+  const b=$("setBE");b.innerHTML="";b.appendChild(el("label","","☁️ خادم الذكاء الاصطناعي (يُدخل مرة واحدة)"));
+  const mk=(ph,v)=>{const i=document.createElement("input");i.type="text";i.placeholder=ph;i.value=v||"";i.setAttribute("autocomplete","off");i.style.cssText="margin:4px 0";return i;};
+  const u=mk("https://xxxx.supabase.co/functions/v1/ai-proxy",BK().url),k=mk("المفتاح العام (publishable / anon)",BK().anon);
+  const msg=el("div","sub",hasBE()?"✅ الخادم مربوط، لا تحتاج مفتاح Groq.":"غير مربوط بعد. اتبع خطوات ملف SETUP.md.");
+  const row=el("div","chips"),sv=el("button","chip2","💾 حفظ"),ts=el("button","chip2","🔌 اختبار الاتصال");
+  sv.onclick=()=>{const had=hasBE();lsSet("bunny_be_url",u.value.trim());lsSet("bunny_be_anon",k.value.trim());const w=$("warn");if(w)w.classList.add("hidden");msg.textContent="✅ تم الحفظ";if(!had&&hasBE())setTimeout(()=>location.reload(),600);};
+  ts.onclick=async()=>{const url=u.value.trim(),an=k.value.trim();if(!url||!an){msg.textContent="⚠️ أدخل الرابط والمفتاح أولاً";return;}msg.textContent="جارٍ الاختبار...";
+    try{const r=await fetch(url,{method:"POST",headers:hdrFor(an),body:JSON.stringify({action:"ping"})});const d=await r.json().catch(()=>({}));
+      const why=r.status===401?"المفتاح العام غير مقبول عند البوابة: عطّل Verify JWT للدالة (انظر SETUP.md)":r.status===404?"الدالة غير موجودة: تأكد أن اسمها ai-proxy وأنها منشورة":r.status===403?"المفتاح غير مسموح (APP_KEYS)":(d.detail||d.error||d.message||r.status);
+      msg.textContent=r.ok&&d.ok?"✅ الاتصال سليم (المزوّد: "+d.provider+")":"⚠️ فشل الاتصال ("+r.status+"): "+why;}catch(e){msg.textContent="⚠️ تعذّر الوصول للخادم (تحقق من الرابط والإنترنت)";}};
+  row.appendChild(sv);row.appendChild(ts);b.appendChild(u);b.appendChild(k);b.appendChild(row);b.appendChild(msg);
+  b.appendChild(el("div","sub","مفتاح Groq اليدوي في آخر الصفحة اختياري ولا يلزم عند ربط الخادم."));
+}
 function openSettings(){
-  $("who").textContent="👤 "+ACCT; setDraft=null; setAdd=false; renderSetLangs(); renderSetExtra();
+  $("who").textContent="👤 "+ACCT; setDraft=null; setAdd=false; renderSetBE(); renderSetLangs(); renderSetExtra();
   $("apiKey").value=lsGet(KEYN);$("apiModel").value=lsGet(MODELN);$("apiVModel").value=lsGet(VMODELN);$("setMsg").textContent="";
   $("setBg").classList.remove("hidden");
 }
@@ -2059,6 +2217,8 @@ LI.ja={sub:"あなたの方法で言語を学ぼう",user:"ユーザー名",pass
 LI.ru={sub:"Изучайте языки по-своему",user:"Имя пользователя",pass:"Пароль",pass2:"Подтвердите пароль",login:"Войти",signup:"Создать аккаунт",toSignup:"Впервые здесь? Создайте аккаунт",toLogin:"Уже есть аккаунт? Войти",e_empty:"Введите имя пользователя и пароль.",e_short:"Пароль должен содержать не менее 4 символов.",e_match:"Пароли не совпадают.",e_exists:"Это имя пользователя уже занято.",e_nouser:"Аккаунта с таким именем нет.",e_wrong:"Неверный пароль.",hint:"Ваш аккаунт сохранён на этом устройстве. Повторно входить не потребуется."};
 LI.zh={sub:"用你的方式学语言",user:"用户名",pass:"密码",pass2:"确认密码",login:"登录",signup:"创建账号",toSignup:"第一次来？创建账号",toLogin:"已有账号？登录",e_empty:"请输入用户名和密码。",e_short:"密码至少需要4个字符。",e_match:"两次输入的密码不一致。",e_exists:"该用户名已被使用。",e_nouser:"没有这个用户名的账号。",e_wrong:"密码错误。",hint:"账号保存在此设备上，以后无需再次登录。"};
 LI.egy=LI.ar;LI.ar.restore="📥 استعادة نسخة احتياطية";LI.en.restore="📥 Restore backup";
+LI.fr={sub:"Apprenez les langues à votre façon",user:"Nom d'utilisateur",pass:"Mot de passe",pass2:"Confirmer le mot de passe",login:"Se connecter",signup:"Créer un compte",toSignup:"Première fois ? Créer un compte",toLogin:"Déjà un compte ? Se connecter",e_empty:"Saisissez un nom d'utilisateur et un mot de passe.",e_short:"Le mot de passe doit contenir au moins 4 caractères.",e_match:"Les mots de passe ne correspondent pas.",e_exists:"Ce nom d'utilisateur est déjà pris.",e_nouser:"Aucun compte avec ce nom.",e_wrong:"Mot de passe incorrect.",hint:"Votre compte est enregistré sur cet appareil.",restore:"📥 Restaurer une sauvegarde"};
+LI.de={sub:"Lerne Sprachen auf deine Art",user:"Benutzername",pass:"Passwort",pass2:"Passwort bestätigen",login:"Anmelden",signup:"Konto erstellen",toSignup:"Neu hier? Konto erstellen",toLogin:"Schon ein Konto? Anmelden",e_empty:"Bitte Benutzername und Passwort eingeben.",e_short:"Das Passwort muss mindestens 4 Zeichen haben.",e_match:"Die Passwörter stimmen nicht überein.",e_exists:"Dieser Benutzername ist bereits vergeben.",e_nouser:"Kein Konto mit diesem Namen.",e_wrong:"Falsches Passwort.",hint:"Dein Konto wird auf diesem Gerät gespeichert.",restore:"📥 Sicherung wiederherstellen"};
 const readAccts=()=>{try{return JSON.parse(lsGet(ACCTS)||"{}")||{};}catch(e){return {};}};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function sha(str){
@@ -2132,13 +2292,14 @@ function loginGate(){
 function localDb(){
   const K=p=>"bunny_db:"+p;
   return {doc:p=>({
-    get:async()=>{let v=null;try{v=localStorage.getItem(K(p));}catch(e){}return {exists:v!==null,data:()=>JSON.parse(v)};},
-    set:async d=>{try{localStorage.setItem(K(p),JSON.stringify(d));}catch(e){}}
+    get:async()=>{let v=MEM[K(p)];if(v===undefined||v===null){try{v=localStorage.getItem(K(p));}catch(e){}if(v){MEM[K(p)]=v;idbPut(K(p),v);}}return {exists:!!v,data:()=>JSON.parse(v)};},
+    set:async d=>{const v=JSON.stringify(d);MEM[K(p)]=v;idbPut(K(p),v);try{localStorage.setItem(K(p),v);}catch(e){}}
   })};
 }
 async function init(){
+  await idbInit();
   ask=null;
-  if(lsGet(KEYN)){ ask=makeApiAsk(); }
+  if(hasBE()){ ask=makeBackendAsk(); } else if(lsGet(KEYN)){ ask=makeApiAsk(); }
   if(ask){
     rawAsk=ask; askRaw=ask; STRICTS="\n\nJSON rules: output strictly valid JSON only. Never use the double-quote character inside text values (use « » instead). No raw line breaks inside strings (use \\n).";
     const fix=p=>{
@@ -2149,17 +2310,20 @@ async function init(){
     const isLimit=e=>{const m=String((e&&e.message)||e||"");return (e&&e.code)==="rate_limited"||/usage limit|rate.?limit|quota/i.test(m);};
     const showWarn=t=>{try{const w=$("warn");const o=RAW;RAW=true;w.textContent=t;RAW=o;w.classList.remove("hidden");}catch(_){}};
     ask=async(p,o)=>{
-      if(Date.now()<limitUntil){const e=new Error("usage limit");e.code="rate_limited";showWarn("⏳ وصلت للحد المسموح من الاستخدام (Groq). انتظر قليلاً ثم جرّب من جديد.");throw e;}
+      const nc=!!(o&&(o.cache===false||o.images));
+      if(navigator.onLine===false){const c=nc?null:aiCacheGet(p);if(c)return c;showWarn("📴 لا يوجد اتصال بالإنترنت: هذه الميزة تحتاج إنترنت (الدروس المحفوظة والتمارين المحلية متاحة).");const e=new Error("offline");e.code="network";throw e;}
+      if(Date.now()<limitUntil){const e=new Error("usage limit");e.code="rate_limited";showWarn("⏳ وصلت للحد المسموح من الاستخدام. انتظر قليلاً ثم جرّب من جديد.");throw e;}
       let last;
       for(let i=0;i<2;i++){
         try{last=await rawAsk((LG.id==="ko"?fix(p):fix(p).replace(/"title_ko"/g,'"title_tgt"').replace(/"ko"/g,'"tgt"'))+STRICTS,o);if(LG.id!=="ko"&&last&&typeof last.text==="string")last.text=last.text.replace(/"title_tgt"/g,'"title_ko"').replace(/"tgt"/g,'"ko"');}
         catch(err){
-          if(isLimit(err)){limitUntil=Date.now()+45000;showWarn("⏳ وصلت للحد المسموح من الاستخدام (Groq). انتظر قليلاً ثم جرّب من جديد.");try{err.code="rate_limited";}catch(_){}}
-          else if(err&&err.code==="invalid_key")showWarn("🔑 مفتاح Groq غير صحيح أو منتهي. افتح ⚙️ وصحّحه.");
+          if(err&&err.code==="network"){const c=nc?null:aiCacheGet(p);if(c)return c;showWarn("📴 تعذّر الاتصال بالإنترنت أو بالخادم، حاول لاحقاً.");throw err;}
+          if(isLimit(err)){limitUntil=Date.now()+45000;showWarn("⏳ وصلت للحد المسموح من الاستخدام. انتظر قليلاً ثم جرّب من جديد.");try{err.code="rate_limited";}catch(_){}}
+          else if(err&&err.code==="invalid_key")showWarn("🔑 تعذّر الاتصال بخدمة الذكاء الاصطناعي ("+String(err&&err.message||"").slice(0,80)+"). تحقّق من إعدادات الخادم في ⚙️.");
           else showWarn("⚠️ خطأ من الذكاء الاصطناعي: "+((err&&err.code)||"")+" "+((err&&err.message)||err||""));
           throw err;
         }
-        try{parseJSON(last.text);return last;}catch(e){}
+        try{parseJSON(last.text);if(!nc)aiCacheSet(p,last);return last;}catch(e){}
       }
       return last;
     };
@@ -2379,6 +2543,12 @@ $("gotoDlg").onclick=()=>go("dlg");
 
 applyAv();
 init();
+
+if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__pwaPrompt=e;});
+const offUpd=()=>{const b=document.getElementById("offb");if(b)b.classList.toggle("hidden",navigator.onLine!==false);};
+window.addEventListener("online",()=>{offUpd();const w=document.getElementById("warn");if(w&&/إنترنت|اتصال/.test(w.textContent))w.classList.add("hidden");});
+window.addEventListener("offline",offUpd);offUpd();
 </script>
 </body>
 </html>
