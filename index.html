@@ -2035,12 +2035,14 @@ const hasBE=()=>{const k=BK();return !!(k.url&&k.anon);};
 // المفتاح الجديد sb_publishable_ ليس JWT، فيُرسل في apikey فقط؛ مفتاح anon القديم (eyJ...) يُرسل أيضاً كـ Bearer
 const hdrFor=k=>{const h={"content-type":"application/json",apikey:k};if(/^eyJ/.test(k))h.authorization="Bearer "+k;return h;};
 const beHeaders=()=>hdrFor(BK().anon);
+// طلب "بسيط" (text/plain بلا هيدرز مخصصة) فلا يحتاج preflight؛ المفتاح العام داخل الـ body. مفتاح JWT القديم يُرسل في الهيدر.
+const beReq=(obj,k)=>{const key=k||BK().anon,simple=!/^eyJ/.test(key);return {method:"POST",headers:simple?{"content-type":"text/plain;charset=UTF-8"}:hdrFor(key),body:JSON.stringify(Object.assign({},obj,{app_key:key}))};};
 function makeBackendAsk(){
   return async(prompt,opts)=>{
     opts=opts||{};const imgs=opts.images||[];let content=String(prompt);
     if(imgs.length){content=[{type:"text",text:String(prompt)}];for(const b of imgs)content.push({type:"image_url",image_url:{url:await blobURL(b)}});}
     if(navigator.onLine===false){const e=new Error("offline");e.code="network";throw e;}
-    let r;try{r=await fetch(BK().url,{method:"POST",headers:beHeaders(),body:JSON.stringify({action:"chat",vision:imgs.length>0,max_tokens:6000,messages:[{role:"user",content}]})});}
+    let r;try{r=await fetch(BK().url,beReq({action:"chat",vision:imgs.length>0,max_tokens:6000,messages:[{role:"user",content}]}));}
     catch(e){const er=new Error("network");er.code="network";throw er;}
     const d=await r.json().catch(()=>null);
     if(!r.ok){const er=new Error((d&&(d.detail||d.error||d.message))||("HTTP "+r.status));er.code=r.status===429||(d&&d.error==="rate_limited")?"rate_limited":(r.status===401||r.status===403)?"invalid_key":"api_error";throw er;}
@@ -2148,7 +2150,7 @@ async function whisperStart(onDone,onErr){
       try{
         const blob=new Blob(chunks,{type:mr.mimeType||"audio/webm"});
         if(hasBE()){const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]);fr.onerror=rej;fr.readAsDataURL(blob);});
-          const r0=await fetch(BK().url,{method:"POST",headers:beHeaders(),body:JSON.stringify({action:"stt",audio:b64,mime:blob.type,language:LG.dict})});const d0=await r0.json();if(!r0.ok)throw new Error(d0.detail||d0.error||r0.status);onDone((d0.text||"").trim());return;}
+          const r0=await fetch(BK().url,beReq({action:"stt",audio:b64,mime:blob.type,language:LG.dict}));const d0=await r0.json();if(!r0.ok)throw new Error(d0.detail||d0.error||r0.status);onDone((d0.text||"").trim());return;}
         const fd=new FormData(); fd.append("file",blob,"a.webm"); fd.append("model","whisper-large-v3-turbo"); fd.append("language",LG.dict); fd.append("response_format","json");
         const r=await fetch(GROQ+"/audio/transcriptions",{method:"POST",headers:{authorization:"Bearer "+lsGet(KEYN)},body:fd});
         const d=await r.json(); if(!r.ok)throw new Error((d.error&&d.error.message)||r.status);
@@ -2182,9 +2184,11 @@ function renderSetBE(){
   const row=el("div","chips"),sv=el("button","chip2","💾 حفظ"),ts=el("button","chip2","🔌 اختبار الاتصال");
   sv.onclick=()=>{const had=hasBE();lsSet("bunny_be_url",u.value.trim());lsSet("bunny_be_anon",k.value.trim());const w=$("warn");if(w)w.classList.add("hidden");msg.textContent="✅ تم الحفظ";if(!had&&hasBE())setTimeout(()=>location.reload(),600);};
   ts.onclick=async()=>{const url=u.value.trim(),an=k.value.trim();if(!url||!an){msg.textContent="⚠️ أدخل الرابط والمفتاح أولاً";return;}msg.textContent="جارٍ الاختبار...";
-    try{const r=await fetch(url,{method:"POST",headers:hdrFor(an),body:JSON.stringify({action:"ping"})});const d=await r.json().catch(()=>({}));
+    try{const r=await fetch(url,beReq({action:"ping"},an));const d=await r.json().catch(()=>({}));
       const why=r.status===401?"المفتاح العام غير مقبول عند البوابة: عطّل Verify JWT للدالة (انظر SETUP.md)":r.status===404?"الدالة غير موجودة: تأكد أن اسمها ai-proxy وأنها منشورة":r.status===403?"المفتاح غير مسموح (APP_KEYS)":(d.detail||d.error||d.message||r.status);
-      msg.textContent=r.ok&&d.ok?"✅ الاتصال سليم (المزوّد: "+d.provider+")":"⚠️ فشل الاتصال ("+r.status+"): "+why;}catch(e){msg.textContent="⚠️ تعذّر الوصول للخادم (تحقق من الرابط والإنترنت)";}};
+      msg.textContent=r.ok&&d.ok?"✅ الاتصال سليم (المزوّد: "+d.provider+")":"⚠️ فشل الاتصال ("+r.status+"): "+why;}
+    catch(e){let reach=false;try{await fetch(url,{method:"POST",mode:"no-cors",body:"{}"});reach=true;}catch(e2){}
+      msg.textContent=reach?"⚠️ العنوان موجود لكن Supabase ردّ بدون CORS. غالباً: الدالة غير منشورة باسم ai-proxy، أو Verify JWT ما زال مفعّلاً. افتح رابط الدالة في المتصفح لترى الرد (انظر SETUP.md).":"⚠️ لا يمكن الوصول لعنوان المشروع: تحقق من الرابط ومن الإنترنت.";}};
   row.appendChild(sv);row.appendChild(ts);b.appendChild(u);b.appendChild(k);b.appendChild(row);b.appendChild(msg);
   b.appendChild(el("div","sub","مفتاح Groq اليدوي في آخر الصفحة اختياري ولا يلزم عند ربط الخادم."));
 }
